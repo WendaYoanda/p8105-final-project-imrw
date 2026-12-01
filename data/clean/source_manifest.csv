@@ -1,0 +1,9 @@
+file,url,bytes,md5
+ehdp_park_access_2388.json,https://raw.githubusercontent.com/nychealth/EHDP-data/b14bdcf5f09f8f1d8cdd1b533fa4e18e9ee66534/indicators/data/2388.json,23529,e05cfc51905a95c06d6ecb43db171fe3
+ehdp_poverty_103.json,https://raw.githubusercontent.com/nychealth/EHDP-data/b14bdcf5f09f8f1d8cdd1b533fa4e18e9ee66534/indicators/data/103.json,411527,3918547499f31dd5c01b0de98f576549
+ehdp_metadata.json,https://raw.githubusercontent.com/nychealth/EHDP-data/b14bdcf5f09f8f1d8cdd1b533fa4e18e9ee66534/indicators/metadata/metadata.json,1974924,3a935b987ca4cf6b5a70f043fadba025
+ehdp_time_periods.json,https://raw.githubusercontent.com/nychealth/EHDP-data/b14bdcf5f09f8f1d8cdd1b533fa4e18e9ee66534/indicators/metadata/TimePeriods.json,38489,d4244c6678301e440a24ce16a913a134
+ehdp_geo_lookup.csv,https://raw.githubusercontent.com/nychealth/EHDP-data/b14bdcf5f09f8f1d8cdd1b533fa4e18e9ee66534/geography/GeoLookup.csv,73560,279885daaa4c650a071c287e2c078fa4
+cdc_places_2025_nyc_tracts.csv,https://data.cdc.gov/resource/yjkw-uj5s.csv?$where=countyfips%20in%20%28%2736005%27%2C%2736047%27%2C%2736061%27%2C%2736081%27%2C%2736085%27%29&$order=tractfips&$limit=5000,2148052,345425eac54fbabfc2ad8cb01baab7f5
+dcp_tract_to_nta_2020.csv,https://data.cityofnewyork.us/resource/hm78-6dwm.csv?$limit=5000&$order=geoid,397420,046b05bd5c45636971968132dafc7b6f
+dcp_nta_2020.geojson,https://data.cityofnewyork.us/resource/9nt8-h7nd.geojson?$limit=1000&$order=nta2020,4586084,2dddbbd9f2f3633d72bad937cbbc626e

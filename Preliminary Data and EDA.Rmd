@@ -1,0 +1,714 @@
+---
+title: "Park Access and Health Across NYC Neighborhoods"
+subtitle: "Data sources, data cleaning, and preliminary exploratory analysis"
+author: "Irene Wen, Maxwell J Dooley, Ryan Kao, Wenda Yoanda"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    code_folding: hide
+---
+
+```{r setup, include = FALSE}
+library(tidyverse)
+library(sf)
+library(patchwork)
+
+knitr::opts_chunk$set(
+  echo = TRUE,
+  message = FALSE,
+  warning = FALSE,
+  fig.width = 6,
+  fig.asp = .6,
+  out.width = "90%"
+)
+
+theme_set(theme_minimal() + theme(legend.position = "bottom"))
+
+options(
+  ggplot2.continuous.colour = "viridis",
+  ggplot2.continuous.fill = "viridis"
+)
+
+scale_colour_discrete = scale_colour_viridis_d
+scale_fill_discrete = scale_fill_viridis_d
+```
+
+This document covers the first stage of our timeline: 
+**identify and assess datasets, collect and clean data, 
+and begin exploratory analyses.
+** Formal regression models are planned for the next stage 
+and are not included here.
+
+# Research questions
+
+From our submitted proposal:
+
+1. **Equity in park access:** Is park access equitably distributed across 
+NYC neighborhoods? How does it differ by borough and neighborhood poverty level?
+2. **Park access and health:** Is lower park access associated with 
+higher estimated prevalence of depression, current asthma, and 
+high blood pressure?
+3. **Role of socioeconomic conditions:** Do these associations persist 
+after accounting for neighborhood poverty?
+
+The unit of analysis is the 2020 **Neighborhood Tabulation Area (NTA)**. 
+We keep only residential NTAs (NYC Planning `ntatype = 0`); parks, airports, 
+cemeteries, and other special NTAs have few or no residents.
+
+# Identify and assess datasets
+
+| Dataset | Source | Period | Geography | Variables we use |
+|:---|:---|:---|:---|:---|
+| Walking distance to a park (indicator 2388, measure 1224) | [NYC Environment & Health Data Portal](https://a816-dohbesp.nyc.gov/IndicatorPublic/data-explorer/active-design/?id=2388) | 2023 | NTA 2020 | % of residents within walking distance of a park |
+| Neighborhood poverty (indicator 103, measure 221) | [NYC Environment & Health Data Portal](https://a816-dohbesp.nyc.gov/IndicatorPublic/data-explorer/economic-conditions/?id=103) | 2019–23 ACS | NTA 2020 | % below the federal poverty level |
+| PLACES: Census Tract Data, 2025 release | [CDC](https://data.cdc.gov/d/yjkw-uj5s) | 2023 BRFSS | 2020 census tract | Crude prevalence of depression, current asthma, high blood pressure; adult population |
+| 2020 census tract to NTA equivalency | [NYC Department of City Planning](https://data.cityofnewyork.us/d/hm78-6dwm) | 2020 | tract → NTA | Tract GEOID, NTA code |
+| 2020 NTA boundaries | [NYC Department of City Planning](https://data.cityofnewyork.us/d/9nt8-h7nd) | 2020 | NTA 2020 | NTA code, name, borough, type, polygons |
+| Portal geography lookup | [NYC Health EHDP-data GitHub](https://github.com/nychealth/EHDP-data/tree/production/geography) | — | NTA 2020 | Links portal GeoIDs to NTA names |
+
+**Assessment of each dataset**
+
+* **Park access** is a *proximity* measure: the share of residents living within a quarter mile of a small park (e.g., playground, sitting area) or a half mile of a large park entrance. It does not capture park size, quality, or tree canopy, so it is narrower than "green space" in general.
+* **Poverty** comes from American Community Survey 5-year estimates (2019–23), already published at the NTA level by NYC Health.
+* **CDC PLACES** estimates are *model-based* small-area estimates (multilevel regression and poststratification using BRFSS plus Census demographics), not direct survey counts. They are **crude** (not age-adjusted) prevalences, so neighborhoods with older adults will tend to have higher high blood pressure. CDC suppresses tracts with fewer than 50 adults. See the [PLACES methodology](https://www.cdc.gov/places/methodology/index.html).
+* **Geography:** park access and poverty are already at the NTA level, but PLACES is at the census-tract level. 2020 NTAs are built from whole 2020 census tracts, so the NYC Planning equivalency file assigns each tract to exactly one NTA and we can aggregate tracts to NTAs.
+* **Timing:** park access (2023), PLACES (2023 BRFSS), and poverty (2019–23) line up reasonably well for a cross-sectional analysis.
+
+# Collect data
+
+All raw files are saved in `data/raw/` and are **never modified** by this document. They were downloaded on November 30, 2026 through each provider's public API or GitHub repository. The chunk below only downloads a file if it is missing, so knitting the document with the existing files does not touch `data/raw/`.
+
+```{r collect_data}
+ehdp_url = "https://raw.githubusercontent.com/nychealth/EHDP-data/b14bdcf5f09f8f1d8cdd1b533fa4e18e9ee66534/"
+
+source_df =
+  tribble(
+    ~file,                            ~url,
+    "ehdp_park_access_2388.json",     str_c(ehdp_url, "indicators/data/2388.json"),
+    "ehdp_poverty_103.json",          str_c(ehdp_url, "indicators/data/103.json"),
+    "ehdp_metadata.json",             str_c(ehdp_url, "indicators/metadata/metadata.json"),
+    "ehdp_time_periods.json",         str_c(ehdp_url, "indicators/metadata/TimePeriods.json"),
+    "ehdp_geo_lookup.csv",            str_c(ehdp_url, "geography/GeoLookup.csv"),
+    "cdc_places_2025_nyc_tracts.csv", "https://data.cdc.gov/resource/yjkw-uj5s.csv?$where=countyfips%20in%20%28%2736005%27%2C%2736047%27%2C%2736061%27%2C%2736081%27%2C%2736085%27%29&$order=tractfips&$limit=5000",
+    "dcp_tract_to_nta_2020.csv",      "https://data.cityofnewyork.us/resource/hm78-6dwm.csv?$limit=5000&$order=geoid",
+    "dcp_nta_2020.geojson",           "https://data.cityofnewyork.us/resource/9nt8-h7nd.geojson?$limit=1000&$order=nta2020"
+  ) |>
+  mutate(path = str_c("data/raw/", file))
+
+missing_df = source_df |> filter(!file.exists(path))
+
+map2(missing_df$url, missing_df$path, \(url, path) download.file(url, path, mode = "wb")) |>
+  invisible()
+```
+
+The CDC request filters PLACES to the five NYC counties: 
+Bronx (36005), Kings (36047), New York (36061), Queens (36081), 
+and Richmond (36085). We save the file size and MD5 checksum of 
+each raw file, so teammates can confirm they are using identical inputs.
+
+```{r source_manifest}
+source_manifest_df =
+  source_df |>
+  mutate(
+    bytes = file.size(path),
+    md5 = unname(tools::md5sum(path))
+  ) |>
+  select(file, url, bytes, md5)
+
+source_manifest_df |>
+  select(file, bytes, md5) |>
+  knitr::kable()
+```
+
+# Clean data
+
+## NTA boundaries and residential NTAs
+
+```{r import_nta}
+nta_sf =
+  st_read("data/raw/dcp_nta_2020.geojson", quiet = TRUE) |>
+  janitor::clean_names() |>
+  select(nta_id = nta2020, nta_name = ntaname, borough = boroname, nta_type = ntatype)
+
+nta_ref_df =
+  nta_sf |>
+  st_drop_geometry() |>
+  as_tibble()
+
+nta_ref_df |>
+  count(nta_type, name = "n_nta") |>
+  knitr::kable()
+```
+
+There are `r nrow(nta_ref_df)` NTAs in total, 
+and `r sum(nta_ref_df$nta_type == "0")` are residential (`nta_type = 0`).
+
+## Census tract to NTA crosswalk
+
+GEOIDs are read as character so that leading digits are never lost.
+
+```{r import_crosswalk}
+crosswalk_df =
+  read_csv(
+    "data/raw/dcp_tract_to_nta_2020.csv",
+    col_types = cols(.default = col_character())
+  ) |>
+  janitor::clean_names() |>
+  select(tract_geoid = geoid, nta_id = ntacode)
+
+crosswalk_df |>
+  summarize(
+    n_tracts = n(),
+    n_unique_tracts = n_distinct(tract_geoid),
+    n_nta = n_distinct(nta_id),
+    n_nta_not_in_boundaries = sum(!(unique(nta_id) %in% nta_ref_df$nta_id))
+  ) |>
+  knitr::kable()
+```
+
+Each tract appears once, so each tract belongs to exactly one NTA.
+
+## CDC PLACES tract estimates
+
+We keep the adult population (`totalpop18plus`, used as the weight) 
+and the crude prevalence of our three outcomes.
+
+```{r import_places}
+places_df =
+  read_csv(
+    "data/raw/cdc_places_2025_nyc_tracts.csv",
+    col_types = cols(tractfips = col_character(), countyfips = col_character())
+  ) |>
+  janitor::clean_names() |>
+  select(
+    tract_geoid = tractfips,
+    county_fips = countyfips,
+    adult_pop = totalpop18plus,
+    depression_pct = depression_crudeprev,
+    asthma_pct = casthma_crudeprev,
+    hypertension_pct = bphigh_crudeprev
+  )
+
+places_df |>
+  summarize(
+    n_tracts = n(),
+    n_unique_tracts = n_distinct(tract_geoid),
+    min_adult_pop = min(adult_pop),
+    across(c(adult_pop, depression_pct, asthma_pct, hypertension_pct), \(x) sum(is.na(x)), .names = "missing_{.col}")
+  ) |>
+  knitr::kable()
+
+places_df |>
+  count(county_fips, name = "n_tracts") |>
+  knitr::kable()
+```
+
+PLACES has `r nrow(places_df)` NYC tracts with no missing outcome values. 
+The smallest tract has `r min(places_df$adult_pop)` adults, consistent 
+with CDC not reporting tracts with fewer than 50 adults.
+
+## Park access and poverty from the Health Data Portal
+
+The portal stores each indicator as a JSON file with all geographies 
+and years. We keep the NTA 2020 rows for the measure and time period we need. 
+The time period IDs come from the portal's time period table.
+
+```{r import_ehdp}
+time_period_df =
+  jsonlite::fromJSON("data/raw/ehdp_time_periods.json") |>
+  as_tibble() |>
+  janitor::clean_names()
+
+time_period_df |>
+  filter(time_period %in% c("2023", "2019-23")) |>
+  select(time_period_id, time_period) |>
+  knitr::kable()
+
+read_ehdp = function(path, measure, period) {
+
+  period_id =
+    time_period_df |>
+    filter(time_period == period) |>
+    pull(time_period_id)
+
+  jsonlite::fromJSON(path) |>
+    as_tibble() |>
+    janitor::clean_names() |>
+    filter(geo_type == "NTA2020", measure_id == measure, time_period_id %in% period_id) |>
+    mutate(ehdp_geo_id = as.character(geo_id)) |>
+    select(ehdp_geo_id, value, display_value, note)
+
+}
+
+park_df =
+  read_ehdp("data/raw/ehdp_park_access_2388.json", measure = 1224, period = "2023") |>
+  rename(park_access_pct = value)
+
+poverty_df =
+  read_ehdp("data/raw/ehdp_poverty_103.json", measure = 221, period = "2019-23") |>
+  rename(poverty_pct = value)
+
+bind_rows(park = park_df, poverty = poverty_df, .id = "indicator") |>
+  group_by(indicator) |>
+  summarize(
+    n_nta = n(),
+    n_unique_nta = n_distinct(ehdp_geo_id),
+    n_missing = sum(is.na(coalesce(park_access_pct, poverty_pct))),
+    n_with_note = sum(!is.na(note) & note != "")
+  ) |>
+  knitr::kable()
+```
+
+Both indicators have one value for each of the 197 residential NTAs, 
+with no missing or suppressed values.
+
+## Match portal IDs to NYC Planning NTA codes
+
+The portal uses its own numeric `GeoID`, while NYC Planning 
+uses NTA codes such as `BK0101`. We link them by NTA name and borough, 
+and check that every residential NTA finds exactly one match.
+
+```{r match_ehdp_ids}
+ehdp_geo_df =
+  read_csv("data/raw/ehdp_geo_lookup.csv", col_types = cols(.default = col_character())) |>
+  janitor::clean_names() |>
+  filter(geo_type == "NTA2020") |>
+  select(ehdp_geo_id = geo_id, nta_name = name, borough)
+
+residential_nta_df =
+  nta_ref_df |>
+  filter(nta_type == "0") |>
+  left_join(ehdp_geo_df, by = c("nta_name", "borough"))
+
+residential_nta_df |>
+  summarize(
+    n_residential_nta = n(),
+    n_unmatched = sum(is.na(ehdp_geo_id)),
+    n_duplicated_id = sum(duplicated(ehdp_geo_id))
+  ) |>
+  knitr::kable()
+```
+
+## Aggregate tract estimates to NTAs
+
+For each NTA we compute an adult-population-weighted mean of 
+the tract prevalences:
+
+$$\text{NTA prevalence} = \frac{\sum_{\text{tracts}} \text{prevalence}_t \times \text{adults}_t}{\sum_{\text{tracts}} \text{adults}_t}$$
+
+This equals the estimated share of all adults in the 
+NTA with the condition. We aggregate only the point estimates; 
+tract confidence intervals cannot simply be combined.
+
+```{r aggregate_places}
+places_check_df = anti_join(places_df, crosswalk_df, by = "tract_geoid")
+
+nta_health_df =
+  places_df |>
+  inner_join(crosswalk_df, by = "tract_geoid") |>
+  filter(nta_id %in% residential_nta_df$nta_id) |>
+  group_by(nta_id) |>
+  summarize(
+    across(c(depression_pct, asthma_pct, hypertension_pct), \(x) weighted.mean(x, w = adult_pop)),
+    n_tracts_places = n(),
+    adult_pop = sum(adult_pop)
+  )
+```
+
+All `r nrow(places_df)` PLACES tracts match the 
+crosswalk (`r nrow(places_check_df)` unmatched).
+
+## Tract coverage
+
+Some crosswalk tracts are not in PLACES. 
+We list them to see whether they matter.
+
+```{r tract_coverage}
+tract_audit_df =
+  crosswalk_df |>
+  mutate(in_places = tract_geoid %in% places_df$tract_geoid) |>
+  left_join(nta_ref_df, by = "nta_id")
+
+tract_audit_df |>
+  mutate(nta_group = if_else(nta_type == "0", "Residential NTA", "Special NTA (park, airport, cemetery, ...)")) |>
+  group_by(nta_group) |>
+  summarize(
+    n_tracts = n(),
+    n_not_in_places = sum(!in_places),
+    n_nta_affected = n_distinct(nta_id[!in_places])
+  ) |>
+  knitr::kable()
+
+nta_coverage_df =
+  tract_audit_df |>
+  group_by(nta_id) |>
+  summarize(n_tracts_crosswalk = n())
+```
+
+Within residential NTAs,
+`r sum(!tract_audit_df$in_places & tract_audit_df$nta_type == "0")` 
+tracts across `r n_distinct(tract_audit_df$nta_id[!tract_audit_df$in_places & tract_audit_df$nta_type == "0"])` 
+NTAs are absent from PLACES. Because CDC does not report tracts 
+with fewer than 50 adults, these are most likely tracts that are mainly 
+parkland, industrial, or institutional land. The NTA estimates 
+are therefore based on the tracts where adults actually live. 
+Confirming the population of these tracts (for example, with 2020 Census counts) 
+is still an open to-do.
+
+## Build the NTA analysis dataset
+
+We group poverty using NYC Health's standard categories 
+(low < 10%, medium 10–<20%, high 20–<30%, very high ≥ 30%). 
+For exploratory comparisons we also split park access into quartiles 
+across NTAs.
+
+```{r build_nta_df}
+nta_df =
+  residential_nta_df |>
+  left_join(select(park_df, ehdp_geo_id, park_access_pct), by = "ehdp_geo_id") |>
+  left_join(select(poverty_df, ehdp_geo_id, poverty_pct), by = "ehdp_geo_id") |>
+  left_join(nta_health_df, by = "nta_id") |>
+  left_join(nta_coverage_df, by = "nta_id") |>
+  mutate(
+    poverty_group = case_when(
+      poverty_pct < 10 ~ "Low (<10%)",
+      poverty_pct < 20 ~ "Medium (10-<20%)",
+      poverty_pct < 30 ~ "High (20-<30%)",
+      poverty_pct >= 30 ~ "Very high (30%+)"
+    ),
+    poverty_group = fct_relevel(poverty_group, "Low (<10%)", "Medium (10-<20%)", "High (20-<30%)"),
+    park_quartile = ntile(park_access_pct, 4),
+    park_quartile = factor(park_quartile, labels = c("Q1 (lowest)", "Q2", "Q3", "Q4 (highest)")),
+    borough = factor(borough)
+  ) |>
+  select(
+    nta_id, nta_name, borough, ehdp_geo_id,
+    park_access_pct, park_quartile, poverty_pct, poverty_group,
+    depression_pct, asthma_pct, hypertension_pct,
+    adult_pop, n_tracts_crosswalk, n_tracts_places
+  ) |>
+  arrange(nta_id)
+
+nta_df |>
+  summarize(across(everything(), \(x) sum(is.na(x)))) |>
+  pivot_longer(everything(), names_to = "variable", values_to = "n_missing") |>
+  knitr::kable()
+```
+
+The cleaned dataset has `r nrow(nta_df)` rows (one per residential NTA) 
+and `r ncol(nta_df)` columns, with no missing values.
+
+## Export clean data
+
+```{r export_clean}
+write_csv(nta_df, "data/clean/nta_analysis.csv")
+write_csv(tract_audit_df, "data/clean/tract_coverage_audit.csv")
+write_csv(source_manifest_df, "data/clean/source_manifest.csv")
+```
+
+| File in `data/clean/` | Contents |
+|:---|:---|
+| `nta_analysis.csv` | One row per residential NTA: park access, 
+poverty, three outcomes, adult population, tract counts. All percentages 
+are on a 0–100 scale. |
+| `tract_coverage_audit.csv` | One row per crosswalk tract, with its 
+NTA and whether it appears in PLACES. |
+| `source_manifest.csv` | URL, file size, and MD5 checksum for 
+each raw file. |
+
+# Exploratory analysis
+
+## Descriptive summary
+
+Each NTA counts equally in these summaries (they are not population weighted).
+
+```{r descriptive_summary}
+nta_long_df =
+  nta_df |>
+  pivot_longer(
+    c(park_access_pct, poverty_pct, depression_pct, asthma_pct, hypertension_pct),
+    names_to = "variable",
+    values_to = "value"
+  ) |>
+  mutate(
+    variable = fct_inorder(variable),
+    variable = fct_recode(
+      variable,
+      "Park access" = "park_access_pct",
+      "Poverty" = "poverty_pct",
+      "Depression" = "depression_pct",
+      "Current asthma" = "asthma_pct",
+      "High blood pressure" = "hypertension_pct"
+    )
+  )
+
+nta_long_df |>
+  group_by(variable) |>
+  summarize(
+    n = n(),
+    mean = mean(value),
+    sd = sd(value),
+    median = median(value),
+    q1 = quantile(value, .25),
+    q3 = quantile(value, .75),
+    min = min(value),
+    max = max(value)
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+```{r distribution_plot, fig.asp = .8}
+nta_long_df |>
+  ggplot(aes(x = value)) +
+  geom_histogram(bins = 25) +
+  facet_wrap(~ variable, scales = "free") +
+  labs(
+    title = "Distribution of NTA-level variables",
+    x = "Percent",
+    y = "Number of NTAs"
+  )
+```
+
+Park access is strongly left-skewed: the median 
+NTA has `r round(median(nta_df$park_access_pct), 1)`% 
+of residents within walking distance of a park, 
+and `r sum(nta_df$park_access_pct >= 99.95)` NTAs round to 100%. 
+A minority of NTAs have much lower 
+access (minimum `r round(min(nta_df$park_access_pct), 1)`%).
+
+## Q1: Park access by borough and poverty
+
+```{r park_by_group_table}
+nta_df |>
+  group_by(borough) |>
+  summarize(
+    n_nta = n(),
+    median_park = median(park_access_pct),
+    iqr_park = IQR(park_access_pct),
+    min_park = min(park_access_pct),
+    median_poverty = median(poverty_pct)
+  ) |>
+  arrange(desc(median_park)) |>
+  knitr::kable(digits = 1)
+
+nta_df |>
+  group_by(poverty_group) |>
+  summarize(
+    n_nta = n(),
+    median_park = median(park_access_pct),
+    iqr_park = IQR(park_access_pct),
+    min_park = min(park_access_pct)
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+```{r park_by_group_plot, fig.asp = .5, out.width = "100%", fig.width = 9}
+borough_plot =
+  nta_df |>
+  mutate(borough = fct_reorder(borough, park_access_pct)) |>
+  ggplot(aes(x = borough, y = park_access_pct)) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_jitter(width = .15, alpha = .4) +
+  labs(x = "Borough", y = "Park access (%)", title = "By borough") +
+  theme(axis.text.x = element_text(angle = 30, hjust = 1))
+
+poverty_plot =
+  nta_df |>
+  ggplot(aes(x = poverty_group, y = park_access_pct)) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_jitter(width = .15, alpha = .4) +
+  labs(x = "Neighborhood poverty", y = "Park access (%)", title = "By poverty level") +
+  theme(axis.text.x = element_text(angle = 30, hjust = 1))
+
+borough_plot + poverty_plot
+```
+
+```{r park_poverty_scatter}
+nta_df |>
+  ggplot(aes(x = poverty_pct, y = park_access_pct)) +
+  geom_point(aes(color = borough), alpha = .6) +
+  geom_smooth(method = "lm", se = FALSE, color = "black") +
+  labs(
+    title = "Park access vs. neighborhood poverty",
+    x = "Poverty (%)",
+    y = "Park access (%)",
+    color = "Borough"
+  )
+```
+
+## Choropleth maps
+
+Gray areas are non-residential NTAs (parks, airports, cemeteries, etc.), 
+which are excluded from the analysis. Each map has its own color scale.
+
+```{r choropleth_maps, fig.asp = 1.3, out.width = "100%", fig.width = 9}
+nta_map_sf =
+  nta_sf |>
+  left_join(
+    select(nta_df, nta_id, park_access_pct, poverty_pct, depression_pct, asthma_pct, hypertension_pct),
+    by = "nta_id"
+  )
+
+plot_nta_map = function(variable, title) {
+
+  nta_map_sf |>
+    ggplot() +
+    geom_sf(aes(fill = .data[[variable]]), color = "white", linewidth = .05) +
+    scale_fill_viridis_c(na.value = "grey85") +
+    labs(title = title, fill = "%") +
+    theme_void() +
+    theme(legend.position = "right")
+
+}
+
+map_df =
+  tibble(
+    variable = c("park_access_pct", "poverty_pct", "depression_pct", "asthma_pct", "hypertension_pct"),
+    title = c("Park access", "Poverty", "Depression", "Current asthma", "High blood pressure")
+  ) |>
+  mutate(plot = map2(variable, title, plot_nta_map))
+
+wrap_plots(map_df$plot, ncol = 2)
+```
+
+## Q2: Park access and health outcomes
+
+```{r health_long}
+health_long_df =
+  nta_df |>
+  pivot_longer(
+    c(depression_pct, asthma_pct, hypertension_pct),
+    names_to = "outcome",
+    values_to = "prevalence"
+  ) |>
+  mutate(
+    outcome = fct_inorder(outcome),
+    outcome = fct_recode(
+      outcome,
+      "Depression" = "depression_pct",
+      "Current asthma" = "asthma_pct",
+      "High blood pressure" = "hypertension_pct"
+    )
+  )
+```
+
+Each point is one NTA; the black line is a simple linear fit.
+
+```{r park_health_scatter, fig.asp = .5, out.width = "100%", fig.width = 9}
+health_long_df |>
+  ggplot(aes(x = park_access_pct, y = prevalence)) +
+  geom_point(aes(color = borough), alpha = .5) +
+  geom_smooth(method = "lm", se = FALSE, color = "black") +
+  facet_wrap(~ outcome, scales = "free_y") +
+  labs(
+    x = "Park access (%)",
+    y = "Estimated adult prevalence (%)",
+    color = "Borough"
+  )
+```
+
+Pearson and Spearman correlations across the 197 NTAs. Spearman (rank) 
+correlation is less sensitive to the skew in park access.
+
+```{r correlations}
+health_long_df |>
+  group_by(outcome) |>
+  summarize(
+    pearson_park = cor(park_access_pct, prevalence),
+    spearman_park = cor(park_access_pct, prevalence, method = "spearman"),
+    pearson_poverty = cor(poverty_pct, prevalence),
+    spearman_poverty = cor(poverty_pct, prevalence, method = "spearman")
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+Mean prevalence across park access quartiles and poverty groups:
+
+```{r outcome_by_group}
+health_long_df |>
+  group_by(park_quartile, outcome) |>
+  summarize(mean_prevalence = mean(prevalence)) |>
+  pivot_wider(names_from = outcome, values_from = mean_prevalence) |>
+  knitr::kable(digits = 1)
+
+health_long_df |>
+  group_by(poverty_group, outcome) |>
+  summarize(mean_prevalence = mean(prevalence)) |>
+  pivot_wider(names_from = outcome, values_from = mean_prevalence) |>
+  knitr::kable(digits = 1)
+```
+
+## Q3: A first look at the role of poverty
+
+Before fitting adjusted regression models, we check whether 
+the park access–health relationship looks different within poverty groups. 
+If the slopes change direction or flatten inside each group, poverty is 
+likely an important confounder.
+
+```{r stratified_scatter, fig.asp = .5, out.width = "100%", fig.width = 9}
+health_long_df |>
+  ggplot(aes(x = park_access_pct, y = prevalence, color = poverty_group)) +
+  geom_point(alpha = .4) +
+  geom_smooth(method = "lm", se = FALSE) +
+  facet_wrap(~ outcome, scales = "free_y") +
+  labs(
+    x = "Park access (%)",
+    y = "Estimated adult prevalence (%)",
+    color = "Poverty group"
+  )
+```
+
+# Preliminary observations
+
+```{r observation_stats, include = FALSE}
+cor_park_poverty = cor(nta_df$park_access_pct, nta_df$poverty_pct)
+cor_park_depression = cor(nta_df$park_access_pct, nta_df$depression_pct)
+cor_park_hypertension = cor(nta_df$park_access_pct, nta_df$hypertension_pct)
+cor_poverty_asthma = cor(nta_df$poverty_pct, nta_df$asthma_pct)
+```
+
+1. **Park access differs a lot by borough.** Manhattan and the Bronx 
+have the highest median access; Queens and Staten Island the lowest. 
+The lowest-access NTAs are mostly lower-density neighborhoods in eastern Queens.
+2. **Higher-poverty NTAs have *more* park access, not less** 
+(Pearson r = `r round(cor_park_poverty, 2)`). 
+This is the opposite of what we expected. A likely reason is 
+that this indicator measures walking distance, which favors dense 
+urban areas (where many high-poverty NTAs are) over lower-density, 
+lower-poverty areas.
+3. **The unadjusted health associations do not all go in the expected direction.** 
+Park access is *positively* correlated with 
+depression (r = `r round(cor_park_depression, 2)`) and 
+negatively correlated with high blood 
+pressure (r = `r round(cor_park_hypertension, 2)`). 
+Asthma is only weakly related to park access but is 
+strongly related to poverty (r = `r round(cor_poverty_asthma, 2)`).
+4. **Borough and poverty appear to be important confounders.** In the stratified 
+plot the park access slopes differ across poverty groups, 
+so the adjusted regression models in the next stage are essential 
+before drawing any conclusions.
+
+# Data limitations and open questions
+
+* **Ecological design.** All results describe neighborhoods, not individuals.
+* **PLACES estimates are modeled.** They are predicted largely 
+from each tract's demographic make-up (age, sex, race/ethnicity) 
+and county-level information, so NTA differences in PLACES partly 
+reflect demographic composition rather than independently measured health. 
+Associations with park access should be interpreted with this in mind.
+* **Crude prevalence.** Not age-adjusted; differences in age structure 
+(especially for high blood pressure) can drive neighborhood patterns.
+* **Park access measures proximity only.** It ignores park size, 
+quality, and safety, and is near 100% for many NTAs, which limits variation.
+* **Missing tracts.** 
+`r sum(!tract_audit_df$in_places & tract_audit_df$nta_type == "0")` 
+residential-NTA tracts are absent from PLACES (likely < 50 adults); 
+we should confirm their population.
+
+# Next steps
+
+Next stage (per our timeline): 
+fit linear regression models for each outcome before and after adjusting for 
+poverty (`lm()` with `broom::tidy()`), check residuals, 
+and refine maps and figures for the website.
