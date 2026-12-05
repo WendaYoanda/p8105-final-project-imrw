@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+
+<html lang="en" xml:lang="en">
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+
+
+
+<title>Data &amp; Methods</title>
+
+<script src="site_libs/header-attrs-2.32/header-attrs.js"></script>
+<script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link href="site_libs/bootstrap-3.3.5/css/bootstrap.min.css" rel="stylesheet" />
+<script src="site_libs/bootstrap-3.3.5/js/bootstrap.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/html5shiv.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/respond.min.js"></script>
+<style>h1 {font-size: 34px;}
+       h1.title {font-size: 38px;}
+       h2 {font-size: 30px;}
+       h3 {font-size: 24px;}
+       h4 {font-size: 18px;}
+       h5 {font-size: 16px;}
+       h6 {font-size: 12px;}
+       code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
+       pre:not([class]) { background-color: white }</style>
+<script src="site_libs/navigation-1.1/tabsets.js"></script>
+<link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
+<script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
+
+<style type="text/css">
+  code{white-space: pre-wrap;}
+  span.smallcaps{font-variant: small-caps;}
+  span.underline{text-decoration: underline;}
+  div.column{display: inline-block; vertical-align: top; width: 50%;}
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  ul.task-list{list-style: none;}
+      .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+
+<style type="text/css">code{white-space: pre;}</style>
+<script type="text/javascript">
+if (window.hljs) {
+  hljs.configure({languages: []});
+  hljs.initHighlightingOnLoad();
+  if (document.readyState && document.readyState === "complete") {
+    window.setTimeout(function() { hljs.initHighlighting(); }, 0);
+  }
+}
+</script>
+
+
+
+
+
+
+<link rel="stylesheet" href="site.css" type="text/css" />
+
+
+
+<style type = "text/css">
+.main-container {
+  max-width: 940px;
+  margin-left: auto;
+  margin-right: auto;
+}
+img {
+  max-width:100%;
+}
+.tabbed-pane {
+  padding-top: 12px;
+}
+.html-widget {
+  margin-bottom: 20px;
+}
+button.code-folding-btn:focus {
+  outline: none;
+}
+summary {
+  display: list-item;
+}
+details > summary > p:only-child {
+  display: inline;
+}
+pre code {
+  padding: 0;
+}
+</style>
+
+
+<style type="text/css">
+.dropdown-submenu {
+  position: relative;
+}
+.dropdown-submenu>.dropdown-menu {
+  top: 0;
+  left: 100%;
+  margin-top: -6px;
+  margin-left: -1px;
+  border-radius: 0 6px 6px 6px;
+}
+.dropdown-submenu:hover>.dropdown-menu {
+  display: block;
+}
+.dropdown-submenu>a:after {
+  display: block;
+  content: " ";
+  float: right;
+  width: 0;
+  height: 0;
+  border-color: transparent;
+  border-style: solid;
+  border-width: 5px 0 5px 5px;
+  border-left-color: #cccccc;
+  margin-top: 5px;
+  margin-right: -10px;
+}
+.dropdown-submenu:hover>a:after {
+  border-left-color: #adb5bd;
+}
+.dropdown-submenu.pull-left {
+  float: none;
+}
+.dropdown-submenu.pull-left>.dropdown-menu {
+  left: -100%;
+  margin-left: 10px;
+  border-radius: 6px 0 6px 6px;
+}
+</style>
+
+<script type="text/javascript">
+// manage active state of menu based on current page
+$(document).ready(function () {
+  // active menu anchor
+  href = window.location.pathname
+  href = href.substr(href.lastIndexOf('/') + 1)
+  if (href === "")
+    href = "index.html";
+  var menuAnchor = $('a[href="' + href + '"]');
+
+  // mark the anchor link active (and if it's in a dropdown, also mark that active)
+  var dropdown = menuAnchor.closest('li.dropdown');
+  if (window.bootstrap) { // Bootstrap 4+
+    menuAnchor.addClass('active');
+    dropdown.find('> .dropdown-toggle').addClass('active');
+  } else { // Bootstrap 3
+    menuAnchor.parent().addClass('active');
+    dropdown.addClass('active');
+  }
+
+  // Navbar adjustments
+  var navHeight = $(".navbar").first().height() + 15;
+  var style = document.createElement('style');
+  var pt = "padding-top: " + navHeight + "px; ";
+  var mt = "margin-top: -" + navHeight + "px; ";
+  var css = "";
+  // offset scroll position for anchor links (for fixed navbar)
+  for (var i = 1; i <= 6; i++) {
+    css += ".section h" + i + "{ " + pt + mt + "}\n";
+  }
+  style.innerHTML = "body {" + pt + "padding-bottom: 40px; }\n" + css;
+  document.head.appendChild(style);
+});
+</script>
+
+<!-- tabsets -->
+
+<style type="text/css">
+.tabset-dropdown > .nav-tabs {
+  display: inline-table;
+  max-height: 500px;
+  min-height: 44px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.tabset-dropdown > .nav-tabs > li.active:before, .tabset-dropdown > .nav-tabs.nav-tabs-open:before {
+  content: "\e259";
+  font-family: 'Glyphicons Halflings';
+  display: inline-block;
+  padding: 10px;
+  border-right: 1px solid #ddd;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li.active:before {
+  content: "\e258";
+  font-family: 'Glyphicons Halflings';
+  border: none;
+}
+
+.tabset-dropdown > .nav-tabs > li.active {
+  display: block;
+}
+
+.tabset-dropdown > .nav-tabs > li > a,
+.tabset-dropdown > .nav-tabs > li > a:focus,
+.tabset-dropdown > .nav-tabs > li > a:hover {
+  border: none;
+  display: inline-block;
+  border-radius: 4px;
+  background-color: transparent;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li {
+  display: block;
+  float: none;
+}
+
+.tabset-dropdown > .nav-tabs > li {
+  display: none;
+}
+</style>
+
+<!-- code folding -->
+
+
+
+
+</head>
+
+<body>
+
+
+<div class="container-fluid main-container">
+
+
+
+
+<div class="navbar navbar-default  navbar-fixed-top" role="navigation">
+  <div class="container">
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-bs-toggle="collapse" data-target="#navbar" data-bs-target="#navbar">
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+      <a class="navbar-brand" href="index.html">NYC Park Access and Health</a>
+    </div>
+    <div id="navbar" class="navbar-collapse collapse">
+      <ul class="nav navbar-nav">
+        <li>
+  <a href="index.html">Home</a>
+</li>
+<li>
+  <a href="analysis.html">Analysis</a>
+</li>
+<li>
+  <a href="data-methods.html">Data &amp; Methods</a>
+</li>
+<li>
+  <a href="report.html">Report</a>
+</li>
+<li>
+  <a href="summary.html">Summary</a>
+</li>
+      </ul>
+      <ul class="nav navbar-nav navbar-right">
+        <li>
+  <a href="https://github.com/WendaYoanda/p8105-final-project-imrw">GitHub</a>
+</li>
+      </ul>
+    </div><!--/.nav-collapse -->
+  </div><!--/.container -->
+</div><!--/.navbar -->
+
+<div id="header">
+
+
+
+<h1 class="title toc-ignore">Data &amp; Methods</h1>
+
+</div>
+
+
+<p>We use NYC Planning’s 2020 residential Neighborhood Tabulation Areas
+(NTAs) as our unit of analysis. The exploratory analysis and atlas use
+the same cleaned neighborhood dataset. The regression dataset adds two
+measures of neighborhood characteristics.</p>
+<div id="data-sources" class="section level2">
+<h2>Data sources</h2>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Measure</th>
+<th align="left">Source</th>
+<th align="left">Data period and geography</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Park access</td>
+<td align="left"><a
+href="https://a816-dohbesp.nyc.gov/IndicatorPublic/data-explorer/active-design/?id=2388">NYC
+Environment &amp; Health Data Portal</a>, indicator 2388, measure
+1224</td>
+<td align="left">Listed as 2023, based on 2017 population estimates,
+2020 NTA</td>
+</tr>
+<tr class="even">
+<td align="left">Neighborhood poverty</td>
+<td align="left"><a
+href="https://a816-dohbesp.nyc.gov/IndicatorPublic/data-explorer/economic-conditions/?id=103">NYC
+Environment &amp; Health Data Portal</a>, indicator 103, measure
+221</td>
+<td align="left">2019–23 American Community Survey (ACS), 2020 NTA</td>
+</tr>
+<tr class="odd">
+<td align="left">Depression, current asthma, and high blood
+pressure</td>
+<td align="left"><a href="https://data.cdc.gov/d/yjkw-uj5s">CDC PLACES
+census-tract data</a></td>
+<td align="left">2025 release, based on 2023 BRFSS data, 2020 census
+tract</td>
+</tr>
+<tr class="even">
+<td align="left">Neighborhood boundaries and tract crosswalk</td>
+<td align="left"><a href="https://data.cityofnewyork.us/d/9nt8-h7nd">NYC
+Planning boundaries</a> and <a
+href="https://data.cityofnewyork.us/d/hm78-6dwm">tract-to-NTA
+equivalency</a></td>
+<td align="left">2020 geography</td>
+</tr>
+<tr class="odd">
+<td align="left">Neighborhood name and borough cross-check</td>
+<td align="left"><a
+href="https://github.com/nychealth/EHDP-data/tree/production/geography">NYC
+Health geography lookup</a></td>
+<td align="left">2020 NTA</td>
+</tr>
+<tr class="even">
+<td align="left">Population by age and total population</td>
+<td align="left"><a
+href="https://data.census.gov/table/ACSDT5Y2023.B01001">U.S. Census
+Bureau ACS Table B01001</a></td>
+<td align="left">2019–23 ACS, census tract</td>
+</tr>
+<tr class="odd">
+<td align="left">Land area</td>
+<td align="left"><a
+href="https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.2023.html">U.S.
+Census Bureau Census Tracts Gazetteer</a></td>
+<td align="left">2023, census tract</td>
+</tr>
+</tbody>
+</table>
+<p>The source manifests in <code>data/clean/</code> record each raw
+file’s location, size, and MD5 checksum. The additional ACS and
+Gazetteer files were downloaded on December 5, 2026.</p>
+</div>
+<div id="how-we-combined-the-data" class="section level2">
+<h2>How we combined the data</h2>
+<ol style="list-style-type: decimal">
+<li>We use NYC Planning’s residential NTA classification
+(<code>ntatype = 0</code>). We convert each NTA ID to the NYC Health
+GeoID to join park access and poverty. We cross-check the matched
+neighborhood names and boroughs against the portal’s geography
+lookup.</li>
+<li>The 2020 tract crosswalk assigns each census tract to one NTA. For
+each health outcome, we average the available CDC PLACES tract estimates
+within each NTA, weighting them by adult population. The NTA estimate
+uses the tract point estimates and their adult-population counts.</li>
+<li>We check that the cleaned table has one row per residential NTA. We
+join it to the 2020 boundaries by NTA ID for the atlas. The exploratory
+analysis uses park-access quartiles and the NYC Health poverty groups of
+under 10%, 10% to under 20%, 20% to under 30%, and 30% or higher.</li>
+</ol>
+</div>
+<div id="new-neighborhood-covariates" class="section level2">
+<h2>New neighborhood covariates</h2>
+<p>We assign the ACS population and Gazetteer land-area records to NTAs
+with the same tract crosswalk. We sum the tract counts and land areas
+within each NTA before calculating the following measures.</p>
+<ul>
+<li><strong>Age composition</strong> is the percentage of adults aged 65
+or older among residents aged 18 or older.</li>
+<li><strong>Population density</strong> is the total population,
+including children, divided by land area in square kilometers.</li>
+</ul>
+<p>These two covariates are joined by NTA ID in a separate regression
+table. All four models for each outcome use the same complete-case NTA
+sample. <a href="analysis.html#additional-analysis">View the regression
+methods and results</a>.</p>
+</div>
+<div id="how-to-interpret-the-measures" class="section level2">
+<h2>How to interpret the measures</h2>
+<ul>
+<li><strong>Park access</strong> is the percentage of residents within a
+quarter mile of a small park entrance or half a mile of a large park
+entrance. The measure captures proximity.</li>
+<li><strong>Poverty</strong> is the percentage of residents below the
+federal poverty level among those with known poverty status.</li>
+<li><strong>Health outcomes</strong> are modeled adult prevalence
+estimates from <a
+href="https://www.cdc.gov/places/methodology/index.html">CDC PLACES</a>.
+The estimates are crude, so differences in age composition can influence
+comparisons across neighborhoods.</li>
+<li><strong>Tract coverage</strong> varies. Among residential NTAs, 34
+tracts across 27 NTAs are absent from PLACES. The corresponding NTA
+estimates use the tracts with reported values. The tract confidence
+intervals are outside the weighted point-estimate calculation.</li>
+<li><strong>Study scope</strong> is neighborhood-level and
+cross-sectional. The park-access measure uses an earlier population
+reference period than the poverty and health measures.</li>
+</ul>
+<p><a href="index.html#atlas">Explore the neighborhood atlas</a></p>
+</div>
+
+
+
+
+</div>
+
+<script>
+
+// add bootstrap table styles to pandoc tables
+function bootstrapStylePandocTables() {
+  $('tr.odd').parent('tbody').parent('table').addClass('table table-condensed');
+}
+$(document).ready(function () {
+  bootstrapStylePandocTables();
+});
+
+
+</script>
+
+<!-- tabsets -->
+
+<script>
+$(document).ready(function () {
+  window.buildTabsets("TOC");
+});
+
+$(document).ready(function () {
+  $('.tabset-dropdown > .nav-tabs > li').click(function () {
+    $(this).parent().toggleClass('nav-tabs-open');
+  });
+});
+</script>
+
+<!-- code folding -->
+
+
+
+</body>
+</html>

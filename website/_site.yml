@@ -1,0 +1,27 @@
+name: "nyc-park-access-health"
+output_dir: "../docs"
+include:
+  - ".nojekyll"
+navbar:
+  title: "NYC Park Access and Health"
+  left:
+    - text: "Home"
+      href: index.html
+    - text: "Analysis"
+      href: analysis.html
+    - text: "Data & Methods"
+      href: data-methods.html
+    - text: "Report"
+      href: report.html
+    - text: "Summary"
+      href: summary.html
+  right:
+    - text: "GitHub"
+      href: https://github.com/WendaYoanda/p8105-final-project-imrw
+output:
+  html_document:
+    theme: default
+    css: site.css
+    toc: false
+    mathjax: null
+    md_extensions: "-tex_math_dollars"

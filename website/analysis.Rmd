@@ -1,0 +1,557 @@
+---
+title: "Analysis"
+lang: en
+---
+
+[Exploratory analysis](#exploratory-analysis) · [Additional analysis](#additional-analysis)
+
+```{r analysis-setup, include = FALSE}
+library(tidyverse)
+library(sf)
+library(patchwork)
+
+knitr::opts_chunk$set(
+  echo = FALSE, message = FALSE, fig.width = 8, fig.asp = 0.65, out.width = "100%"
+)
+theme_set(theme_minimal() + theme(legend.position = "bottom"))
+set.seed(8105)
+
+# Restore the category order used by the preliminary analysis.
+nta_df <- read_csv("../data/clean/nta_analysis.csv", show_col_types = FALSE)
+stop_for_problems(nta_df)
+nta_df <- nta_df |>
+  mutate(
+    borough = factor(borough),
+    poverty_group = factor(
+      poverty_group,
+      levels = c("Low (<10%)", "Medium (10-<20%)", "High (20-<30%)", "Very high (30%+)")
+    ),
+    park_quartile = factor(
+      park_quartile,
+      levels = c("Q1 (lowest)", "Q2", "Q3", "Q4 (highest)")
+    )
+  )
+stopifnot(!anyDuplicated(nta_df$nta_id), !anyNA(nta_df))
+
+nta_sf <- st_read("../data/raw/dcp_nta_2020.geojson", quiet = TRUE) |>
+  rename_with(tolower) |>
+  select(nta_id = nta2020)
+```
+
+## Exploratory analysis
+
+We use the original exploratory charts and summaries to describe park access and estimated adult health prevalence across residential NTAs.
+
+### Descriptive summary
+
+Each NTA contributes equally to these summaries.
+
+```{r descriptive_summary}
+variable_labels = c(
+  "Park access" = "park_access_pct",
+  "Poverty" = "poverty_pct",
+  "Depression" = "depression_pct",
+  "Current asthma" = "asthma_pct",
+  "High blood pressure" = "hypertension_pct"
+)
+
+nta_long_df =
+  nta_df |>
+  pivot_longer(
+    all_of(unname(variable_labels)),
+    names_to = "variable",
+    values_to = "value"
+  ) |>
+  mutate(variable = fct_recode(fct_inorder(variable), !!!variable_labels))
+
+nta_long_df |>
+  group_by(variable) |>
+  summarize(
+    n = n(),
+    mean = mean(value),
+    sd = sd(value),
+    median = median(value),
+    q1 = quantile(value, .25),
+    q3 = quantile(value, .75),
+    min = min(value),
+    max = max(value)
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+```{r distribution_plot, fig.asp = .8}
+nta_long_df |>
+  ggplot(aes(x = value)) +
+  geom_histogram(bins = 25) +
+  facet_wrap(~ variable, scales = "free") +
+  labs(
+    title = "Distribution of NTA-level variables",
+    x = "Percent",
+    y = "Number of NTAs"
+  )
+```
+
+Park access is strongly left-skewed. In the median NTA,
+`r round(median(nta_df$park_access_pct), 1)`% of residents live within walking
+distance of a park, and `r sum(nta_df$park_access_pct >= 99.95)` NTAs round to
+100%. A minority have much lower access (minimum
+`r round(min(nta_df$park_access_pct), 1)`%).
+
+### Park access by borough and poverty
+
+```{r park_by_group_table}
+borough_summary_df =
+  nta_df |>
+  group_by(borough) |>
+  summarize(
+    n_nta = n(),
+    median_park = median(park_access_pct),
+    iqr_park = IQR(park_access_pct),
+    min_park = min(park_access_pct),
+    median_poverty = median(poverty_pct)
+  ) |>
+  arrange(desc(median_park))
+
+knitr::kable(borough_summary_df, digits = 1)
+
+nta_df |>
+  group_by(poverty_group) |>
+  summarize(
+    n_nta = n(),
+    median_park = median(park_access_pct),
+    iqr_park = IQR(park_access_pct),
+    min_park = min(park_access_pct)
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+```{r park_by_group_plot, fig.asp = .5, out.width = "100%", fig.width = 9}
+borough_plot =
+  nta_df |>
+  mutate(borough = fct_reorder(borough, park_access_pct)) |>
+  ggplot(aes(x = borough, y = park_access_pct)) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_jitter(width = .15, alpha = .4) +
+  labs(x = "Borough", y = "Park access (%)", title = "By borough") +
+  theme(axis.text.x = element_text(angle = 30, hjust = 1))
+
+poverty_plot =
+  nta_df |>
+  ggplot(aes(x = poverty_group, y = park_access_pct)) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_jitter(width = .15, alpha = .4) +
+  labs(x = "Neighborhood poverty", y = "Park access (%)", title = "By poverty level") +
+  theme(axis.text.x = element_text(angle = 30, hjust = 1))
+
+borough_plot + poverty_plot
+```
+
+```{r park_poverty_scatter}
+nta_df |>
+  ggplot(aes(x = poverty_pct, y = park_access_pct)) +
+  geom_point(aes(color = borough), alpha = .6) +
+  geom_smooth(method = "lm", se = FALSE, color = "black") +
+  labs(
+    title = "Park access vs. neighborhood poverty",
+    x = "Residents below the poverty level (%)",
+    y = "Park access (%)",
+    color = "Borough"
+  )
+```
+
+### Choropleth maps
+
+Gray marks nonresidential areas such as parks, airports, and cemeteries. Each map has its own color scale.
+
+```{r choropleth_maps, fig.asp = 1.3, out.width = "100%", fig.width = 9}
+nta_map_sf =
+  nta_sf |>
+  left_join(
+    select(nta_df, nta_id, all_of(unname(variable_labels))),
+    by = "nta_id"
+  )
+
+plot_nta_map = function(variable, title) {
+  nta_map_sf |>
+    ggplot() +
+    geom_sf(aes(fill = .data[[variable]]), color = "white", linewidth = .05) +
+    scale_fill_viridis_c(na.value = "grey85") +
+    labs(title = title, fill = "%") +
+    theme_void() +
+    theme(legend.position = "right")
+}
+
+map2(unname(variable_labels), names(variable_labels), plot_nta_map) |>
+  wrap_plots(ncol = 2)
+```
+
+### Park access and health outcomes
+
+```{r health_long}
+outcome_labels = variable_labels[c("Depression", "Current asthma", "High blood pressure")]
+
+health_long_df =
+  nta_df |>
+  pivot_longer(
+    all_of(unname(outcome_labels)),
+    names_to = "outcome",
+    values_to = "prevalence"
+  ) |>
+  mutate(outcome = fct_recode(fct_inorder(outcome), !!!outcome_labels))
+```
+
+Each point is one NTA; the black line is a simple linear fit.
+
+```{r park_health_scatter, fig.asp = .5, out.width = "100%", fig.width = 9}
+health_long_df |>
+  ggplot(aes(x = park_access_pct, y = prevalence)) +
+  geom_point(aes(color = borough), alpha = .5) +
+  geom_smooth(method = "lm", se = FALSE, color = "black") +
+  facet_wrap(~ outcome, scales = "free_y") +
+  labs(
+    x = "Park access (%)",
+    y = "Estimated adult prevalence (%)",
+    color = "Borough"
+  )
+```
+
+Pearson and Spearman correlations across the `r nrow(nta_df)` NTAs. Spearman
+(rank) correlation is less sensitive to the skew in park access.
+
+```{r correlations}
+cor_df =
+  health_long_df |>
+  group_by(outcome) |>
+  summarize(
+    pearson_park = cor(park_access_pct, prevalence),
+    spearman_park = cor(park_access_pct, prevalence, method = "spearman"),
+    pearson_poverty = cor(poverty_pct, prevalence),
+    spearman_poverty = cor(poverty_pct, prevalence, method = "spearman")
+  )
+
+knitr::kable(cor_df, digits = 2)
+```
+
+Mean prevalence across park access quartiles and poverty groups:
+
+```{r outcome_by_group}
+mean_by_group = function(group_var) {
+  health_long_df |>
+    group_by({{ group_var }}, outcome) |>
+    summarize(mean_prevalence = mean(prevalence), .groups = "drop") |>
+    pivot_wider(names_from = outcome, values_from = mean_prevalence) |>
+    knitr::kable(digits = 1)
+}
+
+mean_by_group(park_quartile)
+mean_by_group(poverty_group)
+```
+
+### A first look at the role of poverty
+
+We compare fitted lines within poverty groups to see how the pattern varies across groups. The lines summarize descriptive associations.
+
+```{r stratified_scatter, fig.asp = .5, out.width = "100%", fig.width = 9}
+health_long_df |>
+  ggplot(aes(x = park_access_pct, y = prevalence, color = poverty_group)) +
+  geom_point(alpha = .4) +
+  geom_smooth(method = "lm", se = FALSE) +
+  facet_wrap(~ outcome, scales = "free_y") +
+  labs(
+    x = "Park access (%)",
+    y = "Estimated adult prevalence (%)",
+    color = "Poverty group"
+  )
+```
+
+```{r very_high_poverty, include = FALSE}
+very_high_df = filter(nta_df, poverty_group == "Very high (30%+)")
+```
+
+The very-high-poverty group has only `r nrow(very_high_df)` NTAs, and
+`r sum(very_high_df$park_access_pct >= 95)` of them have park access of 95% or
+more, so its fitted lines rest on very little variation and a few points.
+
+### Exploratory findings
+
+```{r exploratory-highlight-data, include = FALSE}
+park_poverty_r <- cor(nta_df$park_access_pct, nta_df$poverty_pct)
+```
+
+- Median park access was highest in Manhattan and the Bronx and lowest in Queens and Staten Island.
+- Park access was positively correlated with poverty (Pearson r = `r round(park_poverty_r, 2)`). The park-access measure describes proximity to an entrance.
+- The unadjusted association with park access was positive for depression and negative for high blood pressure. Current asthma had a weaker unadjusted association with park access. The correlation table above shows the corresponding Pearson and Spearman estimates.
+
+## Additional analysis
+
+We added age composition and population density to examine whether the associations changed after adjustment. We measured age composition as the share of adults aged 65 or older and density as residents per square kilometer of land. See [Data & Methods](data-methods.html#new-neighborhood-covariates) for the sources and definitions.
+
+```{r regression-inputs, include = FALSE}
+# Use the team's cleaned input and model outputs for the website.
+nta_regression_df <- read_csv("../data/clean/nta_regression.csv", show_col_types = FALSE)
+regression_results_df <- read_csv("../data/clean/regression_results.csv", show_col_types = FALSE)
+model_fit_df <- read_csv("../data/clean/model_fit.csv", show_col_types = FALSE)
+stop_for_problems(nta_regression_df)
+stop_for_problems(regression_results_df)
+stop_for_problems(model_fit_df)
+```
+
+### Age composition and population density
+
+Each NTA contributes equally to the covariate summaries. The histograms show the distribution of the two added variables.
+
+```{r additional_descriptive_statistics}
+
+# Summarize the distribution of age composition and population density.
+nta_regression_df |>
+  select(pct_age65plus, population_density) |>
+  pivot_longer(
+    everything(),
+    names_to = "variable",
+    values_to = "value"
+  ) |>
+  filter(is.finite(value)) |>
+  group_by(variable) |>
+  summarize(
+    n = n(),
+    mean = mean(value),
+    sd = sd(value),
+    median = median(value),
+    min = min(value),
+    max = max(value),
+    .groups = "drop"
+  ) |>
+  knitr::kable(digits = 2)
+
+```
+
+```{r additional_distribution_plot, fig.width = 8}
+
+# Reshape the additional covariates for visualization.
+nta_regression_df |>
+  select(pct_age65plus, population_density) |>
+  pivot_longer(
+    everything(),
+    names_to = "variable",
+    values_to = "value"
+  ) |>
+  mutate(
+    variable = recode(
+      variable,
+      pct_age65plus = "Adults aged 65+ (%)",
+      population_density = "Population density (people/km2)"
+    )
+  ) |>
+
+  # Visualize the distribution of each covariate.
+  ggplot(aes(x = value)) +
+  geom_histogram(bins = 25) +
+  facet_wrap(~ variable, scales = "free_x") +
+  labs(
+    title = "Distribution of Additional Neighborhood Characteristics",
+    x = NULL,
+    y = "Number of NTAs"
+  )
+
+```
+
+### Correlations among the covariates and health measures
+
+Pearson correlations describe how these measures vary together across NTAs.
+
+```{r additional_correlation}
+
+# Calculate Pearson correlations among analytical variables.
+nta_regression_df |>
+  select(
+    park_access_pct,
+    poverty_pct,
+    pct_age65plus,
+    population_density,
+    depression_pct,
+    asthma_pct,
+    hypertension_pct
+  ) |>
+  filter(if_all(everything(), is.finite)) |>
+  cor() |>
+  knitr::kable(digits = 2)
+
+```
+
+### Regression models
+
+We fitted separate linear regressions for depression, current asthma, and high blood pressure. Each of the four models uses the same set of NTAs and gives each NTA equal weight.
+
+| Model | Variables included |
+|:---|:---|
+| Model 1 | Park access |
+| Model 2 | Park access and poverty |
+| Model 3 | Park access, poverty, and age composition |
+| Model 4 | Park access, poverty, age composition, and population density |
+
+The table below reports the complete-case sample. A park-access coefficient is the estimated percentage-point difference in adult prevalence associated with a one-percentage-point increase in park access, holding the included covariates constant. We report 95% confidence intervals and use a nominal threshold of 0.05 for exploratory inference.
+
+```{r prepare_regression}
+
+# Retain complete observations across all regression variables.
+regression_df =
+  nta_regression_df |>
+  filter(
+    if_all(
+      c(
+        depression_pct,
+        asthma_pct,
+        hypertension_pct,
+        park_access_pct,
+        poverty_pct,
+        pct_age65plus,
+        population_density
+      ),
+      is.finite
+    )
+  )
+
+# Report the final analytical sample size.
+tibble(
+  original_n = nrow(nta_regression_df),
+  regression_n = nrow(regression_df),
+  excluded_n = nrow(nta_regression_df) - nrow(regression_df)
+) |>
+  knitr::kable()
+
+```
+
+### Park access coefficients across models
+
+Model 4 retained a positive association with estimated depression prevalence and an inverse association with estimated high blood pressure prevalence. The Model 4 interval for current asthma included zero.
+
+```{r park-coefficients}
+regression_results_df |>
+  filter(term == "park_access_pct") |>
+  mutate(p.value = format.pval(p.value, digits = 4, eps = 0)) |>
+  select(
+    outcome,
+    model,
+    estimate,
+    std.error,
+    conf.low,
+    conf.high,
+    p.value
+  ) |>
+  knitr::kable(digits = 4)
+
+```
+
+```{r regression_plot, fig.width = 10, fig.height = 5}
+
+# Visualize park accessibility coefficients across regression models.
+regression_results_df |>
+  filter(term == "park_access_pct") |>
+  mutate(model = fct_rev(factor(model))) |>
+  ggplot(aes(x = estimate, y = model, color = model)) +
+
+  # Add a reference line representing no association.
+  geom_vline(xintercept = 0, linetype = "dashed") +
+
+  # Plot the regression coefficients.
+  geom_point(size = 3) +
+
+  # Add 95% confidence intervals.
+  geom_errorbar(
+    aes(xmin = conf.low, xmax = conf.high),
+    orientation = "y",
+    width = 0.15
+  ) +
+
+  # Display a separate panel for each health outcome.
+  facet_wrap(~ outcome) +
+  scale_colour_viridis_d() +
+  labs(
+    title = "Park Accessibility and Health Outcomes",
+    subtitle = "Unadjusted and adjusted linear regression models",
+    x = "Regression coefficient (95% CI)",
+    y = NULL,
+    caption = paste(
+      "Model 1 unadjusted · Model 2 adds poverty ·",
+      "Model 3 adds age composition · Model 4 adds population density"
+    )
+  ) +
+  theme_minimal() +
+  theme(legend.position = "none")
+
+```
+
+### Fully adjusted results
+
+Model 4 coefficients show the conditional association for each predictor. Population density is measured in people per square kilometer.
+
+```{r fully_adjusted_results}
+
+# Display coefficients for all predictors in the fully adjusted models.
+regression_results_df |>
+  filter(
+    model == "Model 4",
+    term != "(Intercept)"
+  ) |>
+  mutate(p.value = format.pval(p.value, digits = 6, eps = 0)) |>
+  select(
+    outcome,
+    term,
+    estimate,
+    std.error,
+    conf.low,
+    conf.high,
+    p.value
+  ) |>
+  knitr::kable(digits = 6)
+
+```
+
+### Model fit
+
+R-squared and adjusted R-squared summarize how much variation each model accounts for. The table also reports AIC and the overall model p-value.
+
+```{r model-fit-table}
+model_fit_df |>
+  mutate(p.value = format.pval(p.value, digits = 4, eps = 0)) |>
+  knitr::kable(digits = 4)
+
+```
+
+### Regression diagnostics
+
+The original diagnostic plots for each Model 4 fit are shown in order for depression, current asthma, and high blood pressure. They assess linearity, residual normality, constant residual variance, and potentially influential observations.
+
+```{r website-diagnostic-models, include = FALSE}
+model_dep_4 <- lm(
+  depression_pct ~ park_access_pct + poverty_pct + pct_age65plus + population_density,
+  data = regression_df
+)
+model_asthma_4 <- lm(
+  asthma_pct ~ park_access_pct + poverty_pct + pct_age65plus + population_density,
+  data = regression_df
+)
+model_htn_4 <- lm(
+  hypertension_pct ~ park_access_pct + poverty_pct + pct_age65plus + population_density,
+  data = regression_df
+)
+```
+
+```{r regression_diagnostics, fig.width = 8, fig.height = 7}
+
+# Diagnostic plots for the fully adjusted depression model.
+par(mfrow = c(2, 2))
+plot(model_dep_4)
+
+# Diagnostic plots for the fully adjusted asthma model.
+par(mfrow = c(2, 2))
+plot(model_asthma_4)
+
+# Diagnostic plots for the fully adjusted high blood pressure model.
+par(mfrow = c(2, 2))
+plot(model_htn_4)
+
+# Reset the plotting layout.
+par(mfrow = c(1, 1))
+
+```

@@ -1,0 +1,354 @@
+---
+pagetitle: "Park Access and Health Across NYC Neighborhoods"
+lang: en
+params:
+  youtube_video_id: ""
+---
+
+```{r home-data, include = FALSE}
+library(dplyr)
+library(leaflet)
+
+metrics <- list(
+  park_access_pct = list(
+    label = "Park access", breaks = c(60, 80, 95),
+    definition = "Residents within walking distance of a park entrance"
+  ),
+  poverty_pct = list(
+    label = "Poverty", breaks = c(10, 20, 30),
+    definition = "Residents below the federal poverty level"
+  ),
+  depression_pct = list(
+    label = "Depression", breaks = c(14, 17, 20),
+    definition = "Estimated adult prevalence of depression"
+  ),
+  asthma_pct = list(
+    label = "Current asthma", breaks = c(8, 10, 12),
+    definition = "Estimated adult prevalence of current asthma"
+  ),
+  hypertension_pct = list(
+    label = "High blood pressure", breaks = c(25, 30, 35),
+    definition = "Estimated adult prevalence of high blood pressure"
+  )
+)
+metric_fields <- names(metrics)
+
+source("read-nta-data.R", local = TRUE)
+analysis_data <- read_nta_data(metric_fields)
+
+# Use the same boundary IDs and residential definition as the EDA.
+nta_boundaries <- sf::st_read("../data/raw/dcp_nta_2020.geojson", quiet = TRUE) |>
+  rename_with(tolower) |>
+  select(nta_id = nta2020, nta_type = ntatype)
+
+if (anyNA(nta_boundaries$nta_id) || anyDuplicated(nta_boundaries$nta_id) ||
+    any(sf::st_is_empty(nta_boundaries))) {
+  stop("The boundary file must have one nonempty geometry per NTA.")
+}
+
+unmatched_ids <- setdiff(
+  analysis_data$nta_id,
+  filter(nta_boundaries, nta_type == "0")$nta_id
+)
+if (length(unmatched_ids) > 0) {
+  stop("Cleaned NTA IDs without a residential boundary: ", paste(unmatched_ids, collapse = ", "))
+}
+
+display_data <- analysis_data |>
+  mutate(across(all_of(metric_fields), function(value) round(value, 1))) |>
+  arrange(borough, nta_name)
+
+# Simplify only the displayed geometry in a projected CRS with meter units.
+display_boundaries <- nta_boundaries |>
+  sf::st_transform(26918) |>
+  sf::st_simplify(dTolerance = 15, preserveTopology = TRUE) |>
+  sf::st_transform(4326)
+stopifnot(!any(sf::st_is_empty(display_boundaries)))
+
+selected_id <- if ("BK0101" %in% display_data$nta_id) "BK0101" else display_data$nta_id[1]
+map_areas <- display_boundaries |>
+  left_join(display_data, by = "nta_id", relationship = "one-to-one") |>
+  filter(!is.na(nta_name))
+context_areas <- filter(display_boundaries, !nta_id %in% display_data$nta_id)
+map_colors <- c("#D8E9D7", "#A5CDAA", "#6AA57F", "#2E684D")
+context_color <- "#C9D0CC"
+bounds <- sf::st_bbox(display_boundaries)
+
+atlas_map <- leaflet(
+  width = "100%", height = 490,
+  options = leafletOptions(scrollWheelZoom = FALSE, attributionControl = FALSE)
+)
+if (nrow(context_areas) > 0) {
+  atlas_map <- addPolygons(
+    atlas_map, data = context_areas, fillColor = context_color, fillOpacity = 1,
+    color = "#F5F8F6", weight = 0.7, options = pathOptions(interactive = FALSE)
+  )
+}
+atlas_map <- atlas_map |>
+  addPolygons(
+    data = map_areas, layerId = ~nta_id, label = ~nta_name,
+    fillColor = map_colors[1], fillOpacity = 1, color = "#F5F8F6", weight = 0.8
+  ) |>
+  addScaleBar(position = "bottomleft", options = scaleBarOptions(imperial = FALSE)) |>
+  fitBounds(bounds[["xmin"]], bounds[["ymin"]], bounds[["xmax"]], bounds[["ymax"]])
+```
+
+<div class="atlas-container atlas-home">
+
+<main>
+
+<section class="site-hero" aria-labelledby="project-title">
+<span class="site-course">P8105 Final Project</span>
+<h1 id="project-title">Park access and health across NYC</h1>
+<p>Who lives within walking distance of a park in New York City? We use public data from the five boroughs to compare park access and estimated adult prevalence of depression, current asthma, and high blood pressure. Our regressions examine how these associations change after accounting for neighborhood poverty, age composition, and population density.</p>
+<div class="hero-links">
+<a href="#atlas">Explore the atlas</a>
+</div>
+</section>
+
+<section class="site-section" aria-labelledby="findings-title">
+<h2 id="findings-title">What we found</h2>
+<p>In the fully adjusted models, greater park access was associated with higher estimated depression prevalence and lower estimated high blood pressure prevalence. The 95% confidence interval for current asthma included zero. These are comparisons across neighborhoods.</p>
+<p><a href="analysis.html#park-access-coefficients-across-models">See the regression estimates and confidence intervals</a></p>
+</section>
+
+<section class="site-section" aria-labelledby="explore-title">
+<h2 id="explore-title">Explore this project</h2>
+<div class="project-links">
+<a class="project-link" href="analysis.html"><strong>Analysis</strong><span>Exploratory and additional analyses</span></a>
+<a class="project-link" href="data-methods.html"><strong>Data &amp; Methods</strong><span>Sources, measures, and how they were combined</span></a>
+<a class="project-link" href="report.html"><strong>Report</strong><span>Full write-up</span></a>
+<a class="project-link" href="https://github.com/WendaYoanda/p8105-final-project-imrw"><strong>GitHub Repository</strong><span>Project code and data files</span></a>
+</div>
+</section>
+
+<section id="atlas" aria-labelledby="atlas-title">
+<div class="atlas-heading">
+<h2 id="atlas-title">Neighborhood atlas</h2>
+<p>Explore <span id="nta-count">`r nrow(display_data)`</span> residential Neighborhood Tabulation Areas across the five boroughs. Click a neighborhood or use the menu, then add a second neighborhood to compare.</p>
+</div>
+
+```{r atlas-widget, echo = FALSE, message = FALSE}
+tags <- htmltools::tags
+
+neighborhood_options <- function(selected = "") {
+  lapply(unique(display_data$borough), function(borough) {
+    borough_rows <- filter(display_data, .data$borough == .env$borough)
+    tags$optgroup(
+      label = borough,
+      lapply(seq_len(nrow(borough_rows)), function(i) {
+        id <- borough_rows$nta_id[i]
+        tags$option(
+          value = id, selected = if (id == selected) TRUE,
+          borough_rows$nta_name[i]
+        )
+      })
+    )
+  })
+}
+initial_record <- filter(display_data, nta_id == selected_id)
+percent_label <- function(value) {
+  if (is.na(value)) "Unavailable" else sprintf("%.1f%%", value)
+}
+
+# Update the website's menus, legend, profile, and comparison from Leaflet.
+atlas_widget <- htmlwidgets::onRender(atlas_map, r"---(
+function(el, widgetData, config) {
+  const atlas = document.getElementById("atlas");
+  const map = this;
+  const records = new Map(
+    HTMLWidgets.dataframeToD3(config.neighborhoods).map((record) => [record.nta_id, record])
+  );
+  const shapes = new Map(Array.from(records.keys(), (id) => [id, map.layerManager.getLayer("shape", id)]));
+  const metricMenu = atlas.querySelector("#map-metric");
+  const primaryMenu = atlas.querySelector("#atlas-neighborhood");
+  const comparisonMenu = atlas.querySelector("#atlas-comparison-neighborhood");
+  const comparison = atlas.querySelector(".atlas-comparison");
+  const comparisonNames = comparison.querySelectorAll("[data-neighborhood-name]");
+  const rows = Array.from(comparison.querySelectorAll("tbody tr"));
+  const legend = atlas.querySelectorAll("[data-legend]");
+  const profile = atlas.querySelector(".atlas-profile");
+  const profileName = profile.querySelector("h3");
+  const profileBorough = profile.querySelector("[data-borough]");
+  const profileValue = profile.querySelector(".atlas-value");
+  const profileDefinition = profile.querySelector("[data-definition]");
+  let previousPrimary = primaryMenu.value;
+
+  function percent(value) {
+    return Number.isFinite(value) ? value.toFixed(1) + "%" : "Unavailable";
+  }
+
+  function updateAtlas() {
+    const key = metricMenu.value;
+    const metric = config.metrics[key];
+    const primary = records.get(primaryMenu.value);
+    const secondary = records.get(comparisonMenu.value);
+
+    for (const [id, shape] of shapes) {
+      const value = records.get(id)[key];
+      const band = metric.breaks.filter((threshold) => value >= threshold).length;
+      const selected = id === primary.nta_id;
+      const compared = id === secondary?.nta_id;
+      shape.setStyle({
+        fillColor: Number.isFinite(value) ? config.colors[band] : config.contextColor,
+        color: selected ? "#162e26" : compared ? "#963d17" : "#f5f8f6",
+        weight: selected || compared ? 2.5 : 0.8,
+        dashArray: compared ? "5 3" : null
+      });
+      if (selected || compared) shape.bringToFront();
+    }
+
+    const [low, middle, high] = metric.breaks;
+    const ranges = ["<" + low + "%", low + " to <" + middle + "%",
+      middle + " to <" + high + "%", "≥" + high + "%"];
+    legend.forEach((entry, index) => { entry.textContent = ranges[index]; });
+    profileName.textContent = primary.nta_name;
+    profileBorough.textContent = primary.borough;
+    profileValue.textContent = percent(primary[key]);
+    profileDefinition.textContent = metric.definition;
+
+    for (const option of comparisonMenu.options) {
+      option.disabled = option.value === primary.nta_id;
+    }
+    comparison.hidden = !secondary;
+    if (!secondary) return;
+    comparisonNames[0].textContent = primary.nta_name;
+    comparisonNames[1].textContent = secondary.nta_name;
+    for (const row of rows) {
+      const field = row.dataset.metric;
+      const cells = row.querySelectorAll("td");
+      cells[0].textContent = percent(primary[field]);
+      cells[1].textContent = percent(secondary[field]);
+    }
+  }
+
+  function changePrimary() {
+    if (primaryMenu.value === comparisonMenu.value) {
+      comparisonMenu.value = previousPrimary;
+    }
+    previousPrimary = primaryMenu.value;
+    updateAtlas();
+  }
+
+  for (const [id, shape] of shapes) {
+    shape.on("click", () => {
+      primaryMenu.value = id;
+      changePrimary();
+    });
+  }
+  primaryMenu.addEventListener("change", changePrimary);
+  comparisonMenu.addEventListener("change", updateAtlas);
+  metricMenu.addEventListener("change", updateAtlas);
+  el.setAttribute("aria-label", "Interactive map of NYC neighborhood estimates");
+  updateAtlas();
+}
+)---", data = list(
+  neighborhoods = as.data.frame(display_data),
+  metrics = metrics,
+  colors = map_colors,
+  contextColor = context_color
+))
+
+legend_entries <- lapply(map_colors, function(color) {
+  tags$li(
+    tags$span(class = "atlas-swatch", style = paste("background:", color)),
+    tags$span(`data-legend` = "")
+  )
+})
+legend_entries[[length(legend_entries) + 1L]] <- tags$li(
+  tags$span(class = "atlas-swatch", style = paste("background:", context_color)),
+  "Outside the analysis or unavailable"
+)
+
+htmltools::tagList(
+  tags$div(
+    class = "atlas-layout",
+    tags$figure(
+      class = "atlas-figure",
+      atlas_widget,
+      tags$figcaption("2020 NTA boundaries from NYC Planning. The solid outline marks the selected neighborhood.")
+    ),
+    tags$div(
+      class = "atlas-panel",
+      tags$label(`for` = "map-metric", "Map layer"),
+      tags$select(
+        id = "map-metric",
+        lapply(metric_fields, function(field) tags$option(value = field, metrics[[field]]$label))
+      ),
+      tags$label(`for` = "atlas-neighborhood", "Neighborhood"),
+      tags$select(id = "atlas-neighborhood", neighborhood_options(selected_id)),
+      tags$label(`for` = "atlas-comparison-neighborhood", "Compare with"),
+      tags$select(
+        id = "atlas-comparison-neighborhood",
+        tags$option(value = "", "Choose a second neighborhood"),
+        neighborhood_options()
+      ),
+      tags$div(
+        class = "atlas-profile", `aria-live` = "polite",
+        tags$p(class = "atlas-small", `data-borough` = "", initial_record$borough),
+        tags$h3(initial_record$nta_name),
+        tags$div(class = "atlas-value", percent_label(initial_record$park_access_pct)),
+        tags$p(class = "atlas-small", `data-definition` = "", metrics$park_access_pct$definition)
+      ),
+      tags$ul(class = "atlas-legend", `aria-label` = "Map color scale", legend_entries)
+    )
+  ),
+  tags$section(
+    class = "atlas-comparison", `aria-labelledby` = "comparison-title", hidden = TRUE,
+    tags$h3(id = "comparison-title", "Compare neighborhoods"),
+    tags$table(
+      `aria-labelledby` = "comparison-title",
+      tags$thead(tags$tr(
+        tags$th(scope = "col", "Measure"),
+        tags$th(scope = "col", `data-neighborhood-name` = ""),
+        tags$th(scope = "col", `data-neighborhood-name` = "")
+      )),
+      tags$tbody(lapply(metric_fields, function(field) {
+        tags$tr(
+          `data-metric` = field,
+          tags$th(scope = "row", metrics[[field]]$label),
+          tags$td(), tags$td()
+        )
+      }))
+    ),
+    tags$p(class = "atlas-small", "Health values are estimated adult prevalence. The dashed outline marks the comparison neighborhood.")
+  )
+)
+```
+
+</section>
+
+<section id="screencast" class="screencast" aria-labelledby="screencast-title">
+<h2 id="screencast-title">Project screencast</h2>
+
+```{r screencast, echo = FALSE}
+video_id <- params$youtube_video_id
+if (is.null(video_id) || identical(video_id, "")) {
+  tags$p(class = "video-status", "The project video will appear here when it is available.")
+} else {
+  if (!is.character(video_id) || length(video_id) != 1L ||
+      is.na(video_id) || !grepl("^[A-Za-z0-9_-]{11}$", video_id)) {
+    stop("Set youtube_video_id to the 11-character ID from the YouTube video URL.")
+  }
+  htmltools::tagList(
+    tags$iframe(
+      class = "video-frame",
+      title = "Project screencast: Park access and health across NYC",
+      src = paste0("https://www.youtube-nocookie.com/embed/", video_id),
+      loading = "lazy",
+      allowfullscreen = TRUE
+    ),
+    tags$a(href = paste0("https://www.youtube.com/watch?v=", video_id), "Watch on YouTube")
+  )
+}
+```
+
+</section>
+
+</main>
+
+<footer class="site-footer">
+Irene Wen, Maxwell J Dooley, Ryan Kao, and Wenda Yoanda
+</footer>
+
+</div>

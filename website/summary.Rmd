@@ -1,0 +1,48 @@
+---
+title: "Summary"
+lang: en
+---
+
+```{r summary-data, include = FALSE}
+source("read-nta-data.R", local = TRUE)
+summary_data <- read_nta_data("park_access_pct")
+park_access <- summary_data$park_access_pct
+available_access <- park_access[!is.na(park_access)]
+stopifnot(length(available_access) > 0)
+
+format_pct <- function(value) sprintf("%.1f%%", value)
+
+regression_results <- readr::read_csv(
+  "../data/clean/regression_results.csv", show_col_types = FALSE
+)
+readr::stop_for_problems(regression_results)
+adjusted_access <- subset(
+  regression_results,
+  model == "Model 4" & term == "park_access_pct",
+  select = c(outcome, estimate, conf.low, conf.high)
+)
+stopifnot(nrow(adjusted_access) == 3L)
+```
+
+## The project in a nutshell
+
+We ask how park access varies across NYC neighborhoods and how it relates to estimated adult prevalence of depression, current asthma, and high blood pressure.
+
+Among the **`r length(available_access)` of `r nrow(summary_data)` residential NTAs** with park access data, the share of residents within walking distance of a park ranges from **`r format_pct(min(available_access))` to `r format_pct(max(available_access))`**. The median is **`r format_pct(median(available_access))`**, with each NTA counted once.
+
+## Conclusion
+
+After adjusting for poverty, age composition, and population density, greater park access was associated with higher estimated depression prevalence and lower estimated high blood pressure prevalence. The 95% confidence interval for current asthma included zero.
+
+Each coefficient below is the estimated percentage-point difference in adult prevalence associated with a one-percentage-point increase in park access.
+
+```{r summary-adjusted-results, echo = FALSE}
+knitr::kable(
+  adjusted_access, digits = 4,
+  col.names = c("Outcome", "Coefficient", "95% CI lower", "95% CI upper")
+)
+```
+
+The study compares neighborhoods using modeled prevalence estimates. Park access describes proximity to an entrance.
+
+[Open the atlas](index.html#atlas) · [Read the analysis](analysis.html)
