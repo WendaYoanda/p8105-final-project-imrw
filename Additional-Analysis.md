@@ -495,3 +495,552 @@ write_csv(
   "data/clean/nta_regression.csv"
 )
 ```
+
+### Exploratory Analysis of Additional Covariates
+
+Before conducting regression analyses, we examine the distribution of
+age composition and population density across NTAs to better understand
+the characteristics of the newly introduced covariates. Each NTA
+contributes equally to these descriptive summaries.
+
+``` r
+# Summarize the distribution of age composition and population density.
+nta_regression_df |>
+  select(pct_age65plus, population_density) |>
+  pivot_longer(
+    everything(),
+    names_to = "variable",
+    values_to = "value"
+  ) |>
+  filter(is.finite(value)) |>
+  group_by(variable) |>
+  summarize(
+    n = n(),
+    mean = mean(value),
+    sd = sd(value),
+    median = median(value),
+    min = min(value),
+    max = max(value),
+    .groups = "drop"
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+| variable           |   n |     mean |       sd |   median |     min |      max |
+|:-------------------|----:|---------:|---------:|---------:|--------:|---------:|
+| pct_age65plus      | 197 |    20.42 |     5.84 |    19.62 |    5.99 |    39.27 |
+| population_density | 197 | 18244.21 | 10969.14 | 15901.44 | 1421.10 | 61844.15 |
+
+### Distribution of Additional Covariates
+
+Histograms are used to examine the distribution of age composition and
+population density and identify potential skewness or extreme
+observations.
+
+``` r
+# Reshape the additional covariates for visualization.
+nta_regression_df |>
+  select(pct_age65plus, population_density) |>
+  pivot_longer(
+    everything(),
+    names_to = "variable",
+    values_to = "value"
+  ) |>
+  mutate(
+    variable = recode(
+      variable,
+      pct_age65plus = "Adults aged 65+ (%)",
+      population_density = "Population density (people/km2)"
+    )
+  ) |>
+
+  # Visualize the distribution of each covariate.
+  ggplot(aes(x = value)) +
+  geom_histogram(bins = 25) +
+  facet_wrap(~ variable, scales = "free_x") +
+  labs(
+    title = "Distribution of Additional Neighborhood Characteristics",
+    x = NULL,
+    y = "Number of NTAs"
+  )
+```
+
+<img src="Additional-Analysis_files/figure-gfm/additional_distribution_plot-1.png" alt="" width="90%" />
+
+### Correlation Analysis of Additional Covariates
+
+Pearson correlations are examined to describe the relationships among
+park accessibility, poverty, age composition, population density, and
+the three health outcomes. These correlations also provide a preliminary
+assessment of potential multicollinearity among predictors, although
+correlation alone does not establish confounding.
+
+``` r
+# Calculate Pearson correlations among analytical variables.
+nta_regression_df |>
+  select(
+    park_access_pct,
+    poverty_pct,
+    pct_age65plus,
+    population_density,
+    depression_pct,
+    asthma_pct,
+    hypertension_pct
+  ) |>
+  filter(if_all(everything(), is.finite)) |>
+  cor() |>
+  knitr::kable(digits = 2)
+```
+
+|  | park_access_pct | poverty_pct | pct_age65plus | population_density | depression_pct | asthma_pct | hypertension_pct |
+|:---|---:|---:|---:|---:|---:|---:|---:|
+| park_access_pct | 1.00 | 0.39 | -0.30 | 0.48 | 0.51 | 0.10 | -0.29 |
+| poverty_pct | 0.39 | 1.00 | -0.32 | 0.33 | 0.26 | 0.59 | 0.38 |
+| pct_age65plus | -0.30 | -0.32 | 1.00 | -0.30 | -0.33 | -0.23 | 0.33 |
+| population_density | 0.48 | 0.33 | -0.30 | 1.00 | 0.54 | 0.09 | -0.32 |
+| depression_pct | 0.51 | 0.26 | -0.33 | 0.54 | 1.00 | 0.26 | -0.44 |
+| asthma_pct | 0.10 | 0.59 | -0.23 | 0.09 | 0.26 | 1.00 | 0.59 |
+| hypertension_pct | -0.29 | 0.38 | 0.33 | -0.32 | -0.44 | 0.59 | 1.00 |
+
+### Statistical Analysis
+
+Simple and multiple linear regression models are used to examine the
+associations between park accessibility and estimated adult prevalence
+of depression, current asthma, and high blood pressure. Each health
+outcome is modeled separately as a continuous dependent variable, with
+park accessibility as the primary independent variable.
+
+Four sequential models are developed for each health outcome to examine
+whether the observed associations change after accounting for potential
+socioeconomic, demographic, and urban contextual factors.
+
+| Model | Adjustment | Predictors |
+|:---|:---|:---|
+| Model 1 | Unadjusted | Park accessibility |
+| Model 2 | Socioeconomic adjustment | Park accessibility + Poverty |
+| Model 3 | Socioeconomic and demographic adjustment | Park accessibility + Poverty + Age composition |
+| Model 4 | Full adjustment | Park accessibility + Poverty + Age composition + Population density |
+
+Regression coefficients, 95% confidence intervals, and p-values are
+reported to assess the magnitude, direction, and statistical
+significance of the associations. A nominal significance level of 0.05
+is used, with findings interpreted as exploratory. All analyses are
+conducted at the NTA level, with each NTA receiving equal weight.
+
+### Prepare the Regression Dataset
+
+To ensure comparability across sequential models and health outcomes, we
+retain the same set of NTAs for all regression analyses by excluding
+observations with missing or non-finite values in the required
+analytical variables.
+
+``` r
+# Retain complete observations across all regression variables.
+regression_df =
+  nta_regression_df |>
+  filter(
+    if_all(
+      c(
+        depression_pct,
+        asthma_pct,
+        hypertension_pct,
+        park_access_pct,
+        poverty_pct,
+        pct_age65plus,
+        population_density
+      ),
+      is.finite
+    )
+  )
+
+# Report the final analytical sample size.
+tibble(
+  original_n = nrow(nta_regression_df),
+  regression_n = nrow(regression_df),
+  excluded_n = nrow(nta_regression_df) - nrow(regression_df)
+) |>
+  knitr::kable()
+```
+
+| original_n | regression_n | excluded_n |
+|-----------:|-------------:|-----------:|
+|        197 |          197 |          0 |
+
+### Linear Regression: Depression
+
+We examine the unadjusted association between park accessibility and
+depression prevalence, followed by sequential adjustment for poverty,
+age composition, and population density.
+
+``` r
+# Model 1: Unadjusted association.
+model_dep_1 =
+  lm(
+    depression_pct ~ park_access_pct,
+    data = regression_df
+  )
+
+# Model 2: Adjust for neighborhood poverty.
+model_dep_2 =
+  lm(
+    depression_pct ~ park_access_pct + poverty_pct,
+    data = regression_df
+  )
+
+# Model 3: Additionally adjust for age composition.
+model_dep_3 =
+  lm(
+    depression_pct ~ park_access_pct + poverty_pct +
+      pct_age65plus,
+    data = regression_df
+  )
+
+# Model 4: Additionally adjust for population density.
+model_dep_4 =
+  lm(
+    depression_pct ~ park_access_pct + poverty_pct +
+      pct_age65plus + population_density,
+    data = regression_df
+  )
+```
+
+### Linear Regression: Current Asthma
+
+The same sequential regression approach is applied to examine the
+association between park accessibility and current asthma prevalence.
+
+``` r
+# Model 1: Unadjusted association.
+model_asthma_1 =
+  lm(
+    asthma_pct ~ park_access_pct,
+    data = regression_df
+  )
+
+# Model 2: Adjust for neighborhood poverty.
+model_asthma_2 =
+  lm(
+    asthma_pct ~ park_access_pct + poverty_pct,
+    data = regression_df
+  )
+
+# Model 3: Additionally adjust for age composition.
+model_asthma_3 =
+  lm(
+    asthma_pct ~ park_access_pct + poverty_pct +
+      pct_age65plus,
+    data = regression_df
+  )
+
+# Model 4: Additionally adjust for population density.
+model_asthma_4 =
+  lm(
+    asthma_pct ~ park_access_pct + poverty_pct +
+      pct_age65plus + population_density,
+    data = regression_df
+  )
+```
+
+### Linear Regression: High Blood Pressure
+
+We examine the association between park accessibility and high blood
+pressure prevalence using the same sequential adjustment approach, with
+particular attention to age composition because hypertension prevalence
+varies substantially by age.
+
+``` r
+# Model 1: Unadjusted association.
+model_htn_1 =
+  lm(
+    hypertension_pct ~ park_access_pct,
+    data = regression_df
+  )
+
+# Model 2: Adjust for neighborhood poverty.
+model_htn_2 =
+  lm(
+    hypertension_pct ~ park_access_pct + poverty_pct,
+    data = regression_df
+  )
+
+# Model 3: Additionally adjust for age composition.
+model_htn_3 =
+  lm(
+    hypertension_pct ~ park_access_pct + poverty_pct +
+      pct_age65plus,
+    data = regression_df
+  )
+
+# Model 4: Additionally adjust for population density.
+model_htn_4 =
+  lm(
+    hypertension_pct ~ park_access_pct + poverty_pct +
+      pct_age65plus + population_density,
+    data = regression_df
+  )
+```
+
+### Regression Results
+
+Regression results are combined into a single table to compare the
+direction, magnitude, and statistical significance of the park
+accessibility coefficient across health outcomes and levels of covariate
+adjustment.
+
+Because park accessibility and health prevalence are measured as
+percentages on a 0–100 scale, the park accessibility coefficient
+represents the estimated percentage-point difference in health
+prevalence associated with a one-percentage-point increase in park
+accessibility, holding the other included covariates constant.
+
+``` r
+# Organize the 12 regression models by outcome and adjustment level.
+models_df =
+  tibble(
+    outcome = rep(
+      c("Depression", "Current asthma", "High blood pressure"),
+      each = 4
+    ),
+    model = rep(
+      c("Model 1", "Model 2", "Model 3", "Model 4"),
+      times = 3
+    ),
+    fit = list(
+      model_dep_1, model_dep_2,
+      model_dep_3, model_dep_4,
+
+      model_asthma_1, model_asthma_2,
+      model_asthma_3, model_asthma_4,
+
+      model_htn_1, model_htn_2,
+      model_htn_3, model_htn_4
+    )
+  )
+
+# Extract regression coefficients, confidence intervals, and p-values.
+regression_results_df =
+  models_df |>
+  mutate(
+    results = map(
+      fit,
+      \(x) broom::tidy(x, conf.int = TRUE)
+    )
+  ) |>
+  select(-fit) |>
+  unnest(results)
+
+# Compare park accessibility coefficients across all models.
+regression_results_df |>
+  filter(term == "park_access_pct") |>
+  select(
+    outcome,
+    model,
+    estimate,
+    std.error,
+    conf.low,
+    conf.high,
+    p.value
+  ) |>
+  knitr::kable(digits = 4)
+```
+
+| outcome             | model   | estimate | std.error | conf.low | conf.high | p.value |
+|:--------------------|:--------|---------:|----------:|---------:|----------:|--------:|
+| Depression          | Model 1 |   0.0647 |    0.0077 |   0.0495 |    0.0800 |  0.0000 |
+| Depression          | Model 2 |   0.0612 |    0.0084 |   0.0447 |    0.0778 |  0.0000 |
+| Depression          | Model 3 |   0.0564 |    0.0084 |   0.0399 |    0.0730 |  0.0000 |
+| Depression          | Model 4 |   0.0391 |    0.0085 |   0.0224 |    0.0558 |  0.0000 |
+| Current asthma      | Model 1 |   0.0090 |    0.0062 |  -0.0033 |    0.0213 |  0.1511 |
+| Current asthma      | Model 2 |  -0.0130 |    0.0055 |  -0.0238 |   -0.0023 |  0.0180 |
+| Current asthma      | Model 3 |  -0.0144 |    0.0056 |  -0.0253 |   -0.0034 |  0.0104 |
+| Current asthma      | Model 4 |  -0.0117 |    0.0060 |  -0.0235 |    0.0001 |  0.0517 |
+| High blood pressure | Model 1 |  -0.0962 |    0.0230 |  -0.1416 |   -0.0508 |  0.0000 |
+| High blood pressure | Model 2 |  -0.1712 |    0.0209 |  -0.2124 |   -0.1301 |  0.0000 |
+| High blood pressure | Model 3 |  -0.1425 |    0.0186 |  -0.1791 |   -0.1059 |  0.0000 |
+| High blood pressure | Model 4 |  -0.1050 |    0.0188 |  -0.1421 |   -0.0680 |  0.0000 |
+
+### Fully Adjusted Regression Results
+
+The fully adjusted models are examined to describe the conditional
+associations of park accessibility, poverty, age composition, and
+population density with each health outcome.
+
+``` r
+# Display coefficients for all predictors in the fully adjusted models.
+regression_results_df |>
+  filter(
+    model == "Model 4",
+    term != "(Intercept)"
+  ) |>
+  select(
+    outcome,
+    term,
+    estimate,
+    std.error,
+    conf.low,
+    conf.high,
+    p.value
+  ) |>
+  knitr::kable(digits = 6)
+```
+
+| outcome | term | estimate | std.error | conf.low | conf.high | p.value |
+|:---|:---|---:|---:|---:|---:|---:|
+| Depression | park_access_pct | 0.039137 | 0.008471 | 0.022429 | 0.055844 | 0.000007 |
+| Depression | poverty_pct | -0.004496 | 0.014553 | -0.033200 | 0.024208 | 0.757715 |
+| Depression | pct_age65plus | -0.048799 | 0.022113 | -0.092414 | -0.005183 | 0.028514 |
+| Depression | population_density | 0.000069 | 0.000013 | 0.000044 | 0.000093 | 0.000000 |
+| Current asthma | park_access_pct | -0.011722 | 0.005988 | -0.023533 | 0.000089 | 0.051743 |
+| Current asthma | poverty_pct | 0.101847 | 0.010288 | 0.081554 | 0.122139 | 0.000000 |
+| Current asthma | pct_age65plus | -0.022232 | 0.015633 | -0.053066 | 0.008602 | 0.156604 |
+| Current asthma | population_density | -0.000010 | 0.000009 | -0.000028 | 0.000007 | 0.241628 |
+| High blood pressure | park_access_pct | -0.105036 | 0.018771 | -0.142060 | -0.068011 | 0.000000 |
+| High blood pressure | poverty_pct | 0.436797 | 0.032250 | 0.373187 | 0.500406 | 0.000000 |
+| High blood pressure | pct_age65plus | 0.366125 | 0.049003 | 0.269471 | 0.462779 | 0.000000 |
+| High blood pressure | population_density | -0.000148 | 0.000028 | -0.000203 | -0.000093 | 0.000000 |
+
+### Visualization of Regression Coefficients
+
+A coefficient plot is used to visualize changes in the association
+between park accessibility and each health outcome across the four
+regression models. Points represent estimated regression coefficients,
+horizontal lines represent 95% confidence intervals, and the vertical
+dashed line represents the null value of zero.
+
+``` r
+# Visualize park accessibility coefficients across regression models.
+regression_results_df |>
+  filter(term == "park_access_pct") |>
+  mutate(model = fct_rev(factor(model))) |>
+  ggplot(aes(x = estimate, y = model, color = model)) +
+
+  # Add a reference line representing no association.
+  geom_vline(xintercept = 0, linetype = "dashed") +
+
+  # Plot the regression coefficients.
+  geom_point(size = 3) +
+
+  # Add 95% confidence intervals.
+  geom_errorbar(
+    aes(xmin = conf.low, xmax = conf.high),
+    orientation = "y",
+    width = 0.15
+  ) +
+
+  # Display a separate panel for each health outcome.
+  facet_wrap(~ outcome) +
+  scale_colour_viridis_d() +
+  labs(
+    title = "Park Accessibility and Health Outcomes",
+    subtitle = "Unadjusted and adjusted linear regression models",
+    x = "Regression coefficient (95% CI)",
+    y = NULL,
+    caption = paste(
+      "Model 1: Unadjusted; Model 2: + Poverty;",
+      "Model 3: + Age; Model 4: + Population density"
+    )
+  ) +
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+
+<img src="Additional-Analysis_files/figure-gfm/regression_plot-1.png" alt="" width="90%" />
+
+### Model Goodness of Fit
+
+R-squared and adjusted R-squared are examined to assess the proportion
+of variability in each health outcome explained by the regression
+models. Adjusted R-squared accounts for differences in the number of
+predictors across models.
+
+``` r
+# Extract goodness-of-fit statistics from each regression model.
+model_fit_df =
+  models_df |>
+  mutate(model_fit = map(fit, broom::glance)) |>
+  select(-fit) |>
+  unnest(model_fit) |>
+  select(
+    outcome,
+    model,
+    nobs,
+    r.squared,
+    adj.r.squared,
+    p.value,
+    AIC
+  )
+
+# Display goodness-of-fit statistics.
+model_fit_df |>
+  knitr::kable(digits = 4)
+```
+
+| outcome             | model   | nobs | r.squared | adj.r.squared | p.value |       AIC |
+|:--------------------|:--------|-----:|----------:|--------------:|--------:|----------:|
+| Depression          | Model 1 |  197 |    0.2641 |        0.2604 |  0.0000 |  796.9095 |
+| Depression          | Model 2 |  197 |    0.2685 |        0.2609 |  0.0000 |  797.7485 |
+| Depression          | Model 3 |  197 |    0.2989 |        0.2880 |  0.0000 |  791.3738 |
+| Depression          | Model 4 |  197 |    0.3919 |        0.3792 |  0.0000 |  765.3332 |
+| Current asthma      | Model 1 |  197 |    0.0105 |        0.0055 |  0.1511 |  712.6842 |
+| Current asthma      | Model 2 |  197 |    0.3637 |        0.3572 |  0.0000 |  627.6960 |
+| Current asthma      | Model 3 |  197 |    0.3689 |        0.3591 |  0.0000 |  628.1042 |
+| Current asthma      | Model 4 |  197 |    0.3734 |        0.3603 |  0.0000 |  628.6938 |
+| High blood pressure | Model 1 |  197 |    0.0822 |        0.0775 |  0.0000 | 1226.4591 |
+| High blood pressure | Model 2 |  197 |    0.3628 |        0.3562 |  0.0000 | 1156.5890 |
+| High blood pressure | Model 3 |  197 |    0.5178 |        0.5103 |  0.0000 | 1103.6549 |
+| High blood pressure | Model 4 |  197 |    0.5792 |        0.5704 |  0.0000 | 1078.8490 |
+
+### Regression Diagnostics
+
+Diagnostic plots are examined to assess linearity, normality of
+residuals, homoscedasticity, and potentially influential observations in
+the fully adjusted linear regression models.
+
+``` r
+# Diagnostic plots for the fully adjusted depression model.
+par(mfrow = c(2, 2))
+plot(model_dep_4)
+```
+
+<img src="Additional-Analysis_files/figure-gfm/regression_diagnostics-1.png" alt="" width="90%" />
+
+``` r
+# Diagnostic plots for the fully adjusted asthma model.
+par(mfrow = c(2, 2))
+plot(model_asthma_4)
+```
+
+<img src="Additional-Analysis_files/figure-gfm/regression_diagnostics-2.png" alt="" width="90%" />
+
+``` r
+# Diagnostic plots for the fully adjusted high blood pressure model.
+par(mfrow = c(2, 2))
+plot(model_htn_4)
+```
+
+<img src="Additional-Analysis_files/figure-gfm/regression_diagnostics-3.png" alt="" width="90%" />
+
+``` r
+# Reset the plotting layout.
+par(mfrow = c(1, 1))
+```
+
+### Export Regression Results
+
+The regression coefficients and model goodness-of-fit statistics are
+exported for subsequent interpretation and presentation in the final
+report.
+
+``` r
+# Export regression coefficients and confidence intervals.
+write_csv(
+  regression_results_df,
+  "data/clean/regression_results.csv"
+)
+
+# Export model goodness-of-fit statistics.
+write_csv(
+  model_fit_df,
+  "data/clean/model_fit.csv"
+)
+```
