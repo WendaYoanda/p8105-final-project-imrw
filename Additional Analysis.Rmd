@@ -610,7 +610,6 @@ model_dep_4 =
 
 ```
 
-
 ### Linear Regression: Current Asthma
 
 The same sequential regression approach is applied to examine the association between park accessibility and current asthma prevalence.
@@ -649,7 +648,6 @@ model_asthma_4 =
 
 ```
 
-
 ### Linear Regression: High Blood Pressure
 
 We examine the association between park accessibility and high blood pressure prevalence using the same sequential adjustment approach, with particular attention to age composition because hypertension prevalence varies substantially by age.
@@ -687,7 +685,6 @@ model_htn_4 =
   )
 
 ```
-
 
 ### Regression Results
 
