@@ -40,7 +40,7 @@ nta_sf <- st_read("../data/raw/dcp_nta_2020.geojson", quiet = TRUE) |>
 
 ## Exploratory analysis
 
-We use the original exploratory charts and summaries to describe park access and estimated adult health prevalence across residential NTAs.
+We use the original exploratory charts and summaries to describe park access and estimated adult health prevalence across residential NTAs, which represent the NYC neighborhoods people live in.
 
 ### Descriptive summary
 
