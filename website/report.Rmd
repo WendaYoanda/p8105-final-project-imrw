@@ -5,4 +5,13 @@ lang: en
 
 The full project report will appear here after team review.
 
-<!-- Add the reviewed project report here. -->
+###Here's a draft
+
+When looking at variables–park access, poverty, depression, current asthma, and high blood pressure– the values are shown as prevalence % values.
+
+Regarding park access, we see that there is a large number of NTAs that have 100 percent of their space defined as walk to park zones. These zones classified by NYC health are defined by… (need to look at website…cant see exact definitions).
+
+Park access was higher in poorer neighborhoods: median access was 82.6% in low-poverty neighborhoods compared with 99.8% in very-high-poverty neighborhoods. Low- and medium-poverty neighborhoods had more variation in park access (IQR about 26–28 points) compared to the high and very high poverty neighborhoods. 
+
+For the correlation coefficient, we included both pearson and spearman but will record spearman because of outliers and noise in our data. Depression vs park access had ρ = 0.62 ; Current asthma had spearman…
+

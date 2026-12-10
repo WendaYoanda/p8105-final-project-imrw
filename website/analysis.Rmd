@@ -436,7 +436,7 @@ regression_df |>
     color = "Borough",
     caption = "Each point is one NTA. Black line is a loess smooth."
     
-#Used AI assistance to help format data so can see points and trend
+#Used AI assistance to help format data so can see points, trend, and labels nicely
   )
 ```
 
