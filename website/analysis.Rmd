@@ -272,6 +272,118 @@ The very-high-poverty group has only `r nrow(very_high_df)` NTAs, and
 `r sum(very_high_df$park_access_pct >= 95)` of them have park access of 95% or
 more, so its fitted lines rest on very little variation and a few points.
 
+#Additional work
+```{r region_setup}
+region_df =
+  regression_df |>
+  mutate(
+    region = if_else(
+      borough %in% c("Bronx", "Manhattan"),
+      "Bronx & Manhattan",
+      "Brooklyn, Queens & Staten Island"
+    ),
+    region = fct_relevel(region, "Brooklyn, Queens & Staten Island")
+  )
+
+region_df |>
+  count(region, borough) |>
+  knitr::kable()
+```
+
+```{r region_correlations}
+region_cor_df =
+  region_df |>
+  group_by(region) |>
+  summarize(
+    n_nta = n(),
+    sd_park = sd(park_access_pct),
+    pct_near_100 = 100 * mean(park_access_pct >= 99.95),
+    pearson = cor(park_access_pct, depression_pct),
+    spearman = cor(park_access_pct, depression_pct, method = "spearman")
+  )
+
+region_p_df =
+  region_df |>
+  nest(data = -region) |>
+  mutate(
+    fit = map(data, \(df) lm(depression_pct ~ park_access_pct, data = df)),
+    results = map(fit, broom::tidy)
+  ) |>
+  select(region, results) |>
+  unnest(results) |>
+  filter(term == "park_access_pct") |>
+  select(region, pearson_p = p.value)
+
+region_cor_df |>
+  left_join(region_p_df, by = "region") |>
+  knitr::kable(digits = 3)
+```
+
+```{r region_plot, fig.asp = .5, out.width = "100%", fig.width = 9}
+cor_label_df =
+  region_cor_df |>
+  mutate(
+    label = str_c(
+      "n = ", n_nta,
+      "\nPearson r = ", round(pearson, 2),
+      "\nSpearman = ", round(spearman, 2)
+    )
+  )
+
+region_df |>
+  ggplot(aes(x = park_access_pct, y = depression_pct)) +
+  geom_point(aes(color = borough), alpha = .6) +
+  geom_smooth(method = "lm", formula = y ~ x, se = TRUE, color = "black") +
+  geom_text(
+    data = cor_label_df,
+    aes(x = -Inf, y = Inf, label = label),
+    hjust = -0.1, vjust = 1.2, size = 3.5,
+    inherit.aes = FALSE
+  ) +
+  facet_wrap(~ region) +
+  scale_colour_viridis_d() +
+  labs(
+    title = "Park access and estimated depression prevalence, by borough group",
+    x = "Park access (%)",
+    y = "Estimated adult depression prevalence (%)",
+    color = "Borough",
+    caption = "Each point is one NTA. Black lines are linear fits with 95% confidence bands."
+  )
+
+#Used AI assistance to visually present data in the best manner
+
+```
+
+```{r region_stratified_models}
+stratified_df =
+  region_df |>
+  nest(data = -region) |>
+  mutate(
+    unadjusted = map(data, \(df) lm(depression_pct ~ park_access_pct, data = df)),
+    adjusted = map(
+      data,
+      \(df) lm(
+        depression_pct ~ park_access_pct + poverty_pct + pct_age65plus + population_density,
+        data = df
+      )
+    )
+  ) |>
+  pivot_longer(
+    c(unadjusted, adjusted),
+    names_to = "model",
+    values_to = "fit"
+  ) |>
+  mutate(results = map(fit, \(m) broom::tidy(m, conf.int = TRUE))) |>
+  select(region, model, results) |>
+  unnest(results)
+
+stratified_df |>
+  filter(term == "park_access_pct") |>
+  select(region, model, estimate, std.error, conf.low, conf.high, p.value) |>
+  knitr::kable(digits = 3)
+```
+
+
 ### Exploratory findings
 
 ```{r exploratory-highlight-data, include = FALSE}
@@ -282,7 +394,7 @@ park_poverty_r <- cor(nta_df$park_access_pct, nta_df$poverty_pct)
 - Park access was positively correlated with poverty (Pearson r = `r round(park_poverty_r, 2)`). The park-access measure describes proximity to an entrance.
 - The unadjusted association with park access was positive for depression and negative for high blood pressure. Current asthma had a weaker unadjusted association with park access. The correlation table above shows the corresponding Pearson and Spearman estimates.
 
-## Additional analysis
+### Additional analysis
 
 We added age composition and population density to examine whether the associations changed after adjustment. We measured age composition as the share of adults aged 65 or older and density as residents per square kilometer of land. See [Data & Methods](data-methods.html#new-neighborhood-covariates) for the sources and definitions.
 
@@ -555,3 +667,5 @@ plot(model_htn_4)
 par(mfrow = c(1, 1))
 
 ```
+
+
