@@ -421,7 +421,7 @@ tibble(
 
 ```
 
-### Looking at the Relationship between Park Access & Depression Spatially
+### Looking at the relationship between park access & depression spatially
 ```{r region_setup}
 region_df =
   regression_df |>
