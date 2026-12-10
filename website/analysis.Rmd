@@ -272,7 +272,7 @@ The very-high-poverty group has only `r nrow(very_high_df)` NTAs, and
 `r sum(very_high_df$park_access_pct >= 95)` of them have park access of 95% or
 more, so its fitted lines rest on very little variation and a few points.
 
-### Looking at Relationship Spatially
+### Looking at the Relationship Spatially
 ```{r region_setup}
 region_df =
   regression_df |>
