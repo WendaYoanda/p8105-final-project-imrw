@@ -264,19 +264,25 @@ get_ehdp_measure = function(path, measure, period) {
 ```
 
 ```{r ehdp_values}
-park_df = get_ehdp_measure("data/raw/ehdp_park_access_2388.json", 1224, "2023", "park_access_pct")
-poverty_df = get_ehdp_measure("data/raw/ehdp_poverty_103.json", 221, "2019-23", "poverty_pct")
+park_df =
+  get_ehdp_measure("data/raw/ehdp_park_access_2388.json", measure = 1224, period = "2023") |>
+  rename(park_access_pct = value)
+
+poverty_df =
+  get_ehdp_measure("data/raw/ehdp_poverty_103.json", measure = 221, period = "2019-23") |>
+  rename(poverty_pct = value)
 
 residential_ehdp_id = nta_to_ehdp_id(residential_df$nta_id)
 
-stopifnot(
-  n_distinct(park_df$ehdp_geo_id) == nrow(park_df),
-  n_distinct(poverty_df$ehdp_geo_id) == nrow(poverty_df),
-  setequal(park_df$ehdp_geo_id, residential_ehdp_id),
-  setequal(poverty_df$ehdp_geo_id, residential_ehdp_id),
-  !anyNA(park_df$park_access_pct),
-  !anyNA(poverty_df$poverty_pct)
-)
+check_ehdp = function(df) {
+  check(n_distinct(df$ehdp_geo_id) == nrow(df), "Portal IDs are not unique")
+  check(all(df$ehdp_geo_id %in% residential_ehdp_id), "Portal has NTAs that are not residential")
+  check(all(residential_ehdp_id %in% df$ehdp_geo_id), "Residential NTAs are missing from the portal")
+  check(nrow(drop_na(df)) == nrow(df), "Portal values are missing")
+}
+
+check_ehdp(park_df)
+check_ehdp(poverty_df)
 ```
 
 The portal reports park access and poverty for exactly the `r nrow(park_df)` NTAs that NYC Planning labels residential, with no missing values.
