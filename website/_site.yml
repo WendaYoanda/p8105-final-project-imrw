@@ -1,3 +1,6 @@
+# AI disclosure: ChatGPT (OpenAI) and Claude (Anthropic) were used for
+# troubleshooting our code and for suggesting the website's CSS styling.
+
 name: "nyc-park-access-health"
 output_dir: "../docs"
 include:
@@ -22,6 +25,5 @@ output:
   html_document:
     theme: default
     css: site.css
-    toc: false
     mathjax: null
     md_extensions: "-tex_math_dollars"

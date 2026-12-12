@@ -5,11 +5,15 @@ params:
   youtube_video_id: ""
 ---
 
-```{r home-data, include = FALSE}
-library(dplyr)
+```{r setup, include = FALSE}
+# AI disclosure: ChatGPT (OpenAI) and Claude (Anthropic) were used for
+# troubleshooting our code and for suggesting the website's styling.
+
+library(tidyverse)
+library(sf)
 library(leaflet)
 
-metrics <- list(
+metrics = list(
   park_access_pct = list(
     label = "Park access", breaks = c(60, 80, 95),
     definition = "Residents within walking distance of a park entrance"
@@ -31,60 +35,60 @@ metrics <- list(
     definition = "Estimated adult prevalence of high blood pressure"
   )
 )
-metric_fields <- names(metrics)
+metric_fields = names(metrics)
 
 source("read-nta-data.R", local = TRUE)
-analysis_data <- read_nta_data(metric_fields)
+analysis_df = read_nta_data(metric_fields)
 
 # Use the same boundary IDs and residential definition as the EDA.
-nta_boundaries <- sf::st_read("../data/raw/dcp_nta_2020.geojson", quiet = TRUE) |>
+nta_boundaries = st_read("../data/raw/dcp_nta_2020.geojson", quiet = TRUE) |>
   rename_with(tolower) |>
   select(nta_id = nta2020, nta_type = ntatype)
 
 if (anyNA(nta_boundaries$nta_id) || anyDuplicated(nta_boundaries$nta_id) ||
-    any(sf::st_is_empty(nta_boundaries))) {
+    any(st_is_empty(nta_boundaries))) {
   stop("The boundary file must have one nonempty geometry per NTA.")
 }
 
-unmatched_ids <- setdiff(
-  analysis_data$nta_id,
+unmatched_ids = setdiff(
+  analysis_df$nta_id,
   filter(nta_boundaries, nta_type == "0")$nta_id
 )
 if (length(unmatched_ids) > 0) {
   stop("Cleaned NTA IDs without a residential boundary: ", paste(unmatched_ids, collapse = ", "))
 }
 
-display_data <- analysis_data |>
-  mutate(across(all_of(metric_fields), function(value) round(value, 1))) |>
+display_df = analysis_df |>
+  mutate(across(all_of(metric_fields), \(x) round(x, 1))) |>
   arrange(borough, nta_name)
 
 # Simplify only the displayed geometry in a projected CRS with meter units.
-display_boundaries <- nta_boundaries |>
-  sf::st_transform(26918) |>
-  sf::st_simplify(dTolerance = 15, preserveTopology = TRUE) |>
-  sf::st_transform(4326)
-stopifnot(!any(sf::st_is_empty(display_boundaries)))
+display_boundaries = nta_boundaries |>
+  st_transform(26918) |>
+  st_simplify(dTolerance = 15, preserveTopology = TRUE) |>
+  st_transform(4326)
+stopifnot(!any(st_is_empty(display_boundaries)))
 
-selected_id <- if ("BK0101" %in% display_data$nta_id) "BK0101" else display_data$nta_id[1]
-map_areas <- display_boundaries |>
-  left_join(display_data, by = "nta_id", relationship = "one-to-one") |>
+selected_id = if ("BK0101" %in% display_df$nta_id) "BK0101" else display_df$nta_id[1]
+map_areas = display_boundaries |>
+  left_join(display_df, by = "nta_id", relationship = "one-to-one") |>
   filter(!is.na(nta_name))
-context_areas <- filter(display_boundaries, !nta_id %in% display_data$nta_id)
-map_colors <- c("#D8E9D7", "#A5CDAA", "#6AA57F", "#2E684D")
-context_color <- "#C9D0CC"
-bounds <- sf::st_bbox(display_boundaries)
+context_areas = filter(display_boundaries, !nta_id %in% display_df$nta_id)
+map_colors = c("#D8E9D7", "#A5CDAA", "#6AA57F", "#2E684D")
+context_color = "#C9D0CC"
+bounds = st_bbox(display_boundaries)
 
-atlas_map <- leaflet(
+atlas_map = leaflet(
   width = "100%", height = 490,
   options = leafletOptions(scrollWheelZoom = FALSE, attributionControl = FALSE)
 )
 if (nrow(context_areas) > 0) {
-  atlas_map <- addPolygons(
+  atlas_map = addPolygons(
     atlas_map, data = context_areas, fillColor = context_color, fillOpacity = 1,
     color = "#F5F8F6", weight = 0.7, options = pathOptions(interactive = FALSE)
   )
 }
-atlas_map <- atlas_map |>
+atlas_map = atlas_map |>
   addPolygons(
     data = map_areas, layerId = ~nta_id, label = ~nta_name,
     fillColor = map_colors[1], fillOpacity = 1, color = "#F5F8F6", weight = 0.8
@@ -125,19 +129,19 @@ atlas_map <- atlas_map |>
 <section id="atlas" aria-labelledby="atlas-title">
 <div class="atlas-heading">
 <h2 id="atlas-title">Neighborhood atlas</h2>
-<p>Explore <span id="nta-count">`r nrow(display_data)`</span> residential Neighborhood Tabulation Areas across the five boroughs. Click a neighborhood or use the menu, then add a second neighborhood to compare.</p>
+<p>Explore <span id="nta-count">`r nrow(display_df)`</span> residential Neighborhood Tabulation Areas across the five boroughs. Click a neighborhood or use the menu, then add a second neighborhood to compare.</p>
 </div>
 
-```{r atlas-widget, echo = FALSE, message = FALSE}
-tags <- htmltools::tags
+```{r atlas_widget, echo = FALSE, message = FALSE}
+tags = htmltools::tags
 
-neighborhood_options <- function(selected = "") {
-  lapply(unique(display_data$borough), function(borough) {
-    borough_rows <- filter(display_data, .data$borough == .env$borough)
+neighborhood_options = function(selected = "") {
+  map(unique(display_df$borough), \(borough) {
+    borough_rows = filter(display_df, .data$borough == .env$borough)
     tags$optgroup(
       label = borough,
-      lapply(seq_len(nrow(borough_rows)), function(i) {
-        id <- borough_rows$nta_id[i]
+      map(seq_len(nrow(borough_rows)), \(i) {
+        id = borough_rows$nta_id[i]
         tags$option(
           value = id, selected = if (id == selected) TRUE,
           borough_rows$nta_name[i]
@@ -146,13 +150,13 @@ neighborhood_options <- function(selected = "") {
     )
   })
 }
-initial_record <- filter(display_data, nta_id == selected_id)
-percent_label <- function(value) {
+initial_record = filter(display_df, nta_id == selected_id)
+percent_label = function(value) {
   if (is.na(value)) "Unavailable" else sprintf("%.1f%%", value)
 }
 
 # Update the website's menus, legend, profile, and comparison from Leaflet.
-atlas_widget <- htmlwidgets::onRender(atlas_map, r"---(
+atlas_widget = htmlwidgets::onRender(atlas_map, r"---(
 function(el, widgetData, config) {
   const atlas = document.getElementById("atlas");
   const map = this;
@@ -243,19 +247,19 @@ function(el, widgetData, config) {
   updateAtlas();
 }
 )---", data = list(
-  neighborhoods = as.data.frame(display_data),
+  neighborhoods = as.data.frame(display_df),
   metrics = metrics,
   colors = map_colors,
   contextColor = context_color
 ))
 
-legend_entries <- lapply(map_colors, function(color) {
+legend_entries = map(map_colors, \(color) {
   tags$li(
     tags$span(class = "atlas-swatch", style = paste("background:", color)),
     tags$span(`data-legend` = "")
   )
 })
-legend_entries[[length(legend_entries) + 1L]] <- tags$li(
+legend_entries[[length(legend_entries) + 1L]] = tags$li(
   tags$span(class = "atlas-swatch", style = paste("background:", context_color)),
   "Outside the analysis or unavailable"
 )
@@ -273,7 +277,7 @@ htmltools::tagList(
       tags$label(`for` = "map-metric", "Map layer"),
       tags$select(
         id = "map-metric",
-        lapply(metric_fields, function(field) tags$option(value = field, metrics[[field]]$label))
+        map(metric_fields, \(field) tags$option(value = field, metrics[[field]]$label))
       ),
       tags$label(`for` = "atlas-neighborhood", "Neighborhood"),
       tags$select(id = "atlas-neighborhood", neighborhood_options(selected_id)),
@@ -303,7 +307,7 @@ htmltools::tagList(
         tags$th(scope = "col", `data-neighborhood-name` = ""),
         tags$th(scope = "col", `data-neighborhood-name` = "")
       )),
-      tags$tbody(lapply(metric_fields, function(field) {
+      tags$tbody(map(metric_fields, \(field) {
         tags$tr(
           `data-metric` = field,
           tags$th(scope = "row", metrics[[field]]$label),
@@ -322,7 +326,7 @@ htmltools::tagList(
 <h2 id="screencast-title">Project screencast</h2>
 
 ```{r screencast, echo = FALSE}
-video_id <- params$youtube_video_id
+video_id = params$youtube_video_id
 if (is.null(video_id) || identical(video_id, "")) {
   tags$p(class = "video-status", "The project video will appear here when it is available.")
 } else {
