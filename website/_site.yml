@@ -3,24 +3,53 @@
 
 name: "nyc-park-access-health"
 output_dir: "../docs"
+
 include:
   - ".nojekyll"
+
 navbar:
   title: "NYC Park Access and Health"
   left:
     - text: "Home"
       href: index.html
-    - text: "Analysis"
-      href: analysis.html
+
     - text: "Data & Methods"
       href: data-methods.html
-    - text: "Report"
-      href: report.html
-    - text: "Summary"
+
+    - text: "Exploratory Analysis"
+      menu:
+        - text: "Descriptive Summary"
+          href: analysis.html#descriptive-summary
+        - text: "Geographic Distribution"
+          href: analysis.html#geographic-distribution
+        - text: "Q1: Equity in Park Access"
+          href: analysis.html#equity-in-park-access
+        - text: "Q2: Park Access and Health"
+          href: analysis.html#park-access-and-health
+        - text: "Q3: Role of Poverty"
+          href: analysis.html#role-of-poverty
+
+    - text: "Additional Analysis"
+      menu:
+        - text: "Age Composition and Density"
+          href: analysis.html#age-and-density
+        - text: "Regression Results"
+          href: analysis.html#regression-results
+        - text: "Geographic Sensitivity Analysis"
+          href: analysis.html#geographic-sensitivity
+        - text: "Model Fit and Diagnostics"
+          href: analysis.html#model-fit-and-diagnostics
+
+    - text: "The Bigger Picture"
       href: summary.html
+
+    - text: "Full Report"
+      href: report.html
+
   right:
     - text: "GitHub"
       href: https://github.com/WendaYoanda/p8105-final-project-imrw
+
 output:
   html_document:
     theme: default
