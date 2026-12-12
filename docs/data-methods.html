@@ -320,10 +320,13 @@ $(document).ready(function () {
 </div>
 
 
-<p>We use NYC Planning’s 2020 residential Neighborhood Tabulation Areas
-(NTAs) as our unit of analysis. The exploratory analysis and atlas use
-the same cleaned neighborhood dataset. The regression dataset adds two
-measures of neighborhood characteristics.</p>
+<p>We conducted a cross-sectional ecological analysis using NYC
+Planning’s 2020 residential Neighborhood Tabulation Areas (NTAs) as our
+unit of analysis. The study includes 197 residential NTAs across the
+five boroughs of New York City.</p>
+<p>The exploratory analysis and atlas use the same cleaned neighborhood
+dataset. The regression dataset adds two measures of neighborhood
+characteristics: age composition and population density.</p>
 <div id="data-sources" class="section level2">
 <h2>Data sources</h2>
 <table>
@@ -346,8 +349,8 @@ measures of neighborhood characteristics.</p>
 href="https://a816-dohbesp.nyc.gov/IndicatorPublic/data-explorer/active-design/?id=2388">NYC
 Environment &amp; Health Data Portal</a>, indicator 2388, measure
 1224</td>
-<td align="left">Listed as 2023, based on 2017 population estimates,
-2020 NTA</td>
+<td align="left">Listed as 2023; metadata references 2017 population
+estimates, 2020 NTA</td>
 </tr>
 <tr class="even">
 <td align="left">Neighborhood poverty</td>
@@ -396,66 +399,164 @@ Census Bureau Census Tracts Gazetteer</a></td>
 </tr>
 </tbody>
 </table>
-<p>The source manifests in <code>data/clean/</code> record each raw
-file’s location, size, and MD5 checksum. The additional ACS and
-Gazetteer files were downloaded on December 5, 2026.</p>
+<p>The original datasets were downloaded on November 30, 2026. The
+additional ACS and Gazetteer files were manually downloaded on December
+5, 2026.</p>
+<p>The source manifests in <code>data/clean/</code> document the raw
+files and their source locations. File sizes and MD5 checksums are
+recorded for the original datasets but were not calculated for the two
+additional datasets.</p>
+<p>All original raw files are preserved without modification.</p>
 </div>
 <div id="how-we-combined-the-data" class="section level2">
 <h2>How we combined the data</h2>
 <ol style="list-style-type: decimal">
-<li>We use NYC Planning’s residential NTA classification
-(<code>ntatype = 0</code>). We convert each NTA ID to the NYC Health
-GeoID to join park access and poverty. We cross-check the matched
+<li><p>We use NYC Planning’s residential NTA classification
+(<code>ntatype = 0</code>), excluding special-purpose NTAs such as
+parks, airports, and cemeteries. We convert each NTA ID to the NYC
+Health GeoID to join park access and poverty. We cross-check the matched
 neighborhood names and boroughs against the portal’s geography
-lookup.</li>
-<li>The 2020 tract crosswalk assigns each census tract to one NTA. For
-each health outcome, we average the available CDC PLACES tract estimates
-within each NTA, weighting them by adult population. The NTA estimate
-uses the tract point estimates and their adult-population counts.</li>
-<li>We check that the cleaned table has one row per residential NTA. We
-join it to the 2020 boundaries by NTA ID for the atlas. The exploratory
-analysis uses park-access quartiles and the NYC Health poverty groups of
-under 10%, 10% to under 20%, 20% to under 30%, and 30% or higher.</li>
+lookup.</p></li>
+<li><p>The 2020 tract crosswalk assigns each census tract to one NTA.
+For each health outcome, we average the available CDC PLACES tract
+estimates within each NTA, weighting them by adult population. The NTA
+estimate uses the tract point estimates and their adult-population
+counts.</p></li>
+<li><p>We check that the cleaned table has one row per residential NTA,
+with no duplicate identifiers or missing analytical variables. We join
+it to the 2020 boundaries by NTA ID for the atlas.</p></li>
+<li><p>The exploratory analysis uses park-access quartiles and the NYC
+Health poverty groups of under 10%, 10% to under 20%, 20% to under 30%,
+and 30% or higher.</p></li>
 </ol>
+<p>Each NTA contributes equally to the descriptive summaries and
+regression analyses, regardless of its population size.</p>
 </div>
-<div id="new-neighborhood-covariates" class="section level2">
-<h2>New neighborhood covariates</h2>
+<div id="additional-neighborhood-covariates" class="section level2">
+<h2>Additional neighborhood covariates</h2>
+<p>Following the exploratory analysis, we collected additional data on
+age composition and population density to investigate whether these
+neighborhood characteristics could help explain the observed
+associations between park accessibility and health.</p>
 <p>We assign the ACS population and Gazetteer land-area records to NTAs
-with the same tract crosswalk. We sum the tract counts and land areas
-within each NTA before calculating the following measures.</p>
+using the same tract crosswalk. We sum the tract population counts and
+land areas within each NTA before calculating the following
+measures.</p>
 <ul>
-<li><strong>Age composition</strong> is the percentage of adults aged 65
-or older among residents aged 18 or older.</li>
-<li><strong>Population density</strong> is the total population,
-including children, divided by land area in square kilometers.</li>
+<li><p><strong>Age composition</strong> is the percentage of adults aged
+65 or older among residents aged 18 or older.</p></li>
+<li><p><strong>Population density</strong> is the total population,
+including children, divided by land area in square kilometers.</p></li>
 </ul>
-<p>These two covariates are joined by NTA ID in a separate regression
-table. All four models for each outcome use the same complete-case NTA
-sample. <a href="analysis.html#additional-analysis">View the regression
-methods and results</a>.</p>
+<p>These covariates describe the entire residential NTA, including
+census tracts without available PLACES estimates.</p>
+<p>The two covariates are joined by NTA ID in a separate regression
+dataset. Both measures were available for all 197 residential NTAs.</p>
+</div>
+<div id="statistical-analysis" class="section level2">
+<h2>Statistical analysis</h2>
+<div id="exploratory-analysis" class="section level3">
+<h3>Exploratory analysis</h3>
+<p>We use descriptive statistics, histograms, boxplots, scatterplots,
+Pearson correlation coefficients, and simple linear regression to
+examine:</p>
+<ul>
+<li>Variation in park accessibility across boroughs and poverty
+groups.</li>
+<li>Unadjusted associations between park accessibility and health
+outcomes.</li>
+<li>The potential role of neighborhood poverty.</li>
+<li>Relationships between additional neighborhood characteristics, park
+accessibility, and health outcomes.</li>
+</ul>
+</div>
+<div id="regression-analysis" class="section level3">
+<h3>Regression analysis</h3>
+<p>We fit five sequential linear regression models for each health
+outcome to examine how the association with park accessibility changes
+after adjustment for neighborhood characteristics.</p>
+<table>
+<thead>
+<tr class="header">
+<th align="left">Model</th>
+<th align="left">Predictors</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Model 1</td>
+<td align="left">Park accessibility</td>
+</tr>
+<tr class="even">
+<td align="left">Model 2</td>
+<td align="left">Model 1 + poverty</td>
+</tr>
+<tr class="odd">
+<td align="left">Model 3</td>
+<td align="left">Model 2 + age composition</td>
+</tr>
+<tr class="even">
+<td align="left">Model 4</td>
+<td align="left">Model 3 + population density</td>
+</tr>
+<tr class="odd">
+<td align="left">Model 5 (sensitivity analysis)</td>
+<td align="left">Model 4 + borough</td>
+</tr>
+</tbody>
+</table>
+<p>All five models use the same complete-case sample of 197 residential
+NTAs.</p>
+<p>Park accessibility is expressed per 10-percentage-point increase, and
+population density is expressed per 1,000 people per square kilometer to
+improve interpretability.</p>
+<p>Regression coefficients represent estimated differences in adult
+health outcome prevalence, measured in percentage points.</p>
+<p>We compare changes in the park accessibility coefficient across
+sequential models to investigate potential confounding. We use a 10%
+change in estimate as a descriptive heuristic rather than a formal
+statistical test.</p>
+<p>We also examine model fit using R-squared and adjusted R-squared and
+assess residual distributions and residuals versus fitted values.</p>
+<p>These analyses are exploratory and do not establish causal
+relationships.</p>
+<p><a href="analysis.html#additional-analysis">View the additional
+analysis</a> · <a href="report.html">Read the full report</a></p>
+</div>
 </div>
 <div id="how-to-interpret-the-measures" class="section level2">
 <h2>How to interpret the measures</h2>
 <ul>
-<li><strong>Park access</strong> is the percentage of residents within a
-quarter mile of a small park entrance or half a mile of a large park
-entrance. The measure captures proximity.</li>
-<li><strong>Poverty</strong> is the percentage of residents below the
-federal poverty level among those with known poverty status.</li>
-<li><strong>Health outcomes</strong> are modeled adult prevalence
+<li><p><strong>Park access</strong> is the percentage of residents
+within a quarter mile of a small park entrance or half a mile of a large
+park entrance. The measure captures proximity rather than park size,
+quality, safety, or actual utilization.</p></li>
+<li><p><strong>Poverty</strong> is the percentage of residents below the
+federal poverty level among those with known poverty status.</p></li>
+<li><p><strong>Health outcomes</strong> are modeled adult prevalence
 estimates from <a
 href="https://www.cdc.gov/places/methodology/index.html">CDC PLACES</a>.
-The estimates are crude, so differences in age composition can influence
-comparisons across neighborhoods.</li>
-<li><strong>Tract coverage</strong> varies. Among residential NTAs, 34
-tracts across 27 NTAs are absent from PLACES. The corresponding NTA
-estimates use the tracts with reported values. The tract confidence
-intervals are outside the weighted point-estimate calculation.</li>
-<li><strong>Study scope</strong> is neighborhood-level and
-cross-sectional. The park-access measure uses an earlier population
-reference period than the poverty and health measures.</li>
+The estimates are crude rather than age-adjusted, so differences in age
+composition can influence comparisons across neighborhoods.</p></li>
+<li><p><strong>Tract coverage</strong> varies. Among residential NTAs,
+34 tracts across 27 NTAs are absent from PLACES. The corresponding NTA
+estimates use the tracts with reported values. Tract confidence
+intervals are not incorporated into the weighted point-estimate
+calculation. The population coverage of the omitted tracts has not been
+verified.</p></li>
+<li><p><strong>Reference periods.</strong> Poverty and health outcome
+estimates have similar reference periods. Although park accessibility is
+listed as 2023, its metadata references 2017 population estimates.
+Whether these estimates were updated for the 2023 indicator is
+unclear.</p></li>
+<li><p><strong>Study scope</strong> is neighborhood-level and
+cross-sectional. Associations observed across neighborhoods cannot
+establish causality or be directly translated into individual-level
+associations.</p></li>
 </ul>
-<p><a href="index.html#atlas">Explore the neighborhood atlas</a></p>
+<p><a href="index.html#atlas">Explore the neighborhood atlas</a> · <a
+href="analysis.html">Explore the analysis</a> · <a
+href="report.html">Read the full report</a></p>
 </div>
 
 
