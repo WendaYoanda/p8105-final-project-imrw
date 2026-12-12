@@ -19,27 +19,23 @@ navbar:
 
     - text: "Exploratory Analysis"
       menu:
-        - text: "Descriptive Summary"
-          href: analysis.html#descriptive-summary
-        - text: "Geographic Distribution"
-          href: analysis.html#geographic-distribution
+        - text: "Descriptive Overview"
+          href: "analysis.html#descriptive-summary"
         - text: "Q1: Equity in Park Access"
-          href: analysis.html#equity-in-park-access
+          href: "analysis.html#equity-in-park-access"
         - text: "Q2: Park Access and Health"
-          href: analysis.html#park-access-and-health
+          href: "analysis.html#park-access-and-health"
         - text: "Q3: Role of Poverty"
-          href: analysis.html#role-of-poverty
+          href: "analysis.html#role-of-poverty"
 
     - text: "Additional Analysis"
       menu:
-        - text: "Age Composition and Density"
-          href: analysis.html#age-and-density
-        - text: "Regression Results"
-          href: analysis.html#regression-results
-        - text: "Geographic Sensitivity Analysis"
-          href: analysis.html#geographic-sensitivity
-        - text: "Model Fit and Diagnostics"
-          href: analysis.html#model-fit-and-diagnostics
+        - text: "Q4: Age Composition and Population Density"
+          href: "additional-analysis.html#additional-characteristics"
+        - text: "Q5: Regression Analysis"
+          href: "additional-analysis.html#regression-results"
+        - text: "Potential Confounding"
+          href: "additional-analysis.html#potential-confounding"
 
     - text: "The Bigger Picture"
       href: summary.html
@@ -49,7 +45,7 @@ navbar:
 
   right:
     - text: "GitHub"
-      href: https://github.com/WendaYoanda/p8105-final-project-imrw
+      href: "https://github.com/WendaYoanda/p8105-final-project-imrw"
 
 output:
   html_document:
@@ -57,3 +53,4 @@ output:
     css: site.css
     mathjax: null
     md_extensions: "-tex_math_dollars"
+    
