@@ -124,7 +124,9 @@ We restricted our analysis to 197 residential NTAs, excluding special-purpose NT
 
 ## Collect data
 
-Raw files live in `data/raw/` and are **never modified** by this document. They were downloaded on November 30, 2026 from each provider's public API or GitHub repository. A file is downloaded only if it is missing, so knitting with the files already in the repo does not touch `data/raw/`. The Health Data Portal files are pinned to a fixed commit of its GitHub repository. We automated data collection to improve reproducibility, preserve raw data, and ensure consistent data versions. AI assistance is documented at the end of this report.
+Raw files live in `data/raw/` and are **never modified** by this document. They were downloaded on November 30, 2026 from each provider's public API or GitHub repository. The download code is set to eval = FALSE, so knitting never re-downloads or changes data/raw/.
+
+The Health Data Portal files are pinned to a fixed commit of its GitHub repository. We automated data collection to improve reproducibility, preserve raw data, and ensure consistent data versions. AI assistance is documented at the end of this report.
 
 ```{r}
 ehdp_url = "https://raw.githubusercontent.com/nychealth/EHDP-data/b14bdcf5f09f8f1d8cdd1b533fa4e18e9ee66534/"
@@ -160,7 +162,7 @@ source_df |>
 
 ```
 
-The CDC request keeps only the five NYC counties: Bronx (36005), Kings (36047), New York (36061), Queens (36081) and Richmond (36085). We record each raw file's size and MD5 checksum so that anyone re-running this document can confirm they have identical inputs.
+The CDC request keeps only the five NYC counties: Bronx (36005), Kings (36047), New York (36061), Queens (36081) and Richmond (36085). 
 
 **Table 3. Original raw files and checksums.**
 
