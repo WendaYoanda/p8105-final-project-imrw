@@ -1627,4 +1627,62 @@ P-values smaller than 0.001 are displayed as <0.001.
 write_csv(regression_results_df, "data/clean/regression_results.csv")
 write_csv(model_fit_df, "data/clean/model_fit.csv")
 ```
+# Discussion
 
+## Answers to our research questions
+
+**Q1 — Equity in park access.** Median park accessibility was highest in Manhattan (100.0%) and lowest in Staten Island (74.6%). Poverty was positively correlated with park proximity (r = 0.39), contrary to our initial expectation. This does not establish equity in park size, quality or actual use.
+
+**Q2 — Park access and health.** The unadjusted associations differed by outcome: depression was positively associated with park access, asthma showed a weak association, and high blood pressure was negatively associated. Only the high blood pressure result consistently supported our initial expectation across all models.
+
+**Q3 — Role of poverty.** Adjustment for poverty reversed the asthma coefficient (0.09 to −0.13 percentage points) and strengthened the negative high blood pressure coefficient (−0.96 to −1.71). The depression coefficient changed relatively little. These patterns suggest potential confounding by poverty, especially for asthma and high blood pressure.
+
+**Q4 — Additional neighborhood characteristics.** The additional correlation table and scatterplots describe associations with age composition and density. In Model 4, higher density was associated with higher depression prevalence, while a greater proportion of older adults was associated with higher high blood pressure prevalence. These characteristics help contextualize the initial findings.
+
+**Q5 — Associations after expanded adjustment.** In Model 4, the depression coefficient remained positive (0.39), asthma was weakly negative (−0.12, p = 0.052), and high blood pressure remained negative (−1.05). After adding borough in Model 5, the depression estimate weakened to 0.13 (p = 0.083), while asthma and high blood pressure were negatively associated with park access. All estimates refer to 10-percentage-point higher park accessibility. The findings are sensitive to adjustment for neighborhood characteristics, but do not establish causal effects.
+
+## Explanation of unexpected findings
+
+Higher-poverty neighborhoods may have greater proximity to parks because of differences in urban development and density. However, a nearby park may be small, overcrowded, poorly maintained, or otherwise difficult to use. We did not measure those characteristics.
+
+The positive depression association weakened substantially after adding population density and borough. Other urban characteristics, such as housing stress, noise and crowding, could contribute to this pattern, but were not directly measured. High blood pressure showed the most consistent inverse association, even after adjustment, although residual confounding remains possible.
+
+## Strengths
+
+A major strength of this project was the integration of multiple publicly available datasets to examine neighborhood-level relationships between the built environment, socioeconomic conditions, and population health.
+
+The use of a consistent geographic unit enabled comparisons across residential neighborhoods throughout NYC. The sequential modeling approach also allowed us to examine how associations changed after accounting for additional covariates.
+
+Furthermore, our analytical approach evolved in response to exploratory findings. Rather than assuming that the initial hypotheses were correct, we collected additional data and investigated alternative explanations for the observed relationships.
+
+All data cleaning, integration, and statistical analyses were documented using R Markdown and version-controlled through GitHub to support transparency and reproducibility.
+
+## Limitations
+
+Several limitations should be considered when interpreting our findings.
+
+First, this study used a cross-sectional ecological design. Associations observed at the neighborhood level cannot be directly translated into individual-level associations, and the temporal relationship between park accessibility and health outcomes cannot be established.
+
+Second, our exposure measure captures proximity to parks rather than park quality, size, safety, tree canopy, accessibility for individuals with disabilities, or actual park utilization. Consequently, the analysis may not capture the dimensions of green space most relevant to health.
+
+Third, the CDC PLACES health outcomes are model-based small-area estimates rather than direct observations. Differences across neighborhoods may partially reflect the demographic and socioeconomic inputs used to construct these estimates. Our regression analysis treated the estimated prevalence values as observed outcomes and did not propagate uncertainty from the original PLACES estimates.
+
+Fourth, although our regression models accounted for poverty, age composition, population density, and (in sensitivity analysis) borough, other potentially important characteristics were unavailable, including air pollution, traffic exposure, housing conditions, healthcare access, physical activity, and other socioeconomic factors. Residual confounding remains possible.
+
+Fifth, some census tracts were not represented in the CDC PLACES dataset. The population coverage of these omissions has not yet been verified, and incomplete coverage could introduce differences between aggregated estimates and the true NTA-level prevalence.
+
+The percentage aged 65 or older is a limited summary of age structure, not age standardization. Park access also clusters near 100%, and its 2023 metadata references 2017 population estimates, creating potential temporal mismatch.
+
+Finally, nearby neighborhoods may share environmental, socioeconomic, and demographic characteristics. Our conventional linear regression models did not explicitly account for spatial autocorrelation. Multiple associations were also examined, and the additional models were developed after observing the exploratory results. Therefore, statistical significance should be interpreted cautiously.
+
+## Implications and Future Research
+
+Our findings highlight the importance of considering multiple dimensions of park accessibility when evaluating urban health equity. Geographic proximity alone may not adequately characterize residents' opportunities to experience the potential health benefits of urban green spaces.
+
+Future research could incorporate additional measures of park acreage, park quality, tree canopy, environmental exposures, and actual park utilization. Individual-level or longitudinal data could also help distinguish neighborhood-level associations from individual health effects.
+
+Additional statistical analyses could account for spatial autocorrelation, investigate effect modification across boroughs, and examine whether the association between park accessibility and health differs by socioeconomic conditions. We also need to verify the 2020 Census populations of the tracts missing from PLACES and estimate the proportion of adults not covered by the health estimates.
+
+## Conclusion
+
+Park proximity varies across NYC neighborhoods, and its associations with health depend on the outcome and adjustment set. High blood pressure showed the most consistent inverse association. Poverty, age composition, density and borough helped contextualize the other patterns, but our ecological cross-sectional study cannot establish whether park access improves individual health.
