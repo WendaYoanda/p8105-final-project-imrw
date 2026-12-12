@@ -70,7 +70,7 @@ These findings led us to reconsider whether park proximity alone adequately capt
 
 Since our analysis uses crude rather than age-adjusted CDC PLACES health estimates, differences in neighborhood age composition may contribute to variation in health prevalence, particularly for high blood pressure. Population density may also be associated with both park proximity and other urban environmental characteristics.
 
-Therefore, we developed two additional research questions:
+**Therefore, we developed two additional research questions:**
 
 4. How are neighborhood age composition and population density associated with park accessibility and the selected health outcomes?
 
