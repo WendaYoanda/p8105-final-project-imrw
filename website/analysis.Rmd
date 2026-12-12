@@ -20,3 +20,458 @@ nta_regression_df = read_csv("../data/clean/nta_regression.csv", show_col_types 
 
 We examine park accessibility and three adult health outcomes across 197 residential NYC neighborhoods. Each neighborhood contributes equally. See [Data & Methods](data-methods.html) for the data sources and [Full Report](report.html) for the complete reproducible analysis, code, model fit, and diagnostics.
 
+# Exploratory Analysis
+
+## Descriptive Overview {#descriptive-summary}
+
+In these summaries each NTA counts equally (they are not weighted by population).
+
+**Table 1. Descriptive statistics of neighborhood characteristics.**
+
+```{r descriptive_summary}
+nta_long_df =
+  nta_df |>
+  select(park_access_pct, poverty_pct, depression_pct,
+         asthma_pct, hypertension_pct) |>
+  pivot_longer(
+    everything(),
+    names_to = "variable",
+    values_to = "value") |>
+  mutate(variable = fct_recode(
+    fct_inorder(variable),
+    "Park access" = "park_access_pct",
+    "Poverty" = "poverty_pct",
+    "Depression" = "depression_pct",
+    "Current asthma" = "asthma_pct",
+    "High blood pressure" = "hypertension_pct"))
+
+nta_long_df |>
+  group_by(variable) |>
+  summarize(
+    n = n(),
+    mean = mean(value),
+    sd = sd(value),
+    median = median(value),
+    q1 = quantile(value, .25),
+    q3 = quantile(value, .75),
+    min = min(value),
+    max = max(value)) |>
+  rename(
+    `Measure (%)` = variable,
+    `Number of NTAs` = n,
+    Mean = mean,
+    SD = sd,
+    Median = median,
+    `25th percentile` = q1,
+    `75th percentile` = q3,
+    Minimum = min,
+    Maximum = max) |>
+  knitr::kable(digits = 1)
+```
+
+```{r distribution_plot, fig.asp = .8}
+nta_long_df |>
+  ggplot(aes(x = value)) +
+  geom_histogram(bins = 25, fill = "steelblue", color = "white") +
+  facet_wrap(~ variable, scales = "free") +
+  labs(
+    title = "Distribution of NTA-level variables",
+    x = "Percent",
+    y = "Number of NTAs"
+  ) +
+  theme_bw()
+```
+
+Park access is left-skewed, with many NTAs near the upper limit of 100%. In the median NTA, `r round(median(nta_df$park_access_pct), 1)`% of residents live within walking distance of a park, and `r sum(nta_df$park_access_pct >= 99.95)` NTAs round to 100%. Some NTAs have substantially lower access (minimum `r round(min(nta_df$park_access_pct), 1)`%). Many neighborhoods have park accessibility close to 100%, making it difficult to differentiate between neighborhoods with high levels of access. Furthermore, the measure does not capture differences in park quality, size, or facilities.
+
+## Q1: Equity in Park Access {#equity-in-park-access}
+
+This section examines whether park accessibility differs across NYC boroughs and neighborhood poverty levels. Each NTA is weighted equally in the descriptive analysis.
+
+### Park access by borough
+
+**Table 2. Park accessibility and poverty by borough.**
+
+```{r park_by_borough_table}
+borough_summary_df =
+  nta_df |>
+  group_by(borough) |>
+  summarize(
+    n_nta = n(),
+    median_park = median(park_access_pct),
+    iqr_park = IQR(park_access_pct),
+    min_park = min(park_access_pct),
+    median_poverty = median(poverty_pct)) |>
+  arrange(desc(median_park))
+
+borough_summary_df |>
+  rename(
+    Borough = borough,
+    `Number of NTAs` = n_nta,
+    `Median park access (%)` = median_park,
+    `Park access IQR (percentage points)` = iqr_park,
+    `Minimum park access (%)` = min_park,
+    `Median poverty (%)` = median_poverty) |>
+  knitr::kable(
+    digits = 1
+  )
+```
+
+Park accessibility varies considerably across NYC boroughs. Manhattan has the highest median park accessibility (100.0%), followed by the Bronx (97.8%) and Brooklyn (90.8%). Queens (76.4%) and Staten Island (74.6%) have the lowest median accessibility. The difference between Manhattan and Staten Island is approximately 25.4 percentage points, indicating substantial geographic variation in park proximity.
+
+### Park access by neighborhood poverty level
+
+**Table 3. Park accessibility by neighborhood poverty level.**
+
+```{r park_by_poverty_table}
+poverty_summary_df =
+  nta_df |>
+  group_by(poverty_group) |>
+  summarize(
+    n_nta = n(),
+    median_park = median(park_access_pct),
+    iqr_park = IQR(park_access_pct),
+    min_park = min(park_access_pct))
+
+poverty_summary_df |>
+  rename(
+    `Poverty group` = poverty_group,
+    `Number of NTAs` = n_nta,
+    `Median park access (%)` = median_park,
+    `Park access IQR (percentage points)` = iqr_park,
+    `Minimum park access (%)` = min_park) |>
+  knitr::kable(
+    digits = 1
+  )
+```
+
+```{r poverty_group_summary, include = FALSE}
+very_high_df =
+  nta_df |>
+  filter(poverty_group == "Very high (30%+)")
+
+n_very_high = nrow(very_high_df)
+
+n_high_access =
+  sum(very_high_df$park_access_pct >= 95)
+
+pct_high_access =
+  100 * n_high_access / n_very_high
+```
+
+Contrary to our initial expectation, neighborhoods with higher poverty levels generally have greater measured park accessibility. Among the `r n_very_high` NTAs classified as very high poverty, `r n_high_access` (`r round(pct_high_access, 1)`%) have park accessibility of at least 95%. However, the small number of NTAs and limited variation in accessibility within this group should be considered when interpreting these findings.
+
+### Distribution of park access across boroughs and poverty groups
+
+```{r park_by_group_plot, fig.asp = .5, out.width = "100%", fig.width = 9}
+set.seed(1)
+
+borough_plot =
+  nta_df |>
+  mutate(borough = fct_reorder(borough, park_access_pct)) |>
+  ggplot(aes(x = borough, y = park_access_pct)) +
+  geom_boxplot(
+    aes(fill = borough),
+    alpha = .7,
+    outlier.shape = NA) +
+  geom_jitter(width = .15, height = 0, alpha = .4) +
+  viridis::scale_fill_viridis(discrete = TRUE) +
+  labs(
+    x = "Borough",
+    y = "Park access (%)",
+    title = "Park access by borough") +
+  theme_bw() +
+  theme(
+    axis.text.x = element_text(angle = 30, hjust = 1),
+    legend.position = "none")
+
+poverty_plot =
+  nta_df |>
+  ggplot(aes(x = poverty_group, y = park_access_pct)) +
+  geom_boxplot(
+    aes(fill = poverty_group),
+    alpha = .7,
+    outlier.shape = NA) +
+  geom_jitter(width = .15, height = 0, alpha = .4) +
+  viridis::scale_fill_viridis(discrete = TRUE) +
+  labs(
+    x = "Neighborhood poverty level",
+    y = "Park access (%)",
+    title = "Park access by poverty level") +
+  theme_bw() +
+  theme(
+    axis.text.x = element_text(angle = 30, hjust = 1),
+    legend.position = "none")
+
+borough_plot + poverty_plot
+```
+
+The boxplots illustrate differences in both the level and distribution of park accessibility. Manhattan's accessibility values are concentrated near 100%, whereas Queens and Staten Island exhibit lower accessibility and greater variation across neighborhoods.
+
+Park accessibility is also concentrated near 100% among very-high-poverty neighborhoods. This makes it difficult to distinguish between neighborhoods with high levels of accessibility. These distributions highlight the importance of examining variation within boroughs and poverty groups rather than relying solely on median values.
+
+### Association between neighborhood poverty and park access
+
+While the previous analysis compares categorical poverty groups, the following analysis examines poverty as a continuous variable to assess its relationship with park accessibility.
+
+**Table 4. Correlation between neighborhood poverty and park accessibility.**
+
+```{r park_poverty_correlation}
+park_poverty_cor =
+  nta_df |>
+  summarize(
+    pearson_r = cor(poverty_pct, park_access_pct))
+
+park_poverty_cor |>
+  rename(
+    `Pearson correlation (r)` = pearson_r) |>
+  knitr::kable(
+    digits = 2
+  )
+```
+
+```{r park_poverty_scatter, fig.width = 8, fig.asp = .65}
+nta_df |>
+  ggplot(aes(x = poverty_pct, y = park_access_pct)) +
+  geom_point(aes(color = borough), alpha = .6) +
+  geom_smooth(method = "lm", se = TRUE, color = "black") +
+  labs(
+    title = "Neighborhood poverty and park accessibility",
+    subtitle = "Each point represents one NYC neighborhood",
+    x = "Residents below the federal poverty level (%)",
+    y = "Park access (%)",
+    color = "Borough",
+    caption = "Sources: NYC EHDP, park access (2023) and poverty (2019–2023).") +
+  viridis::scale_color_viridis(discrete = TRUE) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+The scatterplot and Pearson correlation coefficient (r = `r round(park_poverty_cor$pearson_r, 2)`) indicate a moderate positive linear association between neighborhood poverty and park accessibility. Contrary to our initial hypothesis, NTAs with higher poverty rates tend to have greater measured park proximity.
+
+Differences in population density and urban development may partly explain this pattern. This possibility motivated the additional analysis below. Furthermore, greater proximity to parks does not necessarily indicate equitable access to high-quality, safe, or usable green spaces.
+
+### Summary of findings
+
+Overall, park accessibility is unevenly distributed across NYC neighborhoods, with substantial differences across boroughs. However, higher neighborhood poverty is not associated with lower measured park accessibility. These findings suggest that geographic and socioeconomic disparities in park proximity may follow different patterns. Park proximity alone may therefore be insufficient to capture broader inequalities in green space access.
+
+## Q2: Park Access and Health {#park-access-and-health}
+
+This section examines the unadjusted associations between park accessibility and estimated adult prevalence of depression, current asthma, and high blood pressure across NYC neighborhoods.
+
+```{r health_long}
+health_long_df =
+  nta_df |>
+  pivot_longer(
+    c(depression_pct, asthma_pct, hypertension_pct),
+    names_to = "outcome",
+    values_to = "prevalence") |>
+  mutate(outcome = fct_recode(
+    fct_inorder(outcome),
+    "Depression" = "depression_pct",
+    "Current asthma" = "asthma_pct",
+    "High blood pressure" = "hypertension_pct"))
+```
+
+### Association between park access and health outcomes
+
+Each point represents one NTA, and the black line represents an unadjusted linear fit across all boroughs. The outcome panels use different vertical scales.
+
+```{r park_health_scatter, fig.asp = .5, out.width = "100%", fig.width = 9}
+health_long_df |>
+  ggplot(aes(x = park_access_pct, y = prevalence)) +
+  geom_point(aes(color = borough), alpha = .5) +
+  geom_smooth(method = "lm", se = TRUE, color = "black") +
+  facet_wrap(~ outcome, scales = "free_y") +
+  labs(
+    title = "Park access and adult health outcomes",
+    x = "Park access (%)",
+    y = "Estimated adult prevalence (%)",
+    color = "Borough",
+    caption = "Sources: NYC EHDP and CDC PLACES 2025.") +
+  viridis::scale_color_viridis(discrete = TRUE) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+The scatterplots suggest that the relationship between park accessibility and health differs by outcome. Depression shows a positive association with park accessibility, high blood pressure shows a negative association, and current asthma shows a relatively weak relationship.
+
+### Correlation analysis
+
+Pearson correlation coefficients are calculated to summarize the direction and strength of the linear relationships between park accessibility, poverty, and each health outcome.
+
+**Table 5. Pearson correlations between park accessibility, poverty, and health outcomes.**
+
+```{r health_correlations}
+cor_df =
+  health_long_df |>
+  group_by(outcome) |>
+  summarize(
+    pearson_park = cor(park_access_pct, prevalence),
+    pearson_poverty = cor(poverty_pct, prevalence))
+
+cor_df |>
+  rename(
+    `Health outcome` = outcome,
+    `Park access (r)` = pearson_park,
+    `Poverty (r)` = pearson_poverty) |>
+  knitr::kable(
+    digits = 2
+  )
+```
+
+```{r correlation_values, include = FALSE}
+depression_cor =
+  cor_df |>
+  filter(outcome == "Depression") |>
+  pull(pearson_park)
+
+asthma_cor =
+  cor_df |>
+  filter(outcome == "Current asthma") |>
+  pull(pearson_park)
+
+hypertension_cor =
+  cor_df |>
+  filter(outcome == "High blood pressure") |>
+  pull(pearson_park)
+
+asthma_poverty_cor =
+  cor_df |>
+  filter(outcome == "Current asthma") |>
+  pull(pearson_poverty)
+```
+
+Park accessibility is positively correlated with depression (r = `r round(depression_cor, 2)`) and negatively correlated with high blood pressure (r = `r round(hypertension_cor, 2)`). Current asthma is weakly correlated with park accessibility (r = `r round(asthma_cor, 2)`) but has a stronger positive correlation with poverty (r = `r round(asthma_poverty_cor, 2)`). These findings suggest that socioeconomic characteristics may contribute to the observed health patterns.
+
+### Health outcomes by park access quartile
+
+The following table presents mean NTA-level prevalence across park accessibility quartiles. Each NTA contributes equally, regardless of population size.
+
+**Table 6. Mean neighborhood health outcome prevalence by park accessibility quartile.**
+
+```{r outcome_by_park_quartile}
+health_long_df |>
+  group_by(park_quartile, outcome) |>
+  summarize(
+    mean_prevalence = mean(prevalence),
+    .groups = "drop") |>
+  pivot_wider(
+    names_from = outcome,
+    values_from = mean_prevalence) |>
+  rename(
+    `Park access quartile` = park_quartile,
+    `Depression (%)` = Depression,
+    `Current asthma (%)` = `Current asthma`,
+    `High blood pressure (%)` = `High blood pressure`) |>
+  knitr::kable(
+    digits = 1
+  )
+```
+
+Comparing prevalence across park accessibility quartiles provides a complementary descriptive assessment of the continuous associations. However, because many NTAs have accessibility close to 100%, neighborhoods in the upper quartiles may have similar levels of access.
+
+### Health outcomes by poverty level
+
+**Table 7. Mean neighborhood health outcome prevalence by poverty level.**
+
+```{r outcome_by_poverty_group}
+health_long_df |>
+  group_by(poverty_group, outcome) |>
+  summarize(
+    mean_prevalence = mean(prevalence),
+    .groups = "drop") |>
+  pivot_wider(
+    names_from = outcome,
+    values_from = mean_prevalence) |>
+  rename(
+    `Poverty group` = poverty_group,
+    `Depression (%)` = Depression,
+    `Current asthma (%)` = `Current asthma`,
+    `High blood pressure (%)` = `High blood pressure`) |>
+  knitr::kable(
+    digits = 1
+  )
+```
+
+Neighborhood poverty shows a positive overall association with all three health outcomes, particularly current asthma. This highlights the importance of considering poverty when examining the relationship between park accessibility and health.
+
+### Summary of findings
+
+The unadjusted associations between park accessibility and health outcomes are not consistent across outcomes. Neighborhood socioeconomic and demographic differences may contribute to these patterns, motivating further analysis adjusting for poverty.
+
+## Q3: Role of Poverty {#role-of-poverty}
+
+To explore the potential role of poverty, we examine the relationship between park accessibility and health outcomes within poverty groups before fitting adjusted regression models.
+
+### Association between park access and health by poverty level
+
+```{r stratified_scatter, fig.asp = .5, out.width = "100%", fig.width = 9}
+health_long_df |>
+  ggplot(aes(
+    x = park_access_pct,
+    y = prevalence,
+    color = poverty_group)) +
+  geom_point(alpha = .4) +
+  geom_smooth(method = "lm", se = FALSE) +
+  facet_wrap(~ outcome, scales = "free_y") +
+  labs(
+    title = "Park access and health by neighborhood poverty level",
+    x = "Park access (%)",
+    y = "Estimated adult prevalence (%)",
+    color = "Poverty group",
+    caption = "Sources: NYC EHDP and CDC PLACES 2025.") +
+  viridis::scale_color_viridis(discrete = TRUE) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+The fitted relationships vary across poverty groups. These differences may reflect confounding, effect modification, or differences in the distribution of park accessibility. Stratified plots alone cannot distinguish between these explanations.
+
+### Variation in park accessibility within poverty groups
+
+**Table 8. Variation in park accessibility within neighborhood poverty groups.**
+
+```{r poverty_group_variation}
+nta_df |>
+  group_by(poverty_group) |>
+  summarize(
+    n_nta = n(),
+    median_park = median(park_access_pct),
+    sd_park = sd(park_access_pct),
+    min_park = min(park_access_pct),
+    max_park = max(park_access_pct)) |>
+  rename(
+    `Poverty group` = poverty_group,
+    `Number of NTAs` = n_nta,
+    `Median access (%)` = median_park,
+    `SD (percentage points)` = sd_park,
+    `Minimum access (%)` = min_park,
+    `Maximum access (%)` = max_park) |>
+  knitr::kable(
+    digits = 1
+  )
+```
+
+```{r very_high_poverty_q3, include = FALSE}
+very_high_df =
+  nta_df |>
+  filter(poverty_group == "Very high (30%+)")
+
+n_very_high = nrow(very_high_df)
+
+n_high_access =
+  sum(very_high_df$park_access_pct >= 95)
+
+pct_high_access =
+  100 * n_high_access / n_very_high
+```
+
+Among the `r n_very_high` very-high-poverty NTAs, `r n_high_access` (`r round(pct_high_access, 1)`%) have park accessibility of at least 95%. This limited variation makes the fitted slopes sensitive to a small number of lower-access neighborhoods.
+
+### Summary of findings
+
+Poverty may contribute to the observed associations between park accessibility and health outcomes. After adjusting for poverty (Model 2), the asthma coefficient changed from 0.09 to −0.13 percentage points and the high blood pressure coefficient changed from −0.96 to −1.71. The depression coefficient changed only slightly, from 0.65 to 0.61. These estimates are per 10-percentage-point higher park access. See [Regression Analysis](#regression-results) for the full model comparison.
+
+
+
