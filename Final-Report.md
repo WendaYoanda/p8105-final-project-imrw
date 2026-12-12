@@ -193,69 +193,70 @@ areas with few or no permanent residents.
 
 Raw files live in `data/raw/` and are **never modified** by this
 document. They were downloaded on November 30, 2026 from each provider’s
-public API or GitHub repository. A file is downloaded only if it is
-missing, so knitting with the files already in the repo does not touch
-`data/raw/`. The Health Data Portal files are pinned to a fixed commit
-of its GitHub repository. We automated data collection to improve
-reproducibility, preserve raw data, and ensure consistent data versions.
-AI assistance is documented at the end of this report.
+public API or GitHub repository. The download code is set to eval =
+FALSE, so knitting never re-downloads or changes data/raw/.
+
+The Health Data Portal files are pinned to a fixed commit of its GitHub
+repository. We automated data collection to improve reproducibility,
+preserve raw data, and ensure consistent data versions. AI assistance is
+documented at the end of this report.
+
+**Table 3. Original data files and sources**
 
 ``` r
 ehdp_url = "https://raw.githubusercontent.com/nychealth/EHDP-data/b14bdcf5f09f8f1d8cdd1b533fa4e18e9ee66534/"
 
 source_df =
-  tribble(
-    ~file,                            ~url,
-    "ehdp_park_access_2388.json",     str_c(ehdp_url, "indicators/data/2388.json"),
-    "ehdp_poverty_103.json",          str_c(ehdp_url, "indicators/data/103.json"),
-    "ehdp_metadata.json",             str_c(ehdp_url, "indicators/metadata/metadata.json"),
-    "ehdp_time_periods.json",         str_c(ehdp_url, "indicators/metadata/TimePeriods.json"),
-    "ehdp_geo_lookup.csv",            str_c(ehdp_url, "geography/GeoLookup.csv"),
-    "cdc_places_2025_nyc_tracts.csv", "https://data.cdc.gov/resource/yjkw-uj5s.csv?$where=countyfips%20in%20%28%2736005%27%2C%2736047%27%2C%2736061%27%2C%2736081%27%2C%2736085%27%29&$order=tractfips&$limit=5000",
-    "dcp_tract_to_nta_2020.csv",      "https://data.cityofnewyork.us/resource/hm78-6dwm.csv?$limit=5000&$order=geoid",
-    "dcp_nta_2020.geojson",           "https://data.cityofnewyork.us/resource/9nt8-h7nd.geojson?$limit=1000&$order=nta2020"
+  tibble(
+    file = c(
+      "ehdp_park_access_2388.json",
+      "ehdp_poverty_103.json",
+      "ehdp_metadata.json",
+      "ehdp_time_periods.json",
+      "ehdp_geo_lookup.csv",
+      "cdc_places_2025_nyc_tracts.csv",
+      "dcp_tract_to_nta_2020.csv",
+      "dcp_nta_2020.geojson"
+    ),
+    url = c(
+      str_c(ehdp_url, "indicators/data/2388.json"),
+      str_c(ehdp_url, "indicators/data/103.json"),
+      str_c(ehdp_url, "indicators/metadata/metadata.json"),
+      str_c(ehdp_url, "indicators/metadata/TimePeriods.json"),
+      str_c(ehdp_url, "geography/GeoLookup.csv"),
+      "https://data.cdc.gov/resource/yjkw-uj5s.csv?$where=countyfips%20in%20%28%2736005%27%2C%2736047%27%2C%2736061%27%2C%2736081%27%2C%2736085%27%29&$order=tractfips&$limit=5000",
+      "https://data.cityofnewyork.us/resource/hm78-6dwm.csv?$limit=5000&$order=geoid",
+      "https://data.cityofnewyork.us/resource/9nt8-h7nd.geojson?$limit=1000&$order=nta2020"
+    )
   ) |>
-  mutate(path = file.path("data/raw", file))
-
-dir.create("data/raw", recursive = TRUE, showWarnings = FALSE)
-dir.create("data/clean", recursive = TRUE, showWarnings = FALSE)
+  mutate(path = str_c("data/raw/", file))
 
 source_df |>
-  filter(!file.exists(path)) |>
-  with(walk2(url, path, \(url, path) download.file(url, path, mode = "wb")))
-```
-
-The CDC request keeps only the five NYC counties: Bronx (36005), Kings
-(36047), New York (36061), Queens (36081) and Richmond (36085). We
-record each raw file’s size and MD5 checksum so that anyone re-running
-this document can confirm they have identical inputs.
-
-**Table 3. Original raw files and checksums.**
-
-``` r
-source_manifest_df =
-  source_df |>
-  mutate(
-    bytes = file.size(path),
-    md5 = unname(tools::md5sum(path))
-  ) |>
-  select(file, url, bytes, md5)
-
-source_manifest_df |>
-  select(file, bytes, md5) |>
+  select(file, url) |>
   knitr::kable()
 ```
 
-| file                           |   bytes | md5                              |
-|:-------------------------------|--------:|:---------------------------------|
-| ehdp_park_access_2388.json     |   23529 | e05cfc51905a95c06d6ecb43db171fe3 |
-| ehdp_poverty_103.json          |  411527 | 3918547499f31dd5c01b0de98f576549 |
-| ehdp_metadata.json             | 2026895 | adc2e414b27b90c673583a443ce19dba |
-| ehdp_time_periods.json         |   38489 | d4244c6678301e440a24ce16a913a134 |
-| ehdp_geo_lookup.csv            |   74239 | 8487f73af494c64a2e08bbac5d3cb133 |
-| cdc_places_2025_nyc_tracts.csv | 2150284 | 2ac07cb070b756460609eb3cef9403bb |
-| dcp_tract_to_nta_2020.csv      |  399748 | 222bf488ff07349746544a09c0b2b26d |
-| dcp_nta_2020.geojson           | 4586084 | 2dddbbd9f2f3633d72bad937cbbc626e |
+| file | url |
+|:---|:---|
+| ehdp_park_access_2388.json | <https://raw.githubusercontent.com/nychealth/EHDP-data/b14bdcf5f09f8f1d8cdd1b533fa4e18e9ee66534/indicators/data/2388.json> |
+| ehdp_poverty_103.json | <https://raw.githubusercontent.com/nychealth/EHDP-data/b14bdcf5f09f8f1d8cdd1b533fa4e18e9ee66534/indicators/data/103.json> |
+| ehdp_metadata.json | <https://raw.githubusercontent.com/nychealth/EHDP-data/b14bdcf5f09f8f1d8cdd1b533fa4e18e9ee66534/indicators/metadata/metadata.json> |
+| ehdp_time_periods.json | <https://raw.githubusercontent.com/nychealth/EHDP-data/b14bdcf5f09f8f1d8cdd1b533fa4e18e9ee66534/indicators/metadata/TimePeriods.json> |
+| ehdp_geo_lookup.csv | <https://raw.githubusercontent.com/nychealth/EHDP-data/b14bdcf5f09f8f1d8cdd1b533fa4e18e9ee66534/geography/GeoLookup.csv> |
+| cdc_places_2025_nyc_tracts.csv | <https://data.cdc.gov/resource/yjkw-uj5s.csv?$where=countyfips%20in%20%28%2736005%27%2C%2736047%27%2C%2736061%27%2C%2736081%27%2C%2736085%27%29&$order=tractfips&$limit=5000> \| \|dcp_tract_to_nta_2020.csv \|<https://data.cityofnewyork.us/resource/hm78-6dwm.csv?$limit=5000&$order=geoid> \| \|dcp_nta_2020.geojson \|<https://data.cityofnewyork.us/resource/9nt8-h7nd.geojson?$limit=1000&$order=nta2020> |
+
+The CDC request keeps only the five NYC counties: Bronx (36005), Kings
+(36047), New York (36061), Queens (36081) and Richmond (36085).
+
+``` r
+download_raw = function(url, path) {
+  GET(url) |>
+    content("text") |>
+    write_file(path)
+}
+
+map2(source_df$url, source_df$path, download_raw)
+```
 
 ### Measure definitions
 
@@ -264,44 +265,50 @@ These definitions are read directly from the portal’s metadata file.
 **Table 4. EHDP measure definitions.**
 
 ``` r
-fromJSON("data/raw/ehdp_metadata.json", simplifyVector = FALSE) |>
-  keep(\(ind) ind$IndicatorID %in% c(2388, 103)) |>
-  map(\(ind) tibble(
-    indicator = ind$IndicatorName,
-    measure_id = map_int(ind$Measures, "MeasureID"),
-    how_calculated = map_chr(ind$Measures, "how_calculated", .default = NA)
-  )) |>
-  list_rbind() |>
+jsonlite::fromJSON("data/raw/ehdp_metadata.json") |>
+  as_tibble() |>
+  janitor::clean_names() |>
+  filter(indicator_id %in% c(2388, 103)) |>
+  select(indicator_name, measures) |>
+  unnest(measures) |>
+  janitor::clean_names() |>
   filter(measure_id %in% c(1224, 221)) |>
+  select(indicator_name, measure_id, how_calculated) |>
   knitr::kable()
 ```
 
-| indicator | measure_id | how_calculated |
+| indicator_name | measure_id | how_calculated |
 |:---|---:|:---|
 | Neighborhood poverty | 221 | Estimated number of people for whom poverty status is determined, whose annual income falls below 100% of the federal poverty level, divided by the number of people for whom poverty status is determined; expressed as percent. |
 | Walking distance to a park | 1224 | A map of “walk-to-a-park service areas” from the NYC Parks Department was overlayed onto a map of 2017 population estimates by census tract to calculate the percentage of the population that potentially live within the service area. These percentages were aggregated up to a neighborhood level. |
 
 ## Clean and integrate original data
 
+``` r
+check = function(condition, message) {
+  if (!condition) {
+    stop(message)
+  }
+}
+```
+
 ### Residential NTAs
 
 **Table 5. NTAs by geographic type.**
 
 ``` r
-nta_sf =
-  st_read("data/raw/dcp_nta_2020.geojson", quiet = TRUE) |>
-  rename_with(tolower) |>
-  select(nta_id = nta2020, nta_name = ntaname, borough = boroname, nta_type = ntatype)
+nta_geojson = jsonlite::fromJSON("data/raw/dcp_nta_2020.geojson")
 
 nta_ref_df =
-  nta_sf |>
-  st_drop_geometry() |>
+  nta_geojson[["features"]][["properties"]] |>
   as_tibble() |>
+  janitor::clean_names() |>
+  select(nta_id = nta2020, nta_name = ntaname, borough = boroname, nta_type = ntatype) |>
   mutate(nta_type = as.character(nta_type))
 
 residential_df = filter(nta_ref_df, nta_type == "0")
 
-stopifnot(n_distinct(nta_ref_df$nta_id) == nrow(nta_ref_df))
+check(n_distinct(nta_ref_df$nta_id) == nrow(nta_ref_df), "NTA codes are not unique")
 
 nta_ref_df |>
   count(nta_type, name = "n_nta") |>
@@ -329,51 +336,63 @@ NYC Planning codes to portal IDs directly, so the two sources are linked
 by code, not by name.
 
 ``` r
-county_fips = c(BX = "005", BK = "047", MN = "061", QN = "081", SI = "085")
-
 nta_to_ehdp_id = function(nta_id) {
-  str_c(county_fips[str_sub(nta_id, 1, 2)], str_sub(nta_id, 3, 6)) |>
-    as.integer() |>
-    as.character()
+  county = case_when(
+    str_sub(nta_id, 1, 2) == "BX" ~ "5",
+    str_sub(nta_id, 1, 2) == "BK" ~ "47",
+    str_sub(nta_id, 1, 2) == "MN" ~ "61",
+    str_sub(nta_id, 1, 2) == "QN" ~ "81",
+    str_sub(nta_id, 1, 2) == "SI" ~ "85"
+  )
+
+  str_c(county, str_sub(nta_id, 3, 6))
 }
 
-time_period_df = fromJSON("data/raw/ehdp_time_periods.json") |> as_tibble()
+time_period_df =
+  jsonlite::fromJSON("data/raw/ehdp_time_periods.json") |>
+  as_tibble() |>
+  janitor::clean_names() |>
+  select(time_period_id, time_period)
 
-period_id = function(label) {
-  id = time_period_df$TimePeriodID[time_period_df$TimePeriod == label]
-  stopifnot(length(id) == 1)
-  id
-}
+get_ehdp_measure = function(path, measure, period) {
+  if (sum(time_period_df$time_period == period) != 1) {
+    stop("Time period label should match exactly one portal time period")
+  }
 
-get_ehdp_measure = function(path, measure_id, period_label, value_name) {
-  fromJSON(path) |>
+  jsonlite::fromJSON(path) |>
     as_tibble() |>
+    janitor::clean_names() |>
+    left_join(time_period_df, by = "time_period_id") |>
     filter(
-      GeoType == "NTA2020",
-      MeasureID == measure_id,
-      TimePeriodID == period_id(period_label)
+      geo_type == "NTA2020",
+      measure_id == measure,
+      time_period == period
     ) |>
-    transmute(
-      ehdp_geo_id = as.character(as.integer(GeoID)),
-      !!value_name := Value
-    )
+    mutate(ehdp_geo_id = as.character(geo_id)) |>
+    select(ehdp_geo_id, value)
 }
 ```
 
 ``` r
-park_df = get_ehdp_measure("data/raw/ehdp_park_access_2388.json", 1224, "2023", "park_access_pct")
-poverty_df = get_ehdp_measure("data/raw/ehdp_poverty_103.json", 221, "2019-23", "poverty_pct")
+park_df =
+  get_ehdp_measure("data/raw/ehdp_park_access_2388.json", measure = 1224, period = "2023") |>
+  rename(park_access_pct = value)
+
+poverty_df =
+  get_ehdp_measure("data/raw/ehdp_poverty_103.json", measure = 221, period = "2019-23") |>
+  rename(poverty_pct = value)
 
 residential_ehdp_id = nta_to_ehdp_id(residential_df$nta_id)
 
-stopifnot(
-  n_distinct(park_df$ehdp_geo_id) == nrow(park_df),
-  n_distinct(poverty_df$ehdp_geo_id) == nrow(poverty_df),
-  setequal(park_df$ehdp_geo_id, residential_ehdp_id),
-  setequal(poverty_df$ehdp_geo_id, residential_ehdp_id),
-  !anyNA(park_df$park_access_pct),
-  !anyNA(poverty_df$poverty_pct)
-)
+check_ehdp = function(df) {
+  check(n_distinct(df$ehdp_geo_id) == nrow(df), "Portal IDs are not unique")
+  check(all(df$ehdp_geo_id %in% residential_ehdp_id), "Portal has NTAs that are not residential")
+  check(all(residential_ehdp_id %in% df$ehdp_geo_id), "Residential NTAs are missing from the portal")
+  check(nrow(drop_na(df)) == nrow(df), "Portal values are missing")
+}
+
+check_ehdp(park_df)
+check_ehdp(poverty_df)
 ```
 
 The portal reports park access and poverty for exactly the 197 NTAs that
@@ -589,7 +608,7 @@ document from knitting if any of these conditions fail.
 write_csv(nta_df, "data/clean/nta_analysis.csv")
 write_rds(nta_df, "data/clean/nta_analysis.rds")
 write_csv(tract_audit_df, "data/clean/tract_coverage_audit.csv")
-write_csv(source_manifest_df, "data/clean/source_manifest.csv")
+write_csv(source_df, "data/clean/source_manifest.csv")
 ```
 
 **Table 9. Exported original analytical files.**
@@ -599,7 +618,7 @@ write_csv(source_manifest_df, "data/clean/source_manifest.csv")
 | `nta_analysis.csv` | One row per residential NTA: park access, poverty, three health outcomes, adult population, tract counts. All percentages are on a 0–100 scale. |
 | `nta_analysis.rds` | The same table, with factor levels kept in order (for example, poverty groups from Low to Very high). **Use this file for analysis.** |
 | `tract_coverage_audit.csv` | One row per crosswalk tract, with its NTA and whether it appears in PLACES. |
-| `source_manifest.csv` | URL, file size and MD5 checksum for each raw file. |
+| `source_manifest.csv` | File name, URL and local path for each original raw file. |
 
 Reading `nta_analysis.csv` back in turns the factors into text, and
 `poverty_group` then sorts alphabetically. The RDS file preserves these
@@ -677,7 +696,7 @@ nta_long_df |>
   theme_bw()
 ```
 
-<img src="Final-Report_files/figure-gfm/distribution_plot-1.png" alt="" width="100%" />
+<img src="Final-Report_files/figure-gfm/distribution_plot-1.png" alt="" width="90%" />
 
 Park access is left-skewed, with many NTAs near the upper limit of 100%.
 In the median NTA, 89.6% of residents live within walking distance of a
@@ -879,7 +898,7 @@ nta_df |>
   theme(legend.position = "bottom")
 ```
 
-<img src="Final-Report_files/figure-gfm/park_poverty_scatter-1.png" alt="" width="100%" />
+<img src="Final-Report_files/figure-gfm/park_poverty_scatter-1.png" alt="" width="90%" />
 
 The scatterplot and Pearson correlation coefficient (r = 0.39) indicate
 a moderate positive linear association between neighborhood poverty and
@@ -1265,12 +1284,13 @@ performed in R.
 
 ``` r
 additional_source_df =
-  tribble(
-    ~file, ~url,
-    "ACSDT5Y2023.B01001-Data.csv",
-    "https://data.census.gov/table/ACSDT5Y2023.B01001",
-    "2023_gaz_tracts_36.txt",
-    "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2023_Gazetteer/2023_gaz_tracts_36.txt")
+  tibble(
+    file = c("ACSDT5Y2023.B01001-Data.csv", "2023_gaz_tracts_36.txt"),
+    url = c(
+      "https://data.census.gov/table/ACSDT5Y2023.B01001",
+      "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2023_Gazetteer/2023_gaz_tracts_36.txt"
+    )
+  )
 
 additional_source_df |>
   rename(`Raw file` = file, Source = url) |>
@@ -1283,17 +1303,15 @@ additional_source_df |>
 | 2023_gaz_tracts_36.txt | <https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2023_Gazetteer/2023_gaz_tracts_36.txt> |
 
 ``` r
-full_source_manifest_df =
-  bind_rows(source_manifest_df, additional_source_df)
+full_source_df =
+  bind_rows(select(source_df, file, url), additional_source_df)
 
-write_csv(full_source_manifest_df,
-          "data/clean/full_source_manifest.csv")
+write_csv(full_source_df, "data/clean/full_source_list.csv")
 ```
 
 The source table records the filenames and locations of the additional
-inputs. Previously recorded checksums are retained in the original
-manifest; checksums are not calculated for the new inputs in this
-simplified analysis.
+inputs. The combined list of all raw files and sources is saved as
+data/clean/full_source_list.csv.
 
 ## Import and Clean ACS Population Data
 
@@ -1677,7 +1695,7 @@ demographic_long_df |>
        x = NULL, y = "Number of NTAs")
 ```
 
-<img src="Final-Report_files/figure-gfm/additional_distribution_plot-1.png" alt="" width="100%" />
+<img src="Final-Report_files/figure-gfm/additional_distribution_plot-1.png" alt="" width="90%" />
 
 Population density has a wide range, and its mean (18,244 people per
 km²) exceeds its median (15,901), suggesting right skew. The mean and
@@ -1699,7 +1717,7 @@ nta_regression_df |>
        x = NULL, y = "Park access (%)", color = "Borough")
 ```
 
-<img src="Final-Report_files/figure-gfm/demographic_park_scatter-1.png" alt="" width="100%" />
+<img src="Final-Report_files/figure-gfm/demographic_park_scatter-1.png" alt="" width="90%" />
 
 The scatterplots examine how the additional neighborhood characteristics
 relate to park accessibility. We also calculate Pearson correlations
@@ -1923,7 +1941,7 @@ park_results_df |>
   theme(axis.text.x = element_text(angle = 45, hjust = 1))
 ```
 
-<img src="Final-Report_files/figure-gfm/regression_plot-1.png" alt="" width="100%" />
+<img src="Final-Report_files/figure-gfm/regression_plot-1.png" alt="" width="90%" />
 
 The coefficient plots show three different patterns: the positive
 depression association gradually weakens, the asthma association
@@ -2046,7 +2064,7 @@ diagnostic_df |>
        x = "Fitted prevalence (%)", y = "Residual (percentage points)")
 ```
 
-<img src="Final-Report_files/figure-gfm/regression_diagnostics-1.png" alt="" width="100%" />
+<img src="Final-Report_files/figure-gfm/regression_diagnostics-1.png" alt="" width="90%" />
 
 ``` r
 diagnostic_df |>
@@ -2057,7 +2075,7 @@ diagnostic_df |>
        x = "Residual (percentage points)", y = "Number of NTAs")
 ```
 
-<img src="Final-Report_files/figure-gfm/regression_diagnostics-2.png" alt="" width="100%" />
+<img src="Final-Report_files/figure-gfm/regression_diagnostics-2.png" alt="" width="90%" />
 
 **Residuals versus fitted values.** These plots are used to check for
 curvature and changes in residual spread across fitted prevalence
