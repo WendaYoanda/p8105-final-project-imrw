@@ -1,0 +1,1339 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+]{article}
+\usepackage{xcolor}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\usepackage{framed}
+\definecolor{shadecolor}{RGB}{248,248,248}
+\newenvironment{Shaded}{\begin{snugshade}}{\end{snugshade}}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{0.94,0.16,0.16}{#1}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\BuiltInTok}[1]{#1}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textit{#1}}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{0.64,0.00,0.00}{\textbf{#1}}}
+\newcommand{\ExtensionTok}[1]{#1}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\ImportTok}[1]{#1}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{#1}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.81,0.36,0.00}{\textbf{#1}}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textit{#1}}}
+\newcommand{\RegionMarkerTok}[1]{#1}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.81,0.36,0.00}{\textbf{#1}}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.00,0.00,0.00}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\usepackage{longtable,booktabs,array}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  pdftitle={Park Access and Health Across NYC Neighborhoods},
+  pdfauthor={Irene Wen, Maxwell J Dooley, Ryan Kao, Wenda Yoanda},
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\title{Park Access and Health Across NYC Neighborhoods}
+\usepackage{etoolbox}
+\makeatletter
+\providecommand{\subtitle}[1]{% add subtitle to \maketitle
+  \apptocmd{\@title}{\par {\large #1 \par}}{}{}
+}
+\makeatother
+\subtitle{Data sources, data cleaning, and exploratory analysis}
+\author{Irene Wen, Maxwell J Dooley, Ryan Kao, Wenda Yoanda}
+\date{}
+
+\begin{document}
+\maketitle
+
+{
+\setcounter{tocdepth}{2}
+\tableofcontents
+}
+This document covers the first stage of our project: finding and
+assessing the data, collecting and cleaning it, and exploring it. Formal
+regression models come in the next stage and are not included here.
+
+\section{Research questions}\label{research-questions}
+
+From our submitted proposal:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Equity in park access:} Is park access equitably distributed
+  across NYC neighborhoods? How does it differ by borough and
+  neighborhood poverty level?
+\item
+  \textbf{Park access and health:} Is lower park access associated with
+  higher estimated prevalence of depression, current asthma, and high
+  blood pressure?
+\item
+  \textbf{Role of socioeconomic conditions:} Do these associations
+  persist after accounting for neighborhood poverty?
+\end{enumerate}
+
+Several exploratory results below run against these expectations. How
+the questions changed in response is documented in the final report.
+
+Our unit of analysis is the 2020 \textbf{Neighborhood Tabulation Area
+(NTA)}. We use only residential NTAs (NYC Planning
+\texttt{ntatype\ =\ 0}). Parks, airports, cemeteries and other special
+NTAs have few or no residents.
+
+\section{Data sources}\label{data-sources}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Dataset
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Source
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Period
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Geography
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+What we use
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Walking distance to a park (indicator 2388, measure 1224) &
+\href{https://a816-dohbesp.nyc.gov/IndicatorPublic/data-explorer/active-design/?id=2388}{NYC
+Environment \& Health Data Portal} & Released as 2023 (2017 population
+estimates) & NTA 2020 & \% of residents within walking distance of a
+park \\
+Neighborhood poverty (indicator 103, measure 221) &
+\href{https://a816-dohbesp.nyc.gov/IndicatorPublic/data-explorer/economic-conditions/?id=103}{NYC
+Environment \& Health Data Portal} & 2019--23 ACS & NTA 2020 & \% of
+residents below the federal poverty level \\
+PLACES: Census Tract Data, 2025 release &
+\href{https://data.cdc.gov/d/yjkw-uj5s}{CDC} & 2023 BRFSS & 2020 census
+tract & Crude prevalence of depression, current asthma, high blood
+pressure; adult population \\
+2020 census tract to NTA equivalency &
+\href{https://data.cityofnewyork.us/d/hm78-6dwm}{NYC Department of City
+Planning} & 2020 & tract → NTA & Tract GEOID, NTA code \\
+2020 NTA boundaries &
+\href{https://data.cityofnewyork.us/d/9nt8-h7nd}{NYC Department of City
+Planning} & 2020 & NTA 2020 & NTA code, name, borough, type, polygons \\
+Portal geography lookup &
+\href{https://github.com/nychealth/EHDP-data/tree/production/geography}{NYC
+Health EHDP-data GitHub} & --- & NTA 2020 & Portal neighborhood names
+(used as a cross-check) \\
+\end{longtable}
+}
+
+\textbf{What each measure captures}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Park access} measures \emph{proximity}: the share of residents
+  within a quarter mile of a small park entrance (such as a playground
+  or sitting area) or a half mile of a large park entrance. It says
+  nothing about park size, quality, safety or tree canopy, so we call it
+  ``park access'', not ``green space''. The portal lists it as 2023, but
+  it was calculated by overlaying NYC Parks service areas on
+  \textbf{2017} tract population estimates.
+\item
+  \textbf{Poverty} comes from American Community Survey 5-year estimates
+  (2019--23), published by NYC Health at the NTA level. The portal's
+  short description mentions households, but the calculation counts
+  \textbf{people}: residents whose income is below the federal poverty
+  level, out of all residents whose poverty status is known (see
+  \hyperref[measure-definitions]{Measure definitions}).
+\item
+  \textbf{CDC PLACES} prevalences are \emph{modeled} small-area
+  estimates (multilevel regression and poststratification using BRFSS
+  survey data and Census demographics), not direct counts. They are
+  \textbf{crude}, not age-adjusted, so neighborhoods with older adults
+  tend to show more high blood pressure. CDC does not report tracts with
+  fewer than 50 adults. See the
+  \href{https://www.cdc.gov/places/methodology/index.html}{PLACES
+  methodology}.
+\item
+  \textbf{Geography.} Park access and poverty are published by NTA,
+  while PLACES is published by census tract. Every 2020 NTA is made of
+  whole 2020 tracts, so we use NYC Planning's equivalency file to assign
+  each tract to exactly one NTA and then combine tracts into NTAs.
+\item
+  \textbf{Timing.} PLACES (2023 BRFSS) and poverty (2019--23) are close
+  in time. Park access is based on older population data (2017), which
+  we note as a limitation.
+\end{itemize}
+
+\section{Collect data}\label{collect-data}
+
+Raw files live in \texttt{data/raw/} and are \textbf{never modified} by
+this document. They were downloaded on November 30, 2026 from each
+provider's public API or GitHub repository. A file is downloaded only if
+it is missing, so knitting with the files already in the repo does not
+touch \texttt{data/raw/}. The Health Data Portal files are pinned to a
+fixed commit of its GitHub repository.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{ehdp\_url }\OtherTok{=} \StringTok{"https://raw.githubusercontent.com/nychealth/EHDP{-}data/b14bdcf5f09f8f1d8cdd1b533fa4e18e9ee66534/"}
+
+\NormalTok{source\_df }\OtherTok{=}
+  \FunctionTok{tribble}\NormalTok{(}
+    \SpecialCharTok{\textasciitilde{}}\NormalTok{file,                            }\SpecialCharTok{\textasciitilde{}}\NormalTok{url,}
+    \StringTok{"ehdp\_park\_access\_2388.json"}\NormalTok{,     }\FunctionTok{str\_c}\NormalTok{(ehdp\_url, }\StringTok{"indicators/data/2388.json"}\NormalTok{),}
+    \StringTok{"ehdp\_poverty\_103.json"}\NormalTok{,          }\FunctionTok{str\_c}\NormalTok{(ehdp\_url, }\StringTok{"indicators/data/103.json"}\NormalTok{),}
+    \StringTok{"ehdp\_metadata.json"}\NormalTok{,             }\FunctionTok{str\_c}\NormalTok{(ehdp\_url, }\StringTok{"indicators/metadata/metadata.json"}\NormalTok{),}
+    \StringTok{"ehdp\_time\_periods.json"}\NormalTok{,         }\FunctionTok{str\_c}\NormalTok{(ehdp\_url, }\StringTok{"indicators/metadata/TimePeriods.json"}\NormalTok{),}
+    \StringTok{"ehdp\_geo\_lookup.csv"}\NormalTok{,            }\FunctionTok{str\_c}\NormalTok{(ehdp\_url, }\StringTok{"geography/GeoLookup.csv"}\NormalTok{),}
+    \StringTok{"cdc\_places\_2025\_nyc\_tracts.csv"}\NormalTok{, }\StringTok{"https://data.cdc.gov/resource/yjkw{-}uj5s.csv?$where=countyfips\%20in\%20\%28\%2736005\%27\%2C\%2736047\%27\%2C\%2736061\%27\%2C\%2736081\%27\%2C\%2736085\%27\%29\&$order=tractfips\&$limit=5000"}\NormalTok{,}
+    \StringTok{"dcp\_tract\_to\_nta\_2020.csv"}\NormalTok{,      }\StringTok{"https://data.cityofnewyork.us/resource/hm78{-}6dwm.csv?$limit=5000\&$order=geoid"}\NormalTok{,}
+    \StringTok{"dcp\_nta\_2020.geojson"}\NormalTok{,           }\StringTok{"https://data.cityofnewyork.us/resource/9nt8{-}h7nd.geojson?$limit=1000\&$order=nta2020"}
+\NormalTok{  ) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{path =} \FunctionTok{file.path}\NormalTok{(}\StringTok{"data/raw"}\NormalTok{, file))}
+
+\FunctionTok{dir.create}\NormalTok{(}\StringTok{"data/raw"}\NormalTok{, }\AttributeTok{recursive =} \ConstantTok{TRUE}\NormalTok{, }\AttributeTok{showWarnings =} \ConstantTok{FALSE}\NormalTok{)}
+\FunctionTok{dir.create}\NormalTok{(}\StringTok{"data/clean"}\NormalTok{, }\AttributeTok{recursive =} \ConstantTok{TRUE}\NormalTok{, }\AttributeTok{showWarnings =} \ConstantTok{FALSE}\NormalTok{)}
+
+\NormalTok{source\_df }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{filter}\NormalTok{(}\SpecialCharTok{!}\FunctionTok{file.exists}\NormalTok{(path)) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{with}\NormalTok{(}\FunctionTok{walk2}\NormalTok{(url, path, \textbackslash{}(url, path) }\FunctionTok{download.file}\NormalTok{(url, path, }\AttributeTok{mode =} \StringTok{"wb"}\NormalTok{)))}
+\end{Highlighting}
+\end{Shaded}
+
+The CDC request keeps only the five NYC counties: Bronx (36005), Kings
+(36047), New York (36061), Queens (36081) and Richmond (36085). We
+record each raw file's size and MD5 checksum so that anyone re-running
+this document can confirm they have identical inputs.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{source\_manifest\_df }\OtherTok{=}
+\NormalTok{  source\_df }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}
+    \AttributeTok{bytes =} \FunctionTok{file.size}\NormalTok{(path),}
+    \AttributeTok{md5 =} \FunctionTok{unname}\NormalTok{(tools}\SpecialCharTok{::}\FunctionTok{md5sum}\NormalTok{(path))}
+\NormalTok{  ) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{select}\NormalTok{(file, url, bytes, md5)}
+
+\NormalTok{source\_manifest\_df }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{select}\NormalTok{(file, bytes, md5) }\SpecialCharTok{|\textgreater{}}
+\NormalTok{  knitr}\SpecialCharTok{::}\FunctionTok{kable}\NormalTok{()}
+\end{Highlighting}
+\end{Shaded}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4306}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.1111}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4583}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+file
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+bytes
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+md5
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+ehdp\_park\_access\_2388.json & 23529 &
+e05cfc51905a95c06d6ecb43db171fe3 \\
+ehdp\_poverty\_103.json & 411527 & 3918547499f31dd5c01b0de98f576549 \\
+ehdp\_metadata.json & 1974924 & 3a935b987ca4cf6b5a70f043fadba025 \\
+ehdp\_time\_periods.json & 38489 & d4244c6678301e440a24ce16a913a134 \\
+ehdp\_geo\_lookup.csv & 73560 & 279885daaa4c650a071c287e2c078fa4 \\
+cdc\_places\_2025\_nyc\_tracts.csv & 2148052 &
+345425eac54fbabfc2ad8cb01baab7f5 \\
+dcp\_tract\_to\_nta\_2020.csv & 397420 &
+046b05bd5c45636971968132dafc7b6f \\
+dcp\_nta\_2020.geojson & 4586084 & 2dddbbd9f2f3633d72bad937cbbc626e \\
+\end{longtable}
+}
+
+\subsection{Measure definitions}\label{measure-definitions}
+
+These definitions are read directly from the portal's metadata file.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{fromJSON}\NormalTok{(}\StringTok{"data/raw/ehdp\_metadata.json"}\NormalTok{, }\AttributeTok{simplifyVector =} \ConstantTok{FALSE}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{keep}\NormalTok{(\textbackslash{}(ind) ind}\SpecialCharTok{$}\NormalTok{IndicatorID }\SpecialCharTok{\%in\%} \FunctionTok{c}\NormalTok{(}\DecValTok{2388}\NormalTok{, }\DecValTok{103}\NormalTok{)) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{map}\NormalTok{(\textbackslash{}(ind) }\FunctionTok{tibble}\NormalTok{(}
+    \AttributeTok{indicator =}\NormalTok{ ind}\SpecialCharTok{$}\NormalTok{IndicatorName,}
+    \AttributeTok{measure\_id =} \FunctionTok{map\_int}\NormalTok{(ind}\SpecialCharTok{$}\NormalTok{Measures, }\StringTok{"MeasureID"}\NormalTok{),}
+    \AttributeTok{how\_calculated =} \FunctionTok{map\_chr}\NormalTok{(ind}\SpecialCharTok{$}\NormalTok{Measures, }\StringTok{"how\_calculated"}\NormalTok{, }\AttributeTok{.default =} \ConstantTok{NA}\NormalTok{)}
+\NormalTok{  )) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{list\_rbind}\NormalTok{() }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{filter}\NormalTok{(measure\_id }\SpecialCharTok{\%in\%} \FunctionTok{c}\NormalTok{(}\DecValTok{1224}\NormalTok{, }\DecValTok{221}\NormalTok{)) }\SpecialCharTok{|\textgreater{}}
+\NormalTok{  knitr}\SpecialCharTok{::}\FunctionTok{kable}\NormalTok{()}
+\end{Highlighting}
+\end{Shaded}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.0811}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.0330}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.8859}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+indicator
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+measure\_id
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+how\_calculated
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Neighborhood poverty & 221 & Estimated number of people for whom poverty
+status is determined, whose annual income falls below 100\% of the
+federal poverty level, divided by the number of people for whom poverty
+status is determined; expressed as percent. \\
+Walking distance to a park & 1224 & A map of ``walk-to-a-park service
+areas'' from the NYC Parks Department was overlayed onto a map of 2017
+population estimates by census tract to calculate the percentage of the
+population that potentially live within the service area. These
+percentages were aggregated up to a neighborhood level. \\
+\end{longtable}
+}
+
+\section{Clean data}\label{clean-data}
+
+\subsection{Residential NTAs}\label{residential-ntas}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{nta\_sf }\OtherTok{=}
+  \FunctionTok{st\_read}\NormalTok{(}\StringTok{"data/raw/dcp\_nta\_2020.geojson"}\NormalTok{, }\AttributeTok{quiet =} \ConstantTok{TRUE}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{rename\_with}\NormalTok{(tolower) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{select}\NormalTok{(}\AttributeTok{nta\_id =}\NormalTok{ nta2020, }\AttributeTok{nta\_name =}\NormalTok{ ntaname, }\AttributeTok{borough =}\NormalTok{ boroname, }\AttributeTok{nta\_type =}\NormalTok{ ntatype)}
+
+\NormalTok{nta\_ref\_df }\OtherTok{=}
+\NormalTok{  nta\_sf }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{st\_drop\_geometry}\NormalTok{() }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{as\_tibble}\NormalTok{() }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{nta\_type =} \FunctionTok{as.character}\NormalTok{(nta\_type))}
+
+\NormalTok{residential\_df }\OtherTok{=} \FunctionTok{filter}\NormalTok{(nta\_ref\_df, nta\_type }\SpecialCharTok{==} \StringTok{"0"}\NormalTok{)}
+
+\FunctionTok{stopifnot}\NormalTok{(}\FunctionTok{n\_distinct}\NormalTok{(nta\_ref\_df}\SpecialCharTok{$}\NormalTok{nta\_id) }\SpecialCharTok{==} \FunctionTok{nrow}\NormalTok{(nta\_ref\_df))}
+
+\NormalTok{nta\_ref\_df }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{count}\NormalTok{(nta\_type, }\AttributeTok{name =} \StringTok{"n\_nta"}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+\NormalTok{  knitr}\SpecialCharTok{::}\FunctionTok{kable}\NormalTok{()}
+\end{Highlighting}
+\end{Shaded}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lr@{}}
+\toprule\noalign{}
+nta\_type & n\_nta \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+0 & 197 \\
+5 & 1 \\
+6 & 8 \\
+7 & 14 \\
+8 & 2 \\
+9 & 40 \\
+\end{longtable}
+}
+
+There are 262 NTAs in total, and 197 of them are residential
+(\texttt{ntatype\ =\ 0}).
+
+\subsection{Park access and poverty}\label{park-access-and-poverty}
+
+The portal identifies each NTA with a numeric \texttt{GeoID} made of the
+county FIPS code followed by the last four characters of the NYC
+Planning NTA code. For example, \texttt{BX0101} (Bronx, county
+\texttt{005}) is \texttt{50101}. We convert NYC Planning codes to portal
+IDs directly, so the two sources are linked by code, not by name.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{county\_fips }\OtherTok{=} \FunctionTok{c}\NormalTok{(}\AttributeTok{BX =} \StringTok{"005"}\NormalTok{, }\AttributeTok{BK =} \StringTok{"047"}\NormalTok{, }\AttributeTok{MN =} \StringTok{"061"}\NormalTok{, }\AttributeTok{QN =} \StringTok{"081"}\NormalTok{, }\AttributeTok{SI =} \StringTok{"085"}\NormalTok{)}
+
+\NormalTok{nta\_to\_ehdp\_id }\OtherTok{=} \ControlFlowTok{function}\NormalTok{(nta\_id) \{}
+  \FunctionTok{str\_c}\NormalTok{(county\_fips[}\FunctionTok{str\_sub}\NormalTok{(nta\_id, }\DecValTok{1}\NormalTok{, }\DecValTok{2}\NormalTok{)], }\FunctionTok{str\_sub}\NormalTok{(nta\_id, }\DecValTok{3}\NormalTok{, }\DecValTok{6}\NormalTok{)) }\SpecialCharTok{|\textgreater{}}
+    \FunctionTok{as.integer}\NormalTok{() }\SpecialCharTok{|\textgreater{}}
+    \FunctionTok{as.character}\NormalTok{()}
+\NormalTok{\}}
+
+\NormalTok{time\_period\_df }\OtherTok{=} \FunctionTok{fromJSON}\NormalTok{(}\StringTok{"data/raw/ehdp\_time\_periods.json"}\NormalTok{) }\SpecialCharTok{|\textgreater{}} \FunctionTok{as\_tibble}\NormalTok{()}
+
+\NormalTok{period\_id }\OtherTok{=} \ControlFlowTok{function}\NormalTok{(label) \{}
+\NormalTok{  id }\OtherTok{=}\NormalTok{ time\_period\_df}\SpecialCharTok{$}\NormalTok{TimePeriodID[time\_period\_df}\SpecialCharTok{$}\NormalTok{TimePeriod }\SpecialCharTok{==}\NormalTok{ label]}
+  \FunctionTok{stopifnot}\NormalTok{(}\FunctionTok{length}\NormalTok{(id) }\SpecialCharTok{==} \DecValTok{1}\NormalTok{)}
+\NormalTok{  id}
+\NormalTok{\}}
+
+\NormalTok{get\_ehdp\_measure }\OtherTok{=} \ControlFlowTok{function}\NormalTok{(path, measure\_id, period\_label, value\_name) \{}
+  \FunctionTok{fromJSON}\NormalTok{(path) }\SpecialCharTok{|\textgreater{}}
+    \FunctionTok{as\_tibble}\NormalTok{() }\SpecialCharTok{|\textgreater{}}
+    \FunctionTok{filter}\NormalTok{(}
+\NormalTok{      GeoType }\SpecialCharTok{==} \StringTok{"NTA2020"}\NormalTok{,}
+\NormalTok{      MeasureID }\SpecialCharTok{==}\NormalTok{ measure\_id,}
+\NormalTok{      TimePeriodID }\SpecialCharTok{==} \FunctionTok{period\_id}\NormalTok{(period\_label)}
+\NormalTok{    ) }\SpecialCharTok{|\textgreater{}}
+    \FunctionTok{transmute}\NormalTok{(}
+      \AttributeTok{ehdp\_geo\_id =} \FunctionTok{as.character}\NormalTok{(}\FunctionTok{as.integer}\NormalTok{(GeoID)),}
+      \SpecialCharTok{!!}\AttributeTok{value\_name :=}\NormalTok{ Value}
+\NormalTok{    )}
+\NormalTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{park\_df }\OtherTok{=} \FunctionTok{get\_ehdp\_measure}\NormalTok{(}\StringTok{"data/raw/ehdp\_park\_access\_2388.json"}\NormalTok{, }\DecValTok{1224}\NormalTok{, }\StringTok{"2023"}\NormalTok{, }\StringTok{"park\_access\_pct"}\NormalTok{)}
+\NormalTok{poverty\_df }\OtherTok{=} \FunctionTok{get\_ehdp\_measure}\NormalTok{(}\StringTok{"data/raw/ehdp\_poverty\_103.json"}\NormalTok{, }\DecValTok{221}\NormalTok{, }\StringTok{"2019{-}23"}\NormalTok{, }\StringTok{"poverty\_pct"}\NormalTok{)}
+
+\NormalTok{residential\_ehdp\_id }\OtherTok{=} \FunctionTok{nta\_to\_ehdp\_id}\NormalTok{(residential\_df}\SpecialCharTok{$}\NormalTok{nta\_id)}
+
+\FunctionTok{stopifnot}\NormalTok{(}
+  \FunctionTok{n\_distinct}\NormalTok{(park\_df}\SpecialCharTok{$}\NormalTok{ehdp\_geo\_id) }\SpecialCharTok{==} \FunctionTok{nrow}\NormalTok{(park\_df),}
+  \FunctionTok{n\_distinct}\NormalTok{(poverty\_df}\SpecialCharTok{$}\NormalTok{ehdp\_geo\_id) }\SpecialCharTok{==} \FunctionTok{nrow}\NormalTok{(poverty\_df),}
+  \FunctionTok{setequal}\NormalTok{(park\_df}\SpecialCharTok{$}\NormalTok{ehdp\_geo\_id, residential\_ehdp\_id),}
+  \FunctionTok{setequal}\NormalTok{(poverty\_df}\SpecialCharTok{$}\NormalTok{ehdp\_geo\_id, residential\_ehdp\_id),}
+  \SpecialCharTok{!}\FunctionTok{anyNA}\NormalTok{(park\_df}\SpecialCharTok{$}\NormalTok{park\_access\_pct),}
+  \SpecialCharTok{!}\FunctionTok{anyNA}\NormalTok{(poverty\_df}\SpecialCharTok{$}\NormalTok{poverty\_pct)}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+The portal reports park access and poverty for exactly the 197 NTAs that
+NYC Planning labels residential, with no missing values.
+
+As a cross-check on the ID conversion, the portal's neighborhood names
+should agree with NYC Planning's:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{ehdp\_name\_df }\OtherTok{=}
+  \FunctionTok{read\_csv}\NormalTok{(}\StringTok{"data/raw/ehdp\_geo\_lookup.csv"}\NormalTok{, }\AttributeTok{col\_types =} \FunctionTok{cols}\NormalTok{(}\AttributeTok{.default =} \StringTok{"c"}\NormalTok{)) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{filter}\NormalTok{(GeoType }\SpecialCharTok{==} \StringTok{"NTA2020"}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{select}\NormalTok{(}\AttributeTok{ehdp\_geo\_id =}\NormalTok{ GeoID, }\AttributeTok{ehdp\_name =}\NormalTok{ Name, }\AttributeTok{ehdp\_borough =}\NormalTok{ Borough)}
+
+\NormalTok{name\_check\_df }\OtherTok{=}
+\NormalTok{  residential\_df }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{ehdp\_geo\_id =} \FunctionTok{nta\_to\_ehdp\_id}\NormalTok{(nta\_id)) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{left\_join}\NormalTok{(ehdp\_name\_df, }\AttributeTok{by =} \StringTok{"ehdp\_geo\_id"}\NormalTok{)}
+
+\NormalTok{name\_check\_df }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{summarize}\NormalTok{(}
+    \AttributeTok{n\_nta =} \FunctionTok{n}\NormalTok{(),}
+    \AttributeTok{n\_name\_mismatch =} \FunctionTok{sum}\NormalTok{(nta\_name }\SpecialCharTok{!=}\NormalTok{ ehdp\_name),}
+    \AttributeTok{n\_borough\_mismatch =} \FunctionTok{sum}\NormalTok{(borough }\SpecialCharTok{!=}\NormalTok{ ehdp\_borough)}
+\NormalTok{  ) }\SpecialCharTok{|\textgreater{}}
+\NormalTok{  knitr}\SpecialCharTok{::}\FunctionTok{kable}\NormalTok{()}
+\end{Highlighting}
+\end{Shaded}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}rrr@{}}
+\toprule\noalign{}
+n\_nta & n\_name\_mismatch & n\_borough\_mismatch \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+197 & 0 & 0 \\
+\end{longtable}
+}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{stopifnot}\NormalTok{(}
+  \FunctionTok{all}\NormalTok{(name\_check\_df}\SpecialCharTok{$}\NormalTok{nta\_name }\SpecialCharTok{==}\NormalTok{ name\_check\_df}\SpecialCharTok{$}\NormalTok{ehdp\_name),}
+  \FunctionTok{all}\NormalTok{(name\_check\_df}\SpecialCharTok{$}\NormalTok{borough }\SpecialCharTok{==}\NormalTok{ name\_check\_df}\SpecialCharTok{$}\NormalTok{ehdp\_borough)}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\subsection{CDC PLACES tract
+estimates}\label{cdc-places-tract-estimates}
+
+Tract GEOIDs are read as text so that leading digits are never lost.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{crosswalk\_df }\OtherTok{=}
+  \FunctionTok{read\_csv}\NormalTok{(}\StringTok{"data/raw/dcp\_tract\_to\_nta\_2020.csv"}\NormalTok{, }\AttributeTok{col\_types =} \FunctionTok{cols}\NormalTok{(}\AttributeTok{.default =} \StringTok{"c"}\NormalTok{)) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{rename\_with}\NormalTok{(tolower) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{select}\NormalTok{(}\AttributeTok{tract\_geoid =}\NormalTok{ geoid, }\AttributeTok{nta\_id =}\NormalTok{ ntacode)}
+
+\NormalTok{places\_df }\OtherTok{=}
+  \FunctionTok{read\_csv}\NormalTok{(}\StringTok{"data/raw/cdc\_places\_2025\_nyc\_tracts.csv"}\NormalTok{, }\AttributeTok{col\_types =} \FunctionTok{cols}\NormalTok{(}\AttributeTok{.default =} \StringTok{"c"}\NormalTok{)) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{rename\_with}\NormalTok{(tolower) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{transmute}\NormalTok{(}
+    \AttributeTok{tract\_geoid =}\NormalTok{ tractfips,}
+    \AttributeTok{county\_fips =}\NormalTok{ countyfips,}
+    \AttributeTok{adult\_pop =} \FunctionTok{as.numeric}\NormalTok{(totalpop18plus),}
+    \AttributeTok{depression\_pct =} \FunctionTok{as.numeric}\NormalTok{(depression\_crudeprev),}
+    \AttributeTok{asthma\_pct =} \FunctionTok{as.numeric}\NormalTok{(casthma\_crudeprev),}
+    \AttributeTok{hypertension\_pct =} \FunctionTok{as.numeric}\NormalTok{(bphigh\_crudeprev)}
+\NormalTok{  )}
+
+\FunctionTok{stopifnot}\NormalTok{(}
+  \FunctionTok{n\_distinct}\NormalTok{(crosswalk\_df}\SpecialCharTok{$}\NormalTok{tract\_geoid) }\SpecialCharTok{==} \FunctionTok{nrow}\NormalTok{(crosswalk\_df),}
+  \FunctionTok{all}\NormalTok{(crosswalk\_df}\SpecialCharTok{$}\NormalTok{nta\_id }\SpecialCharTok{\%in\%}\NormalTok{ nta\_ref\_df}\SpecialCharTok{$}\NormalTok{nta\_id),}
+  \FunctionTok{n\_distinct}\NormalTok{(places\_df}\SpecialCharTok{$}\NormalTok{tract\_geoid) }\SpecialCharTok{==} \FunctionTok{nrow}\NormalTok{(places\_df),}
+  \FunctionTok{all}\NormalTok{(}\FunctionTok{nchar}\NormalTok{(places\_df}\SpecialCharTok{$}\NormalTok{tract\_geoid) }\SpecialCharTok{==} \DecValTok{11}\NormalTok{),}
+  \FunctionTok{all}\NormalTok{(places\_df}\SpecialCharTok{$}\NormalTok{tract\_geoid }\SpecialCharTok{\%in\%}\NormalTok{ crosswalk\_df}\SpecialCharTok{$}\NormalTok{tract\_geoid),}
+  \SpecialCharTok{!}\FunctionTok{anyNA}\NormalTok{(places\_df)}
+\NormalTok{)}
+
+\NormalTok{places\_df }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{group\_by}\NormalTok{(county\_fips) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{summarize}\NormalTok{(}
+    \AttributeTok{n\_tracts =} \FunctionTok{n}\NormalTok{(),}
+    \AttributeTok{min\_adults =} \FunctionTok{min}\NormalTok{(adult\_pop)}
+\NormalTok{  ) }\SpecialCharTok{|\textgreater{}}
+\NormalTok{  knitr}\SpecialCharTok{::}\FunctionTok{kable}\NormalTok{()}
+\end{Highlighting}
+\end{Shaded}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lrr@{}}
+\toprule\noalign{}
+county\_fips & n\_tracts & min\_adults \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+36005 & 347 & 51 \\
+36047 & 776 & 74 \\
+36061 & 304 & 96 \\
+36081 & 684 & 69 \\
+36085 & 120 & 86 \\
+\end{longtable}
+}
+
+The crosswalk has 2327 tracts, each assigned to exactly one NTA. PLACES
+reports 2231 of them, with no missing values; every PLACES tract appears
+in the crosswalk. The smallest reported tract has 51 adults, consistent
+with CDC not reporting tracts with fewer than 50 adults.
+
+\subsection{From tracts to NTAs}\label{from-tracts-to-ntas}
+
+Each NTA's prevalence is the adult-population-weighted mean of its tract
+prevalences:
+
+\[\text{NTA prevalence} = \frac{\sum_{t} \text{prevalence}_t \times \text{adults}_t}{\sum_{t} \text{adults}_t}\]
+
+This is the estimated share of all adults in the NTA with the condition.
+We combine only the point estimates; tract confidence intervals cannot
+simply be combined this way.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{tract\_audit\_df }\OtherTok{=}
+\NormalTok{  crosswalk\_df }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{in\_places =}\NormalTok{ tract\_geoid }\SpecialCharTok{\%in\%}\NormalTok{ places\_df}\SpecialCharTok{$}\NormalTok{tract\_geoid) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{left\_join}\NormalTok{(nta\_ref\_df, }\AttributeTok{by =} \StringTok{"nta\_id"}\NormalTok{)}
+
+\NormalTok{nta\_health\_df }\OtherTok{=}
+\NormalTok{  crosswalk\_df }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{left\_join}\NormalTok{(places\_df, }\AttributeTok{by =} \StringTok{"tract\_geoid"}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{group\_by}\NormalTok{(nta\_id) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{summarize}\NormalTok{(}
+    \FunctionTok{across}\NormalTok{(}
+      \FunctionTok{c}\NormalTok{(depression\_pct, asthma\_pct, hypertension\_pct),}
+\NormalTok{      \textbackslash{}(p) }\FunctionTok{sum}\NormalTok{(p }\SpecialCharTok{*}\NormalTok{ adult\_pop, }\AttributeTok{na.rm =} \ConstantTok{TRUE}\NormalTok{) }\SpecialCharTok{/} \FunctionTok{sum}\NormalTok{(adult\_pop, }\AttributeTok{na.rm =} \ConstantTok{TRUE}\NormalTok{)}
+\NormalTok{    ),}
+    \AttributeTok{adult\_pop =} \FunctionTok{sum}\NormalTok{(adult\_pop, }\AttributeTok{na.rm =} \ConstantTok{TRUE}\NormalTok{),}
+    \AttributeTok{n\_tracts\_crosswalk =} \FunctionTok{n}\NormalTok{(),}
+    \AttributeTok{n\_tracts\_places =} \FunctionTok{sum}\NormalTok{(}\SpecialCharTok{!}\FunctionTok{is.na}\NormalTok{(county\_fips))}
+\NormalTok{  )}
+\end{Highlighting}
+\end{Shaded}
+
+\subsection{Tracts missing from
+PLACES}\label{tracts-missing-from-places}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{tract\_audit\_df }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{nta\_group =} \FunctionTok{if\_else}\NormalTok{(nta\_type }\SpecialCharTok{==} \StringTok{"0"}\NormalTok{, }\StringTok{"Residential NTA"}\NormalTok{, }\StringTok{"Special NTA (park, airport, cemetery, ...)"}\NormalTok{)) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{group\_by}\NormalTok{(nta\_group) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{summarize}\NormalTok{(}
+    \AttributeTok{n\_tracts =} \FunctionTok{n}\NormalTok{(),}
+    \AttributeTok{n\_not\_in\_places =} \FunctionTok{sum}\NormalTok{(}\SpecialCharTok{!}\NormalTok{in\_places),}
+    \AttributeTok{n\_nta\_affected =} \FunctionTok{n\_distinct}\NormalTok{(nta\_id[}\SpecialCharTok{!}\NormalTok{in\_places])}
+\NormalTok{  ) }\SpecialCharTok{|\textgreater{}}
+\NormalTok{  knitr}\SpecialCharTok{::}\FunctionTok{kable}\NormalTok{()}
+\end{Highlighting}
+\end{Shaded}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.5181}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1084}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1928}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1807}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+nta\_group
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+n\_tracts
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+n\_not\_in\_places
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+n\_nta\_affected
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Residential NTA & 2255 & 34 & 27 \\
+Special NTA (park, airport, cemetery, \ldots) & 72 & 62 & 55 \\
+\end{longtable}
+}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{missing\_residential\_df }\OtherTok{=} \FunctionTok{filter}\NormalTok{(tract\_audit\_df, }\SpecialCharTok{!}\NormalTok{in\_places, nta\_type }\SpecialCharTok{==} \StringTok{"0"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+Within residential NTAs, 34 tracts in 27 NTAs are not in PLACES. Because
+CDC does not report tracts with fewer than 50 adults, these are most
+likely tracts made up mainly of parkland, industrial or institutional
+land. Each NTA estimate is therefore based on the tracts where its
+adults actually live. We still need to confirm the population of these
+tracts with 2020 Census counts.
+
+\subsection{Build the NTA analysis
+dataset}\label{build-the-nta-analysis-dataset}
+
+Poverty is grouped using NYC Health's standard categories (low
+\textless{} 10\%, medium 10--\textless20\%, high 20--\textless30\%, very
+high ≥ 30\%). For exploratory comparisons we also split park access into
+quartiles across NTAs. Rows are sorted by NTA code before quartiles are
+computed, so NTAs with tied values are assigned the same way every time.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{nta\_df }\OtherTok{=}
+\NormalTok{  residential\_df }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{ehdp\_geo\_id =} \FunctionTok{nta\_to\_ehdp\_id}\NormalTok{(nta\_id)) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{left\_join}\NormalTok{(park\_df, }\AttributeTok{by =} \StringTok{"ehdp\_geo\_id"}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{left\_join}\NormalTok{(poverty\_df, }\AttributeTok{by =} \StringTok{"ehdp\_geo\_id"}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{left\_join}\NormalTok{(nta\_health\_df, }\AttributeTok{by =} \StringTok{"nta\_id"}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{arrange}\NormalTok{(nta\_id) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}
+    \AttributeTok{borough =} \FunctionTok{factor}\NormalTok{(borough),}
+    \AttributeTok{poverty\_group =} \FunctionTok{cut}\NormalTok{(}
+\NormalTok{      poverty\_pct,}
+      \AttributeTok{breaks =} \FunctionTok{c}\NormalTok{(}\SpecialCharTok{{-}}\ConstantTok{Inf}\NormalTok{, }\DecValTok{10}\NormalTok{, }\DecValTok{20}\NormalTok{, }\DecValTok{30}\NormalTok{, }\ConstantTok{Inf}\NormalTok{),}
+      \AttributeTok{right =} \ConstantTok{FALSE}\NormalTok{,}
+      \AttributeTok{labels =} \FunctionTok{c}\NormalTok{(}\StringTok{"Low (\textless{}10\%)"}\NormalTok{, }\StringTok{"Medium (10{-}\textless{}20\%)"}\NormalTok{, }\StringTok{"High (20{-}\textless{}30\%)"}\NormalTok{, }\StringTok{"Very high (30\%+)"}\NormalTok{)}
+\NormalTok{    ),}
+    \AttributeTok{park\_quartile =} \FunctionTok{factor}\NormalTok{(}
+      \FunctionTok{ntile}\NormalTok{(park\_access\_pct, }\DecValTok{4}\NormalTok{),}
+      \AttributeTok{labels =} \FunctionTok{c}\NormalTok{(}\StringTok{"Q1 (lowest)"}\NormalTok{, }\StringTok{"Q2"}\NormalTok{, }\StringTok{"Q3"}\NormalTok{, }\StringTok{"Q4 (highest)"}\NormalTok{)}
+\NormalTok{    )}
+\NormalTok{  ) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{select}\NormalTok{(}
+\NormalTok{    nta\_id, nta\_name, borough, ehdp\_geo\_id,}
+\NormalTok{    park\_access\_pct, park\_quartile, poverty\_pct, poverty\_group,}
+\NormalTok{    depression\_pct, asthma\_pct, hypertension\_pct,}
+\NormalTok{    adult\_pop, n\_tracts\_crosswalk, n\_tracts\_places}
+\NormalTok{  )}
+
+\FunctionTok{stopifnot}\NormalTok{(}
+  \FunctionTok{nrow}\NormalTok{(nta\_df) }\SpecialCharTok{==} \FunctionTok{nrow}\NormalTok{(residential\_df),}
+  \FunctionTok{n\_distinct}\NormalTok{(nta\_df}\SpecialCharTok{$}\NormalTok{nta\_id) }\SpecialCharTok{==} \FunctionTok{nrow}\NormalTok{(nta\_df),}
+  \SpecialCharTok{!}\FunctionTok{anyNA}\NormalTok{(nta\_df),}
+  \FunctionTok{all}\NormalTok{(nta\_df}\SpecialCharTok{$}\NormalTok{n\_tracts\_places }\SpecialCharTok{\textgreater{}} \DecValTok{0}\NormalTok{),}
+  \FunctionTok{all}\NormalTok{(}\FunctionTok{between}\NormalTok{(nta\_df}\SpecialCharTok{$}\NormalTok{park\_access\_pct, }\DecValTok{0}\NormalTok{, }\DecValTok{100}\NormalTok{)),}
+  \FunctionTok{all}\NormalTok{(}\FunctionTok{between}\NormalTok{(nta\_df}\SpecialCharTok{$}\NormalTok{poverty\_pct, }\DecValTok{0}\NormalTok{, }\DecValTok{100}\NormalTok{))}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+The cleaned dataset has 197 rows (one per residential NTA) and 14
+columns, with no missing values. The checks in this section stop the
+document from knitting if any of these conditions fail.
+
+\subsection{Export clean data}\label{export-clean-data}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{write\_csv}\NormalTok{(nta\_df, }\StringTok{"data/clean/nta\_analysis.csv"}\NormalTok{)}
+\FunctionTok{write\_rds}\NormalTok{(nta\_df, }\StringTok{"data/clean/nta\_analysis.rds"}\NormalTok{)}
+\FunctionTok{write\_csv}\NormalTok{(tract\_audit\_df, }\StringTok{"data/clean/tract\_coverage\_audit.csv"}\NormalTok{)}
+\FunctionTok{write\_csv}\NormalTok{(source\_manifest\_df, }\StringTok{"data/clean/source\_manifest.csv"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+File in \texttt{data/clean/}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Contents
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{nta\_analysis.csv} & One row per residential NTA: park access,
+poverty, three health outcomes, adult population, tract counts. All
+percentages are on a 0--100 scale. \\
+\texttt{nta\_analysis.rds} & The same table, with factor levels kept in
+order (for example, poverty groups from Low to Very high). \textbf{Use
+this file for analysis.} \\
+\texttt{tract\_coverage\_audit.csv} & One row per crosswalk tract, with
+its NTA and whether it appears in PLACES. \\
+\texttt{source\_manifest.csv} & URL, file size and MD5 checksum for each
+raw file. \\
+\end{longtable}
+}
+
+Reading \texttt{nta\_analysis.csv} back in turns the factors into text,
+and \texttt{poverty\_group} then sorts alphabetically. Other documents
+should read \texttt{data/clean/nta\_analysis.rds} with
+\texttt{read\_rds()} instead.
+
+\section{Exploratory analysis}\label{exploratory-analysis}
+
+\subsection{Descriptive summary}\label{descriptive-summary}
+
+In these summaries each NTA counts equally (they are not weighted by
+population).
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{variable\_labels }\OtherTok{=} \FunctionTok{c}\NormalTok{(}
+  \StringTok{"Park access"} \OtherTok{=} \StringTok{"park\_access\_pct"}\NormalTok{,}
+  \StringTok{"Poverty"} \OtherTok{=} \StringTok{"poverty\_pct"}\NormalTok{,}
+  \StringTok{"Depression"} \OtherTok{=} \StringTok{"depression\_pct"}\NormalTok{,}
+  \StringTok{"Current asthma"} \OtherTok{=} \StringTok{"asthma\_pct"}\NormalTok{,}
+  \StringTok{"High blood pressure"} \OtherTok{=} \StringTok{"hypertension\_pct"}
+\NormalTok{)}
+
+\NormalTok{nta\_long\_df }\OtherTok{=}
+\NormalTok{  nta\_df }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{pivot\_longer}\NormalTok{(}
+    \FunctionTok{all\_of}\NormalTok{(}\FunctionTok{unname}\NormalTok{(variable\_labels)),}
+    \AttributeTok{names\_to =} \StringTok{"variable"}\NormalTok{,}
+    \AttributeTok{values\_to =} \StringTok{"value"}
+\NormalTok{  ) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{variable =} \FunctionTok{fct\_recode}\NormalTok{(}\FunctionTok{fct\_inorder}\NormalTok{(variable), }\SpecialCharTok{!!!}\NormalTok{variable\_labels))}
+
+\NormalTok{nta\_long\_df }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{group\_by}\NormalTok{(variable) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{summarize}\NormalTok{(}
+    \AttributeTok{n =} \FunctionTok{n}\NormalTok{(),}
+    \AttributeTok{mean =} \FunctionTok{mean}\NormalTok{(value),}
+    \AttributeTok{sd =} \FunctionTok{sd}\NormalTok{(value),}
+    \AttributeTok{median =} \FunctionTok{median}\NormalTok{(value),}
+    \AttributeTok{q1 =} \FunctionTok{quantile}\NormalTok{(value, .}\DecValTok{25}\NormalTok{),}
+    \AttributeTok{q3 =} \FunctionTok{quantile}\NormalTok{(value, .}\DecValTok{75}\NormalTok{),}
+    \AttributeTok{min =} \FunctionTok{min}\NormalTok{(value),}
+    \AttributeTok{max =} \FunctionTok{max}\NormalTok{(value)}
+\NormalTok{  ) }\SpecialCharTok{|\textgreater{}}
+\NormalTok{  knitr}\SpecialCharTok{::}\FunctionTok{kable}\NormalTok{(}\AttributeTok{digits =} \DecValTok{1}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lrrrrrrrr@{}}
+\toprule\noalign{}
+variable & n & mean & sd & median & q1 & q3 & min & max \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Park access & 197 & 84.2 & 16.7 & 89.6 & 74.5 & 98.9 & 24.6 & 100.0 \\
+Poverty & 197 & 17.0 & 9.2 & 14.5 & 9.8 & 23.3 & 4.0 & 45.8 \\
+Depression & 197 & 16.2 & 2.1 & 16.3 & 14.8 & 17.4 & 11.2 & 24.1 \\
+Current asthma & 197 & 10.2 & 1.5 & 9.9 & 9.1 & 11.4 & 7.4 & 14.0 \\
+High blood pressure & 197 & 30.6 & 5.6 & 31.0 & 27.8 & 34.4 & 16.0 &
+42.7 \\
+\end{longtable}
+}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{nta\_long\_df }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{ggplot}\NormalTok{(}\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =}\NormalTok{ value)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_histogram}\NormalTok{(}\AttributeTok{bins =} \DecValTok{25}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{facet\_wrap}\NormalTok{(}\SpecialCharTok{\textasciitilde{}}\NormalTok{ variable, }\AttributeTok{scales =} \StringTok{"free"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{labs}\NormalTok{(}
+    \AttributeTok{title =} \StringTok{"Distribution of NTA{-}level variables"}\NormalTok{,}
+    \AttributeTok{x =} \StringTok{"Percent"}\NormalTok{,}
+    \AttributeTok{y =} \StringTok{"Number of NTAs"}
+\NormalTok{  )}
+\end{Highlighting}
+\end{Shaded}
+
+\includegraphics[width=0.9\linewidth]{Preliminary-Data-and-EDA_files/figure-latex/distribution_plot-1}
+
+Park access is strongly left-skewed. In the median NTA, 89.6\% of
+residents live within walking distance of a park, and 29 NTAs round to
+100\%. A minority have much lower access (minimum 24.6\%).
+
+\subsection{Q1: Park access by borough and
+poverty}\label{q1-park-access-by-borough-and-poverty}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{borough\_summary\_df }\OtherTok{=}
+\NormalTok{  nta\_df }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{group\_by}\NormalTok{(borough) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{summarize}\NormalTok{(}
+    \AttributeTok{n\_nta =} \FunctionTok{n}\NormalTok{(),}
+    \AttributeTok{median\_park =} \FunctionTok{median}\NormalTok{(park\_access\_pct),}
+    \AttributeTok{iqr\_park =} \FunctionTok{IQR}\NormalTok{(park\_access\_pct),}
+    \AttributeTok{min\_park =} \FunctionTok{min}\NormalTok{(park\_access\_pct),}
+    \AttributeTok{median\_poverty =} \FunctionTok{median}\NormalTok{(poverty\_pct)}
+\NormalTok{  ) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{arrange}\NormalTok{(}\FunctionTok{desc}\NormalTok{(median\_park))}
+
+\NormalTok{knitr}\SpecialCharTok{::}\FunctionTok{kable}\NormalTok{(borough\_summary\_df, }\AttributeTok{digits =} \DecValTok{1}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lrrrrr@{}}
+\toprule\noalign{}
+borough & n\_nta & median\_park & iqr\_park & min\_park &
+median\_poverty \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Manhattan & 32 & 100.0 & 1.0 & 84.2 & 12.6 \\
+Bronx & 37 & 97.8 & 10.6 & 58.3 & 27.8 \\
+Brooklyn & 53 & 90.8 & 16.8 & 44.0 & 17.3 \\
+Queens & 59 & 76.4 & 21.1 & 24.6 & 10.4 \\
+Staten Island & 16 & 74.6 & 14.6 & 49.1 & 10.0 \\
+\end{longtable}
+}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{nta\_df }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{group\_by}\NormalTok{(poverty\_group) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{summarize}\NormalTok{(}
+    \AttributeTok{n\_nta =} \FunctionTok{n}\NormalTok{(),}
+    \AttributeTok{median\_park =} \FunctionTok{median}\NormalTok{(park\_access\_pct),}
+    \AttributeTok{iqr\_park =} \FunctionTok{IQR}\NormalTok{(park\_access\_pct),}
+    \AttributeTok{min\_park =} \FunctionTok{min}\NormalTok{(park\_access\_pct)}
+\NormalTok{  ) }\SpecialCharTok{|\textgreater{}}
+\NormalTok{  knitr}\SpecialCharTok{::}\FunctionTok{kable}\NormalTok{(}\AttributeTok{digits =} \DecValTok{1}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lrrrr@{}}
+\toprule\noalign{}
+poverty\_group & n\_nta & median\_park & iqr\_park & min\_park \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Low (\textless10\%) & 52 & 82.6 & 28.1 & 24.6 \\
+Medium (10-\textless20\%) & 83 & 80.3 & 26.1 & 34.7 \\
+High (20-\textless30\%) & 40 & 96.2 & 11.8 & 59.8 \\
+Very high (30\%+) & 22 & 99.8 & 1.4 & 55.8 \\
+\end{longtable}
+}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{borough\_summary\_df}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## # A tibble: 5 x 6
+##   borough       n_nta median_park iqr_park min_park median_poverty
+##   <fct>         <int>       <dbl>    <dbl>    <dbl>          <dbl>
+## 1 Manhattan        32       100       1.00     84.2           12.6
+## 2 Bronx            37        97.8    10.6      58.3           27.8
+## 3 Brooklyn         53        90.8    16.8      44.0           17.3
+## 4 Queens           59        76.4    21.1      24.6           10.4
+## 5 Staten Island    16        74.6    14.6      49.1           10.0
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{borough\_plot }\OtherTok{=}
+\NormalTok{  nta\_df }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{borough =} \FunctionTok{fct\_reorder}\NormalTok{(borough, park\_access\_pct)) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{ggplot}\NormalTok{(}\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =}\NormalTok{ borough, }\AttributeTok{y =}\NormalTok{ park\_access\_pct)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_boxplot}\NormalTok{(}\AttributeTok{outlier.shape =} \ConstantTok{NA}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{geom\_jitter}\NormalTok{(}\AttributeTok{width =}\NormalTok{ .}\DecValTok{15}\NormalTok{, }\AttributeTok{alpha =}\NormalTok{ .}\DecValTok{4}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{labs}\NormalTok{(}\AttributeTok{x =} \StringTok{"Borough"}\NormalTok{, }\AttributeTok{y =} \StringTok{"Park access (\%)"}\NormalTok{, }\AttributeTok{title =} \StringTok{"By borough"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{theme}\NormalTok{(}\AttributeTok{axis.text.x =} \FunctionTok{element\_text}\NormalTok{(}\AttributeTok{angle =} \DecValTok{30}\NormalTok{, }\AttributeTok{hjust =} \DecValTok{1}\NormalTok{))}
+
+\NormalTok{poverty\_plot }\OtherTok{=}
+\NormalTok{  nta\_df }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{ggplot}\NormalTok{(}\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =}\NormalTok{ poverty\_group, }\AttributeTok{y =}\NormalTok{ park\_access\_pct)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_boxplot}\NormalTok{(}\AttributeTok{outlier.shape =} \ConstantTok{NA}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{geom\_jitter}\NormalTok{(}\AttributeTok{width =}\NormalTok{ .}\DecValTok{15}\NormalTok{, }\AttributeTok{alpha =}\NormalTok{ .}\DecValTok{4}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{labs}\NormalTok{(}\AttributeTok{x =} \StringTok{"Neighborhood poverty"}\NormalTok{, }\AttributeTok{y =} \StringTok{"Park access (\%)"}\NormalTok{, }\AttributeTok{title =} \StringTok{"By poverty level"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{theme}\NormalTok{(}\AttributeTok{axis.text.x =} \FunctionTok{element\_text}\NormalTok{(}\AttributeTok{angle =} \DecValTok{30}\NormalTok{, }\AttributeTok{hjust =} \DecValTok{1}\NormalTok{))}
+
+\NormalTok{borough\_plot }\SpecialCharTok{+}\NormalTok{ poverty\_plot}
+\end{Highlighting}
+\end{Shaded}
+
+\includegraphics[width=1\linewidth]{Preliminary-Data-and-EDA_files/figure-latex/park_by_group_plot-1}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{nta\_df }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{ggplot}\NormalTok{(}\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =}\NormalTok{ poverty\_pct, }\AttributeTok{y =}\NormalTok{ park\_access\_pct)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_point}\NormalTok{(}\FunctionTok{aes}\NormalTok{(}\AttributeTok{color =}\NormalTok{ borough), }\AttributeTok{alpha =}\NormalTok{ .}\DecValTok{6}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{geom\_smooth}\NormalTok{(}\AttributeTok{method =} \StringTok{"lm"}\NormalTok{, }\AttributeTok{se =} \ConstantTok{FALSE}\NormalTok{, }\AttributeTok{color =} \StringTok{"black"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{labs}\NormalTok{(}
+    \AttributeTok{title =} \StringTok{"Park access vs. neighborhood poverty"}\NormalTok{,}
+    \AttributeTok{x =} \StringTok{"Residents below the poverty level (\%)"}\NormalTok{,}
+    \AttributeTok{y =} \StringTok{"Park access (\%)"}\NormalTok{,}
+    \AttributeTok{color =} \StringTok{"Borough"}
+\NormalTok{  )}
+\end{Highlighting}
+\end{Shaded}
+
+\includegraphics[width=0.9\linewidth]{Preliminary-Data-and-EDA_files/figure-latex/park_poverty_scatter-1}
+
+\subsection{Choropleth maps}\label{choropleth-maps}
+
+Gray areas are non-residential NTAs (parks, airports, cemeteries and so
+on), which are excluded from the analysis. Each map has its own color
+scale.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{nta\_map\_sf }\OtherTok{=}
+\NormalTok{  nta\_sf }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{left\_join}\NormalTok{(}
+    \FunctionTok{select}\NormalTok{(nta\_df, nta\_id, }\FunctionTok{all\_of}\NormalTok{(}\FunctionTok{unname}\NormalTok{(variable\_labels))),}
+    \AttributeTok{by =} \StringTok{"nta\_id"}
+\NormalTok{  )}
+
+\NormalTok{plot\_nta\_map }\OtherTok{=} \ControlFlowTok{function}\NormalTok{(variable, title) \{}
+\NormalTok{  nta\_map\_sf }\SpecialCharTok{|\textgreater{}}
+    \FunctionTok{ggplot}\NormalTok{() }\SpecialCharTok{+}
+    \FunctionTok{geom\_sf}\NormalTok{(}\FunctionTok{aes}\NormalTok{(}\AttributeTok{fill =}\NormalTok{ .data[[variable]]), }\AttributeTok{color =} \StringTok{"white"}\NormalTok{, }\AttributeTok{linewidth =}\NormalTok{ .}\DecValTok{05}\NormalTok{) }\SpecialCharTok{+}
+    \FunctionTok{scale\_fill\_viridis\_c}\NormalTok{(}\AttributeTok{na.value =} \StringTok{"grey85"}\NormalTok{) }\SpecialCharTok{+}
+    \FunctionTok{labs}\NormalTok{(}\AttributeTok{title =}\NormalTok{ title, }\AttributeTok{fill =} \StringTok{"\%"}\NormalTok{) }\SpecialCharTok{+}
+    \FunctionTok{theme\_void}\NormalTok{() }\SpecialCharTok{+}
+    \FunctionTok{theme}\NormalTok{(}\AttributeTok{legend.position =} \StringTok{"right"}\NormalTok{)}
+\NormalTok{\}}
+
+\FunctionTok{map2}\NormalTok{(}\FunctionTok{unname}\NormalTok{(variable\_labels), }\FunctionTok{names}\NormalTok{(variable\_labels), plot\_nta\_map) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{wrap\_plots}\NormalTok{(}\AttributeTok{ncol =} \DecValTok{2}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\includegraphics[width=1\linewidth]{Preliminary-Data-and-EDA_files/figure-latex/choropleth_maps-1}
+
+\subsection{Q2: Park access and health
+outcomes}\label{q2-park-access-and-health-outcomes}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{outcome\_labels }\OtherTok{=}\NormalTok{ variable\_labels[}\FunctionTok{c}\NormalTok{(}\StringTok{"Depression"}\NormalTok{, }\StringTok{"Current asthma"}\NormalTok{, }\StringTok{"High blood pressure"}\NormalTok{)]}
+
+\NormalTok{health\_long\_df }\OtherTok{=}
+\NormalTok{  nta\_df }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{pivot\_longer}\NormalTok{(}
+    \FunctionTok{all\_of}\NormalTok{(}\FunctionTok{unname}\NormalTok{(outcome\_labels)),}
+    \AttributeTok{names\_to =} \StringTok{"outcome"}\NormalTok{,}
+    \AttributeTok{values\_to =} \StringTok{"prevalence"}
+\NormalTok{  ) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{outcome =} \FunctionTok{fct\_recode}\NormalTok{(}\FunctionTok{fct\_inorder}\NormalTok{(outcome), }\SpecialCharTok{!!!}\NormalTok{outcome\_labels))}
+\end{Highlighting}
+\end{Shaded}
+
+Each point is one NTA; the black line is a simple linear fit.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{health\_long\_df }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{ggplot}\NormalTok{(}\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =}\NormalTok{ park\_access\_pct, }\AttributeTok{y =}\NormalTok{ prevalence)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_point}\NormalTok{(}\FunctionTok{aes}\NormalTok{(}\AttributeTok{color =}\NormalTok{ borough), }\AttributeTok{alpha =}\NormalTok{ .}\DecValTok{5}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{geom\_smooth}\NormalTok{(}\AttributeTok{method =} \StringTok{"lm"}\NormalTok{, }\AttributeTok{se =} \ConstantTok{FALSE}\NormalTok{, }\AttributeTok{color =} \StringTok{"black"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{facet\_wrap}\NormalTok{(}\SpecialCharTok{\textasciitilde{}}\NormalTok{ outcome, }\AttributeTok{scales =} \StringTok{"free\_y"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{labs}\NormalTok{(}
+    \AttributeTok{x =} \StringTok{"Park access (\%)"}\NormalTok{,}
+    \AttributeTok{y =} \StringTok{"Estimated adult prevalence (\%)"}\NormalTok{,}
+    \AttributeTok{color =} \StringTok{"Borough"}
+\NormalTok{  )}
+\end{Highlighting}
+\end{Shaded}
+
+\includegraphics[width=1\linewidth]{Preliminary-Data-and-EDA_files/figure-latex/park_health_scatter-1}
+
+Pearson and Spearman correlations across the 197 NTAs. Spearman (rank)
+correlation is less sensitive to the skew in park access.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{cor\_df }\OtherTok{=}
+\NormalTok{  health\_long\_df }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{group\_by}\NormalTok{(outcome) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{summarize}\NormalTok{(}
+    \AttributeTok{pearson\_park =} \FunctionTok{cor}\NormalTok{(park\_access\_pct, prevalence),}
+    \AttributeTok{spearman\_park =} \FunctionTok{cor}\NormalTok{(park\_access\_pct, prevalence, }\AttributeTok{method =} \StringTok{"spearman"}\NormalTok{),}
+    \AttributeTok{pearson\_poverty =} \FunctionTok{cor}\NormalTok{(poverty\_pct, prevalence),}
+    \AttributeTok{spearman\_poverty =} \FunctionTok{cor}\NormalTok{(poverty\_pct, prevalence, }\AttributeTok{method =} \StringTok{"spearman"}\NormalTok{)}
+\NormalTok{  )}
+
+\NormalTok{knitr}\SpecialCharTok{::}\FunctionTok{kable}\NormalTok{(cor\_df, }\AttributeTok{digits =} \DecValTok{2}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2500}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1625}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1750}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2125}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+outcome
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+pearson\_park
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+spearman\_park
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+pearson\_poverty
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+spearman\_poverty
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Depression & 0.51 & 0.62 & 0.26 & 0.18 \\
+Current asthma & 0.10 & 0.16 & 0.59 & 0.51 \\
+High blood pressure & -0.29 & -0.21 & 0.38 & 0.34 \\
+\end{longtable}
+}
+
+Mean prevalence across park access quartiles and poverty groups:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{mean\_by\_group }\OtherTok{=} \ControlFlowTok{function}\NormalTok{(group\_var) \{}
+\NormalTok{  health\_long\_df }\SpecialCharTok{|\textgreater{}}
+    \FunctionTok{group\_by}\NormalTok{(\{\{ group\_var \}\}, outcome) }\SpecialCharTok{|\textgreater{}}
+    \FunctionTok{summarize}\NormalTok{(}\AttributeTok{mean\_prevalence =} \FunctionTok{mean}\NormalTok{(prevalence), }\AttributeTok{.groups =} \StringTok{"drop"}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+    \FunctionTok{pivot\_wider}\NormalTok{(}\AttributeTok{names\_from =}\NormalTok{ outcome, }\AttributeTok{values\_from =}\NormalTok{ mean\_prevalence) }\SpecialCharTok{|\textgreater{}}
+\NormalTok{    knitr}\SpecialCharTok{::}\FunctionTok{kable}\NormalTok{(}\AttributeTok{digits =} \DecValTok{1}\NormalTok{)}
+\NormalTok{\}}
+
+\FunctionTok{mean\_by\_group}\NormalTok{(park\_quartile)}
+\end{Highlighting}
+\end{Shaded}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lrrr@{}}
+\toprule\noalign{}
+park\_quartile & Depression & Current asthma & High blood pressure \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Q1 (lowest) & 14.9 & 10.1 & 32.7 \\
+Q2 & 15.2 & 9.8 & 30.9 \\
+Q3 & 16.6 & 10.4 & 29.5 \\
+Q4 (highest) & 18.1 & 10.7 & 29.1 \\
+\end{longtable}
+}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{mean\_by\_group}\NormalTok{(poverty\_group)}
+\end{Highlighting}
+\end{Shaded}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lrrr@{}}
+\toprule\noalign{}
+poverty\_group & Depression & Current asthma & High blood pressure \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Low (\textless10\%) & 16.2 & 9.4 & 28.5 \\
+Medium (10-\textless20\%) & 15.7 & 9.9 & 29.8 \\
+High (20-\textless30\%) & 16.5 & 10.9 & 32.4 \\
+Very high (30\%+) & 17.8 & 12.1 & 35.1 \\
+\end{longtable}
+}
+
+\subsection{Q3: A first look at the role of
+poverty}\label{q3-a-first-look-at-the-role-of-poverty}
+
+Before fitting adjusted regression models, we check whether the
+relationship between park access and health looks different within
+poverty groups. If the slopes change direction or flatten inside each
+group, poverty is likely an important confounder.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{health\_long\_df }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{ggplot}\NormalTok{(}\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =}\NormalTok{ park\_access\_pct, }\AttributeTok{y =}\NormalTok{ prevalence, }\AttributeTok{color =}\NormalTok{ poverty\_group)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_point}\NormalTok{(}\AttributeTok{alpha =}\NormalTok{ .}\DecValTok{4}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{geom\_smooth}\NormalTok{(}\AttributeTok{method =} \StringTok{"lm"}\NormalTok{, }\AttributeTok{se =} \ConstantTok{FALSE}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{facet\_wrap}\NormalTok{(}\SpecialCharTok{\textasciitilde{}}\NormalTok{ outcome, }\AttributeTok{scales =} \StringTok{"free\_y"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{labs}\NormalTok{(}
+    \AttributeTok{x =} \StringTok{"Park access (\%)"}\NormalTok{,}
+    \AttributeTok{y =} \StringTok{"Estimated adult prevalence (\%)"}\NormalTok{,}
+    \AttributeTok{color =} \StringTok{"Poverty group"}
+\NormalTok{  )}
+\end{Highlighting}
+\end{Shaded}
+
+\includegraphics[width=1\linewidth]{Preliminary-Data-and-EDA_files/figure-latex/stratified_scatter-1}
+
+The very-high-poverty group has only 22 NTAs, and 20 of them have park
+access of 95\% or more, so its fitted lines rest on very little
+variation and a few points.
+
+\section{Preliminary observations}\label{preliminary-observations}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Park access differs a lot by borough.} Manhattan and Bronx
+  have the highest median access; Queens and Staten Island the lowest.
+  The lowest-access NTAs are mostly lower-density neighborhoods in
+  eastern Queens and on Staten Island.
+\item
+  \textbf{Higher-poverty NTAs have \emph{more} park access, not less}
+  (Pearson r = 0.39). This is the opposite of what we expected. A likely
+  reason is that the indicator measures walking distance, which favors
+  dense urban areas (where many high-poverty NTAs are) over
+  lower-density, lower-poverty areas.
+\item
+  \textbf{The unadjusted health associations do not all go in the
+  expected direction.} Park access is \emph{positively} correlated with
+  depression (r = 0.51) and negatively correlated with high blood
+  pressure (r = -0.29). Asthma is only weakly related to park access (r
+  = 0.1) but is strongly related to poverty (r = 0.59).
+\item
+  \textbf{Geography and population make-up likely drive much of this.}
+  The highest depression estimates cluster in Manhattan, where nearly
+  every NTA has close to 100\% park access, and high blood pressure is
+  lowest there. Because PLACES estimates are largely predicted from age,
+  sex and race/ethnicity, these patterns may reflect who lives in each
+  neighborhood rather than any effect of parks.
+\item
+  \textbf{Poverty explains part of the picture, but not all of it.}
+  Within the low, medium and high poverty groups, depression still rises
+  with park access and high blood pressure still falls, while the asthma
+  slopes are close to flat. Borough (and possibly age and density) needs
+  to be in the adjusted models before drawing any conclusions.
+\end{enumerate}
+
+\section{Data limitations and open
+questions}\label{data-limitations-and-open-questions}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Ecological design.} All results describe neighborhoods, not
+  individuals.
+\item
+  \textbf{PLACES estimates are modeled.} They are predicted largely from
+  each tract's demographic make-up (age, sex, race/ethnicity) and
+  county-level information, so differences between NTAs partly reflect
+  population composition rather than independently measured health.
+\item
+  \textbf{Crude prevalence.} Estimates are not age-adjusted, so
+  differences in age structure (especially for high blood pressure) can
+  drive neighborhood patterns.
+\item
+  \textbf{Park access measures proximity only.} It ignores park size,
+  quality and safety, and it is near 100\% for many NTAs, which limits
+  variation.
+\item
+  \textbf{Park access uses older population data.} It is listed as 2023
+  but weighted by 2017 population estimates, while the health and
+  poverty data are from 2019--2023.
+\item
+  \textbf{Missing tracts.} 34 tracts in residential NTAs are not in
+  PLACES (likely fewer than 50 adults). We still need to confirm their
+  population with 2020 Census counts.
+\end{itemize}
+
+\section{Next steps}\label{next-steps}
+
+\begin{itemize}
+\tightlist
+\item
+  Confirm the population of the tracts missing from PLACES using 2020
+  Census counts.
+\item
+  Fit linear regression models for each outcome: park access alone, then
+  adjusted for poverty, then for poverty and borough (\texttt{lm()} with
+  \texttt{broom::tidy()}), with residual checks. Read the data with
+  \texttt{read\_rds("data/clean/nta\_analysis.rds")}.
+\item
+  Refine maps and figures for the website.
+\end{itemize}
+
+\section{Session info}\label{session-info}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{sessionInfo}\NormalTok{()}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## R version 4.6.1 (2026-06-24)
+## Platform: x86_64-apple-darwin20
+## Running under: macOS Tahoe 26.6.2
+## 
+## Matrix products: default
+## BLAS:   /Library/Frameworks/R.framework/Versions/4.6-x86_64/Resources/lib/libRblas.0.dylib 
+## LAPACK: /Library/Frameworks/R.framework/Versions/4.6-x86_64/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.1
+## 
+## locale:
+## [1] en_US.UTF-8/en_US.UTF-8/en_US.UTF-8/C/en_US.UTF-8/en_US.UTF-8
+## 
+## time zone: America/New_York
+## tzcode source: internal
+## 
+## attached base packages:
+## [1] stats     graphics  grDevices utils     datasets  methods   base     
+## 
+## other attached packages:
+##  [1] jsonlite_2.0.0  patchwork_1.3.2 sf_1.1-3        lubridate_1.9.5
+##  [5] forcats_1.0.1   stringr_1.6.0   dplyr_1.2.1     purrr_1.2.2    
+##  [9] readr_2.2.0     tidyr_1.3.2     tibble_3.3.1    ggplot2_4.0.3  
+## [13] tidyverse_2.0.0
+## 
+## loaded via a namespace (and not attached):
+##  [1] utf8_1.2.6         generics_0.1.4     class_7.3-23       KernSmooth_2.23-26
+##  [5] lattice_0.22-9     stringi_1.8.9      hms_1.1.4          digest_0.6.39     
+##  [9] magrittr_2.0.5     evaluate_1.0.5     grid_4.6.1         timechange_0.4.0  
+## [13] RColorBrewer_1.1-3 fastmap_1.2.0      Matrix_1.7-5       e1071_1.7-17      
+## [17] DBI_1.3.0          mgcv_1.9-4         viridisLite_0.4.3  scales_1.4.0      
+## [21] cli_3.6.6          crayon_1.5.3       rlang_1.3.0        units_1.0-1       
+## [25] splines_4.6.1      bit64_4.8.6        withr_3.0.3        yaml_2.3.12       
+## [29] otel_0.2.0         parallel_4.6.1     tools_4.6.1        tzdb_0.5.0        
+## [33] vctrs_0.7.3        R6_2.6.1           proxy_0.4-29       lifecycle_1.0.5   
+## [37] classInt_0.4-11    bit_4.6.0          vroom_1.7.1        pkgconfig_2.0.3   
+## [41] pillar_1.11.1      gtable_0.3.6       glue_1.8.1         Rcpp_1.1.2        
+## [45] xfun_0.60          tidyselect_1.2.1   rstudioapi_0.19.0  knitr_1.52        
+## [49] farver_2.1.2       nlme_3.1-169       htmltools_0.5.9    labeling_0.4.3    
+## [53] rmarkdown_2.32     compiler_4.6.1     S7_0.2.2
+\end{verbatim}
+
+\end{document}

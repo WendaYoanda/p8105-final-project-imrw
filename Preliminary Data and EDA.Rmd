@@ -1,12 +1,14 @@
 ---
 title: "Park Access and Health Across NYC Neighborhoods"
-subtitle: "Data sources, data cleaning, and exploratory analysis"
 author: "Irene Wen, Maxwell J Dooley, Ryan Kao, Wenda Yoanda"
+subtitle: Data sources, data cleaning, and exploratory analysis
 output:
   html_document:
     toc: true
     toc_float: true
     code_folding: hide
+  pdf_document:
+    toc: true
 ---
 
 ```{r setup, include = FALSE}
@@ -511,6 +513,9 @@ nta_df |>
     min_park = min(park_access_pct)
   ) |>
   knitr::kable(digits = 1)
+
+borough_summary_df
+
 ```
 
 ```{r park_by_group_plot, fig.asp = .5, out.width = "100%", fig.width = 9}

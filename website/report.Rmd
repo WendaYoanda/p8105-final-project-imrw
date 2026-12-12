@@ -5,7 +5,7 @@ lang: en
 
 The full project report will appear here after team review.
 
-###Here's a draft
+### Here's a draft
 
 When looking at variables–park access, poverty, depression, current asthma, and high blood pressure– the values are shown as prevalence % values.
 

@@ -283,8 +283,8 @@ href="#additional-analysis">Additional analysis</a></p>
 <div id="exploratory-analysis" class="section level2">
 <h2>Exploratory analysis</h2>
 <p>We use the original exploratory charts and summaries to describe park
-access and estimated adult health prevalence across residential
-NTAs.</p>
+access and estimated adult health prevalence across residential NTAs,
+which represent the NYC neighborhoods people live in.</p>
 <div id="descriptive-summary" class="section level3">
 <h3>Descriptive summary</h3>
 <p>Each NTA contributes equally to these summaries.</p>
@@ -614,15 +614,15 @@ weaker unadjusted association with park access. The correlation table
 above shows the corresponding Pearson and Spearman estimates.</li>
 </ul>
 </div>
-</div>
-<div id="additional-analysis" class="section level2">
-<h2>Additional analysis</h2>
+<div id="additional-analysis" class="section level3">
+<h3>Additional analysis</h3>
 <p>We added age composition and population density to examine whether
 the associations changed after adjustment. We measured age composition
 as the share of adults aged 65 or older and density as residents per
 square kilometer of land. See <a
 href="data-methods.html#new-neighborhood-covariates">Data &amp;
 Methods</a> for the sources and definitions.</p>
+</div>
 <div id="age-composition-and-population-density" class="section level3">
 <h3>Age composition and population density</h3>
 <p>Each NTA contributes equally to the covariate summaries. The
@@ -828,6 +828,153 @@ inference.</p>
 <td align="right">197</td>
 <td align="right">197</td>
 <td align="right">0</td>
+</tr>
+</tbody>
+</table>
+<p>###Density Plot</p>
+<p><img src="analysis_files/figure-html/density_vs_park_plot-1.png" alt="" width="100%" /></p>
+</div>
+<div
+id="looking-at-the-relationship-between-park-access-depression-spatially"
+class="section level3">
+<h3>Looking at the relationship between park access &amp; depression
+spatially</h3>
+<table>
+<thead>
+<tr class="header">
+<th align="left">region</th>
+<th align="left">borough</th>
+<th align="right">n</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Brooklyn, Queens &amp; Staten Island</td>
+<td align="left">Brooklyn</td>
+<td align="right">53</td>
+</tr>
+<tr class="even">
+<td align="left">Brooklyn, Queens &amp; Staten Island</td>
+<td align="left">Queens</td>
+<td align="right">59</td>
+</tr>
+<tr class="odd">
+<td align="left">Brooklyn, Queens &amp; Staten Island</td>
+<td align="left">Staten Island</td>
+<td align="right">16</td>
+</tr>
+<tr class="even">
+<td align="left">Bronx &amp; Manhattan</td>
+<td align="left">Bronx</td>
+<td align="right">37</td>
+</tr>
+<tr class="odd">
+<td align="left">Bronx &amp; Manhattan</td>
+<td align="left">Manhattan</td>
+<td align="right">32</td>
+</tr>
+</tbody>
+</table>
+<table>
+<colgroup>
+<col width="37%" />
+<col width="6%" />
+<col width="9%" />
+<col width="14%" />
+<col width="9%" />
+<col width="10%" />
+<col width="11%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">region</th>
+<th align="right">n_nta</th>
+<th align="right">sd_park</th>
+<th align="right">pct_near_100</th>
+<th align="right">pearson</th>
+<th align="right">spearman</th>
+<th align="right">pearson_p</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Brooklyn, Queens &amp; Staten Island</td>
+<td align="right">128</td>
+<td align="right">16.867</td>
+<td align="right">1.562</td>
+<td align="right">0.333</td>
+<td align="right">0.401</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">Bronx &amp; Manhattan</td>
+<td align="right">69</td>
+<td align="right">9.624</td>
+<td align="right">39.130</td>
+<td align="right">0.511</td>
+<td align="right">0.490</td>
+<td align="right">0</td>
+</tr>
+</tbody>
+</table>
+<p><img src="analysis_files/figure-html/region_plot-1.png" alt="" width="100%" /></p>
+<table style="width:100%;">
+<colgroup>
+<col width="36%" />
+<col width="12%" />
+<col width="10%" />
+<col width="11%" />
+<col width="10%" />
+<col width="11%" />
+<col width="8%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">region</th>
+<th align="left">model</th>
+<th align="right">estimate</th>
+<th align="right">std.error</th>
+<th align="right">conf.low</th>
+<th align="right">conf.high</th>
+<th align="right">p.value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Brooklyn, Queens &amp; Staten Island</td>
+<td align="left">unadjusted</td>
+<td align="right">0.038</td>
+<td align="right">0.009</td>
+<td align="right">0.019</td>
+<td align="right">0.056</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">Brooklyn, Queens &amp; Staten Island</td>
+<td align="left">adjusted</td>
+<td align="right">0.021</td>
+<td align="right">0.010</td>
+<td align="right">0.002</td>
+<td align="right">0.040</td>
+<td align="right">0.033</td>
+</tr>
+<tr class="odd">
+<td align="left">Bronx &amp; Manhattan</td>
+<td align="left">unadjusted</td>
+<td align="right">0.090</td>
+<td align="right">0.019</td>
+<td align="right">0.053</td>
+<td align="right">0.127</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">Bronx &amp; Manhattan</td>
+<td align="left">adjusted</td>
+<td align="right">0.076</td>
+<td align="right">0.018</td>
+<td align="right">0.040</td>
+<td align="right">0.112</td>
+<td align="right">0.000</td>
 </tr>
 </tbody>
 </table>
