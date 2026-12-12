@@ -128,6 +128,8 @@ Raw files live in `data/raw/` and are **never modified** by this document. They 
 
 The Health Data Portal files are pinned to a fixed commit of its GitHub repository. We automated data collection to improve reproducibility, preserve raw data, and ensure consistent data versions. AI assistance is documented at the end of this report.
 
+**Table 3. Original data files and sources**
+
 ```{r}
 ehdp_url = "https://raw.githubusercontent.com/nychealth/EHDP-data/b14bdcf5f09f8f1d8cdd1b533fa4e18e9ee66534/"
 
@@ -163,8 +165,6 @@ source_df |>
 ```
 
 The CDC request keeps only the five NYC counties: Bronx (36005), Kings (36047), New York (36061), Queens (36081) and Richmond (36085). 
-
-**Table 3. Original raw files and checksums.**
 
 ```{r download_data, eval = FALSE}
 download_raw = function(url, path) {
@@ -480,7 +480,7 @@ write_csv(source_df, "data/clean/source_manifest.csv")
 | `nta_analysis.csv` | One row per residential NTA: park access, poverty, three health outcomes, adult population, tract counts. All percentages are on a 0–100 scale. |
 | `nta_analysis.rds` | The same table, with factor levels kept in order (for example, poverty groups from Low to Very high). **Use this file for analysis.** |
 | `tract_coverage_audit.csv` | One row per crosswalk tract, with its NTA and whether it appears in PLACES. |
-| `source_manifest.csv` | URL, file size and MD5 checksum for each raw file. |
+| `source_manifest.csv` | File name, URL and local path for each original raw file. |
 
 Reading `nta_analysis.csv` back in turns the factors into text, and `poverty_group` then sorts alphabetically. The RDS file preserves these factor levels. This integrated report continues using the in-memory dataset.
 
@@ -1044,7 +1044,7 @@ full_source_df =
 
 write_csv(full_source_df, "data/clean/full_source_list.csv")
 ```
-The source table records the filenames and locations of the additional inputs. Previously recorded checksums are retained in the original manifest; checksums are not calculated for the new inputs in this simplified analysis.
+The source table records the filenames and locations of the additional inputs. The combined list of all raw files and sources is saved as data/clean/full_source_list.csv.
 
 ## Import and Clean ACS Population Data
 
