@@ -194,6 +194,13 @@ jsonlite::fromJSON("data/raw/ehdp_metadata.json") |>
 ```
 
 ## Clean and integrate original data
+```{r}
+check = function(condition, message) {
+  if (!condition) {
+    stop(message)
+  }
+}
+```
 
 ### Residential NTAs
 
