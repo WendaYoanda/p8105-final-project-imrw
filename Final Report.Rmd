@@ -468,7 +468,7 @@ The cleaned dataset has `r nrow(nta_df)` rows (one per residential NTA) and `r n
 write_csv(nta_df, "data/clean/nta_analysis.csv")
 write_rds(nta_df, "data/clean/nta_analysis.rds")
 write_csv(tract_audit_df, "data/clean/tract_coverage_audit.csv")
-write_csv(source_manifest_df, "data/clean/source_manifest.csv")
+write_csv(source_df, "data/clean/source_manifest.csv")
 ```
 
 **Table 9. Exported original analytical files.**
@@ -1025,22 +1025,22 @@ Both datasets were manually downloaded on December 5, 2026, and stored in `data/
 
 ```{r additional_source_manifest}
 additional_source_df =
-  tribble(
-    ~file, ~url,
-    "ACSDT5Y2023.B01001-Data.csv",
-    "https://data.census.gov/table/ACSDT5Y2023.B01001",
-    "2023_gaz_tracts_36.txt",
-    "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2023_Gazetteer/2023_gaz_tracts_36.txt")
+  tibble(
+    file = c("ACSDT5Y2023.B01001-Data.csv", "2023_gaz_tracts_36.txt"),
+    url = c(
+      "https://data.census.gov/table/ACSDT5Y2023.B01001",
+      "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2023_Gazetteer/2023_gaz_tracts_36.txt"
+    )
+  )
 
 additional_source_df |>
   rename(`Raw file` = file, Source = url) |>
   knitr::kable()
 
-full_source_manifest_df =
-  bind_rows(source_manifest_df, additional_source_df)
+full_source_df =
+  bind_rows(select(source_df, file, url), additional_source_df)
 
-write_csv(full_source_manifest_df,
-          "data/clean/full_source_manifest.csv")
+write_csv(full_source_df, "data/clean/full_source_list.csv")
 ```
 The source table records the filenames and locations of the additional inputs. Previously recorded checksums are retained in the original manifest; checksums are not calculated for the new inputs in this simplified analysis.
 
