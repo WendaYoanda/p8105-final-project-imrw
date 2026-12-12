@@ -1444,7 +1444,8 @@ models_df =
 
 regression_results_df =
   models_df |>
-  mutate(results = map(fit, broom::tidy)) |>
+  mutate(results = map(fit, \(mod)
+  broom::tidy(mod, conf.int = TRUE))) |>
   select(outcome, model, results) |>
   unnest(results)
 

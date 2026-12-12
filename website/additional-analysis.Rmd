@@ -1,0 +1,224 @@
+---
+title: "Additional Analysis"
+output:
+  html_document:
+    toc: false
+---
+
+```{r setup, include=FALSE}
+library(tidyverse)
+library(patchwork)
+
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE,
+                      fig.width = 8, fig.asp = .6, out.width = "100%")
+theme_set(theme_minimal() + theme(legend.position = "bottom"))
+
+# Read the cleaned datasets exported by the Full Report.
+nta_regression_df = read_csv("../data/clean/nta_regression.csv", show_col_types = FALSE)
+```
+
+Following our [exploratory analysis](analysis.html), we examine age composition, population density, and five sequential regression models.
+
+# Additional Analysis {#additional-analysis}
+
+## Q4: Age Composition and Population Density {#additional-characteristics}
+
+**Table 9. Distribution of additional neighborhood characteristics.**
+
+```{r additional_descriptive_statistics}
+demographic_long_df =
+  nta_regression_df |>
+  select(pct_age65plus, population_density) |>
+  pivot_longer(everything(), names_to = "variable", values_to = "value") |>
+  mutate(variable = fct_recode(factor(variable),
+         "Adults aged 65+ (%)" = "pct_age65plus",
+         "Population density (people/km²)" = "population_density")) |>
+  drop_na(value)
+
+demographic_long_df |>
+  group_by(variable) |>
+  summarize(n = n(), mean = mean(value), sd = sd(value),
+            median = median(value), min = min(value), max = max(value)) |>
+  rename(Measure = variable, `Number of NTAs` = n, Mean = mean,
+         SD = sd, Median = median, Minimum = min, Maximum = max) |>
+  knitr::kable(digits = 1)
+```
+
+The median proportion of adults aged 65 or older was 19.6%, ranging from 6.0% to 39.3%. Median population density was 15,901 people per km², ranging from 1,421 to 61,844 people per km². These are unweighted neighborhood summaries.
+
+```{r additional_distribution_plot, fig.width=8, fig.asp=.55}
+demographic_long_df |>
+  ggplot(aes(x = value)) +
+  geom_histogram(bins = 25, fill = "steelblue", color = "white") +
+  facet_wrap(~ variable, scales = "free_x") +
+  labs(title = "Distribution of additional neighborhood characteristics",
+       x = NULL, y = "Number of NTAs")
+```
+
+Population density has a wide range, and its mean (18,244 people per km²) exceeds its median (15,901), suggesting right skew. The mean and median for age composition are closer (20.4% and 19.6%, respectively).
+
+```{r demographic_park_scatter, fig.width=8, fig.asp=.55}
+nta_regression_df |>
+  pivot_longer(c(pct_age65plus, population_density),
+               names_to = "variable", values_to = "value") |>
+  mutate(variable = fct_recode(factor(variable),
+         "Adults aged 65+ (%)" = "pct_age65plus",
+         "Population density (people/km²)" = "population_density")) |>
+  ggplot(aes(x = value, y = park_access_pct)) +
+  geom_point(aes(color = borough), alpha = .5) +
+  geom_smooth(method = "lm", se = FALSE, color = "black") +
+  facet_wrap(~ variable, scales = "free_x") +
+  viridis::scale_color_viridis(discrete = TRUE) +
+  labs(title = "Additional covariates and park accessibility",
+       x = NULL, y = "Park access (%)", color = "Borough")
+```
+
+The scatterplots examine how the additional neighborhood characteristics relate to park accessibility. We also calculate Pearson correlations with park accessibility and the three health outcomes to address the fourth research question.
+
+**Table 10. Pearson correlations of age composition and population density with park access and health outcomes.**
+
+```{r additional_covariate_correlations}
+nta_regression_df |>
+  pivot_longer(c(pct_age65plus, population_density),
+               names_to = "variable", values_to = "value") |>
+  group_by(variable) |>
+  summarize(
+    park = cor(value, park_access_pct),
+    depression = cor(value, depression_pct),
+    asthma = cor(value, asthma_pct),
+    hypertension = cor(value, hypertension_pct)) |>
+  mutate(variable = fct_recode(factor(variable),
+    "Adults aged 65+" = "pct_age65plus",
+    "Population density" = "population_density")) |>
+  rename(Characteristic = variable, `Park access` = park,
+         Depression = depression, `Current asthma` = asthma,
+         `High blood pressure` = hypertension) |>
+  knitr::kable(digits = 2)
+```
+
+These correlations describe unadjusted linear relationships. Associations with exposure and outcome can motivate adjustment, but cannot establish confounding. In the regression results below, we examine how the park accessibility coefficients change when these characteristics are included.
+
+## Q5: Regression Analysis {#regression-results}
+
+These models are exploratory; age and density were added after the initial EDA. Each NTA is weighted equally. We use the same complete-case sample across all models and outcomes to avoid changes in sample composition when comparing coefficients. Park accessibility is expressed per 10 percentage points, as in the EDA. Density is expressed per 1,000 people/km² for interpretability; this rescaling does not change model fit.
+
+**Table 11. Sequential regression model specifications.**
+
+| Model | Predictors |
+|---|---|
+| Model 1 | Park access |
+| Model 2 | Model 1 + poverty |
+| Model 3 | Model 2 + age composition |
+| Model 4 | Model 3 + population density |
+| Model 5 (sensitivity) | Model 4 + borough |
+
+```{r prepare_regression}
+regression_df =
+  nta_regression_df |>
+  drop_na(depression_pct, asthma_pct, hypertension_pct,
+          park_access_pct, poverty_pct, pct_age65plus,
+          population_density, borough) |>
+  mutate(park_access_10 = park_access_pct / 10,
+         density_1000 = population_density / 1000,
+         borough = factor(borough))
+```
+
+All 197 NTAs were retained in the regression analysis. Using the same sample across models allows us to compare changes in the park accessibility coefficient without changes in sample composition.
+
+```{r fit_sequential_models}
+models_df =
+  regression_df |>
+  pivot_longer(c(depression_pct, asthma_pct, hypertension_pct),
+               names_to = "outcome", values_to = "prevalence") |>
+  mutate(outcome = fct_recode(fct_inorder(outcome),
+         "Depression" = "depression_pct",
+         "Current asthma" = "asthma_pct",
+         "High blood pressure" = "hypertension_pct")) |>
+  nest(data = -outcome) |>
+  mutate(
+    model_1 = map(data, \(df) lm(prevalence ~ park_access_10, data = df)),
+    model_2 = map(data, \(df) lm(prevalence ~ park_access_10 + poverty_pct, data = df)),
+    model_3 = map(data, \(df) lm(prevalence ~ park_access_10 + poverty_pct + pct_age65plus, data = df)),
+    model_4 = map(data, \(df) lm(prevalence ~ park_access_10 + poverty_pct + pct_age65plus + density_1000, data = df)),
+    model_5 = map(data, \(df) lm(prevalence ~ park_access_10 + poverty_pct + pct_age65plus + density_1000 + borough, data = df))) |>
+  pivot_longer(model_1:model_5, names_to = "model", values_to = "fit") |>
+  mutate(model = fct_recode(fct_inorder(model),
+         "Model 1" = "model_1", "Model 2" = "model_2",
+         "Model 3" = "model_3", "Model 4" = "model_4",
+         "Model 5" = "model_5"))
+
+regression_results_df =
+  models_df |>
+  mutate(results = map(fit, broom::tidy)) |>
+  select(outcome, model, results) |>
+  unnest(results)
+
+park_results_df =
+  regression_results_df |>
+  filter(term == "park_access_10")
+```
+
+### Regression results
+
+**Table 12. Estimated prevalence difference per 10-percentage-point higher park access.**
+
+```{r regression_results}
+park_results_df |>
+  select(outcome, model, estimate, std.error, p.value) |>
+  mutate(p.value = case_when(p.value < .001 ~ "<0.001",
+                             TRUE ~ as.character(round(p.value, 4)))) |>
+  rename(`Health outcome` = outcome, Model = model,
+         `Difference in prevalence (percentage points)` = estimate,
+         `Standard error (percentage points)` = std.error, `p-value` = p.value) |>
+  knitr::kable(digits = 4)
+```
+
+**Depression.** In Model 1, a 10-percentage-point higher park accessibility was associated with a 0.65-percentage-point higher depression prevalence (p < 0.001). Adjusting for poverty and age produced relatively small changes (0.61 and 0.56, respectively). Adding population density reduced the coefficient to 0.39, and adding borough reduced it further to 0.13 (p = 0.083). Density and borough may partly explain the unexpected positive association in the unadjusted analysis. The Model 5 estimate is not statistically significant at the nominal 0.05 level.
+
+**Current asthma.** The unadjusted association was weak and positive (0.09, p = 0.151). After adjusting for poverty, the coefficient became negative (−0.13, p = 0.018), suggesting potential confounding by poverty. Adjustment for age and density resulted in smaller changes. The coefficient was −0.12 in Model 4 (p = 0.052) and −0.20 after adding borough (p < 0.001). Thus, the evidence for an inverse association depends on the adjustment set.
+
+**High blood pressure.** Adjustment for poverty strengthened the negative association from −0.96 to −1.71 percentage points. Adding age composition and density attenuated the coefficient to −1.42 and −1.05, respectively. In Model 5, a 10-percentage-point higher park accessibility was associated with a 0.75-percentage-point lower high blood pressure prevalence (p < 0.001). This was the most consistent association across the five models.
+
+## Potential Confounding {#potential-confounding}
+
+**Table 13. Absolute relative change in the park accessibility coefficient compared with the preceding model.**
+
+```{r change_in_estimate}
+park_results_df |>
+  select(outcome, model, estimate) |>
+  pivot_wider(names_from = model, values_from = estimate) |>
+  mutate(
+    poverty_change = 100 * abs((`Model 2` - `Model 1`) / `Model 1`),
+    age_change = 100 * abs((`Model 3` - `Model 2`) / `Model 2`),
+    density_change = 100 * abs((`Model 4` - `Model 3`) / `Model 3`),
+    borough_change = 100 * abs((`Model 5` - `Model 4`) / `Model 4`)) |>
+  select(outcome, poverty_change, age_change, density_change, borough_change) |>
+  rename(
+    `Health outcome` = outcome,
+    `After adding poverty (%)` = poverty_change,
+    `After adding age (%)` = age_change,
+    `After adding density (%)` = density_change,
+    `After adding borough (%)` = borough_change) |>
+  knitr::kable(digits = 1)
+```
+
+Using a 10% change in estimate as a descriptive heuristic (not a formal test), poverty appears particularly relevant for asthma and high blood pressure, while age composition is more relevant for high blood pressure than depression. Density and borough substantially change the estimates for all three outcomes. For asthma, the initial coefficient is close to zero and reverses direction after poverty adjustment, so its relative percentage change should be interpreted cautiously.
+
+These changes suggest potential confounding, but they do not establish it. They depend on the order of adjustment and the assumed relationships among the variables. In particular, the added covariates cannot be confirmed as confounders using this cross-sectional analysis alone.
+
+```{r regression_plot, fig.width=9, fig.asp=.55}
+park_results_df |>
+  ggplot(aes(x = model, y = estimate, group = outcome)) +
+  geom_hline(yintercept = 0, linetype = "dashed") +
+  geom_point(size = 2.5, color = "steelblue") +
+  geom_line(color = "steelblue") +
+  facet_wrap(~ outcome) +
+  labs(title = "Park access coefficients across sequential models",
+       x = NULL, y = "Difference in prevalence (percentage points)",
+       caption = "Estimates per 10-percentage-point higher park access.") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+The coefficient plots show three different patterns: the positive depression association gradually weakens, the asthma association reverses after poverty adjustment, and the high blood pressure association remains negative throughout. The dashed line represents no association. Standard errors are reported in the table; the figure displays point estimates only.
+
+For expanded model coefficients, model fit, regression diagnostics, and limitations, see the [Full Report](report.html).
