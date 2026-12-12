@@ -30,7 +30,7 @@ scale_fill_discrete = scale_fill_viridis_d
 ```
 # Motivation
 
-Urban environments play an important role in shaping population health. Public parks provide opportunities for physical activity, social interaction, relaxation, and exposure to natural environments, all of which may contribute to physical and mental well-being. However, access to these resources may vary across neighborhoods with different socioeconomic and demographic characteristics.
+Our group was curious how urban environments such as parks impact population health and how this effect might vary across different parts of the city. Public parks provide opportunities for physical activity, social interaction, relaxation, and exposure to natural environments, all of which may contribute to physical and mental well-being. However, access to these resources may differ across neighborhoods with different socioeconomic and demographic characteristics.
 
 New York City provides an interesting setting for examining these relationships because of its diverse population, variation in neighborhood socioeconomic conditions, and differences in urban development across its five boroughs. Although parks are widely distributed throughout the city, proximity to parks may not necessarily translate into equitable access to health-promoting resources or better health outcomes.
 
