@@ -7,5 +7,5 @@ ehdp_geo_lookup.csv,https://raw.githubusercontent.com/nychealth/EHDP-data/b14bdc
 cdc_places_2025_nyc_tracts.csv,https://data.cdc.gov/resource/yjkw-uj5s.csv?$where=countyfips%20in%20%28%2736005%27%2C%2736047%27%2C%2736061%27%2C%2736081%27%2C%2736085%27%29&$order=tractfips&$limit=5000,2150284,2ac07cb070b756460609eb3cef9403bb
 dcp_tract_to_nta_2020.csv,https://data.cityofnewyork.us/resource/hm78-6dwm.csv?$limit=5000&$order=geoid,399748,222bf488ff07349746544a09c0b2b26d
 dcp_nta_2020.geojson,https://data.cityofnewyork.us/resource/9nt8-h7nd.geojson?$limit=1000&$order=nta2020,4586084,2dddbbd9f2f3633d72bad937cbbc626e
-ACSDT5Y2023.B01001-Data.csv,https://data.census.gov/table/ACSDT5Y2023.B01001,1352493,0b2f8cf29cff76d14a593d3cb4e5e991
-2023_gaz_tracts_36.txt,https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2023_Gazetteer/2023_gaz_tracts_36.txt,1087802,cf54e80d2dffb83ed4287ae1ac80e529
+ACSDT5Y2023.B01001-Data.csv,https://data.census.gov/table/ACSDT5Y2023.B01001,NA,NA
+2023_gaz_tracts_36.txt,https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2023_Gazetteer/2023_gaz_tracts_36.txt,NA,NA

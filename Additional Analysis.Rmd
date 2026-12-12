@@ -1,32 +1,22 @@
 ---
-title: "Additional Analysis: Park Access and Health Across NYC Neighborhoods"
+title: "Additional Analysis"
+author: "By Irene Wen, Maxwell J Dooley, Ryan Kao, and Wenda Yoanda"
 output: github_document
 ---
 
 ```{r setup, include = FALSE}
 
 library(tidyverse)
-library(sf)
 library(patchwork)
 
 knitr::opts_chunk$set(
   echo = TRUE,
   message = FALSE,
   warning = TRUE,
-  fig.width = 6,
-  fig.asp = .6,
-  out.width = "90%"
-)
+  fig.width = 8,
+  fig.asp = .6)
 
-theme_set(theme_minimal() + theme(legend.position = "bottom"))
-
-options(
-  ggplot2.continuous.colour = "viridis",
-  ggplot2.continuous.fill = "viridis"
-)
-
-scale_colour_discrete = scale_colour_viridis_d
-scale_fill_discrete = scale_fill_viridis_d
+theme_set(theme_bw() + theme(legend.position = "bottom"))
 
 ```
 
@@ -44,7 +34,7 @@ nta_df =
 crosswalk_df =
   read_csv(
     "data/raw/dcp_tract_to_nta_2020.csv",
-    col_types = cols(.default = col_character())
+    col_types = cols(geoid = col_character())
   ) |>
   janitor::clean_names() |>
   select(
@@ -69,7 +59,7 @@ Following our preliminary exploratory analysis, we observed several associations
 
 These findings prompted us to investigate additional neighborhood-level characteristics that may contribute to the observed associations.
 
-Since CDC PLACES provides crude rather than age-adjusted prevalence estimates, we considered age composition as an additional potential confounder, particularly for hypertension. We also considered population density because densely populated neighborhoods may have greater proximity to parks while experiencing different environmental and social conditions associated with health outcomes.
+Since our analysis uses crude CDC PLACES prevalence estimates rather than age-adjusted estimates, we considered age composition as an additional potential confounder, particularly for hypertension. We also considered population density because densely populated neighborhoods may have greater proximity to parks while experiencing different environmental and social conditions associated with health outcomes.
 
 Therefore, we expanded our exploratory analytical framework to include age composition and population density as additional covariates alongside neighborhood poverty.
 
@@ -98,118 +88,67 @@ Both datasets were manually downloaded on December 5, 2026, and stored in `data/
 ### Document Additional Raw Data
 
 ```{r additional_source_manifest}
-
-# Document filenames and sources of the additional datasets.
 additional_source_df =
   tribble(
     ~file, ~url,
     "ACSDT5Y2023.B01001-Data.csv",
     "https://data.census.gov/table/ACSDT5Y2023.B01001",
-
     "2023_gaz_tracts_36.txt",
-    "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2023_Gazetteer/2023_gaz_tracts_36.txt"
-  ) |>
-  mutate(path = str_c("data/raw/", file))
+    "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2023_Gazetteer/2023_gaz_tracts_36.txt")
 
-# Confirm that both raw datasets are available.
-stopifnot(all(file.exists(additional_source_df$path)))
-
-# Record file sizes and MD5 checksums for reproducibility.
-additional_manifest_df =
-  additional_source_df |>
-  mutate(
-    bytes = file.size(path),
-    md5 = unname(tools::md5sum(path))
-  ) |>
-  select(file, url, bytes, md5)
-
-# Display information about the additional raw datasets.
-additional_manifest_df |>
-  select(file, bytes, md5) |>
+additional_source_df |>
+  rename(`Raw file` = file, Source = url) |>
   knitr::kable()
 
-# Combine the original and additional source manifests.
 full_source_manifest_df =
-  bind_rows(source_manifest_df, additional_manifest_df) |>
-  distinct(file, .keep_all = TRUE)
+  bind_rows(source_manifest_df, additional_source_df)
 
-# Export the complete source manifest without overwriting the original.
-write_csv(
-  full_source_manifest_df,
-  "data/clean/full_source_manifest.csv"
-)
-
+write_csv(full_source_manifest_df,
+          "data/clean/full_source_manifest.csv")
 ```
+The source table records the filenames and locations of the additional inputs. Previously recorded checksums are retained in the original manifest; checksums are not calculated for the new inputs in this simplified analysis.
+
 ### Import and Clean ACS Population Data
 
 The ACS dataset contains population estimates by age and sex. We retain the relevant population variables to calculate total population, adult population aged 18 years and older, and population aged 65 years and older for each census tract.
 
 ```{r clean_age_data}
-
-# Identify ACS variable codes for males and females younger than 18.
-under18_vars =
-  sprintf("B01001_%03dE", c(3:6, 27:30))
-
-# Identify ACS variable codes for males and females aged 65 and older.
-age65_vars =
-  sprintf("B01001_%03dE", c(20:25, 44:49))
-
-# Import the ACS Sex by Age dataset from the U.S. Census Bureau.
 acs_age_df =
   read_csv(
     "data/raw/ACSDT5Y2023.B01001-Data.csv",
-    col_types = cols(.default = col_character())
-  ) |>
-
-  # Retain valid census tract records and exclude the descriptive row.
+    col_types = cols(GEO_ID = col_character())) |>
   filter(str_detect(GEO_ID, "^1400000US[0-9]{11}$")) |>
-
-  # Extract the 11-digit census tract identifier.
   mutate(tract_geoid = str_sub(GEO_ID, -11)) |>
-
-  # Retain the required population estimates.
-  select(
-    tract_geoid,
-    B01001_001E,
-    all_of(under18_vars),
-    all_of(age65_vars)
-  ) |>
-
-  # Convert population estimates into numeric values.
-  mutate(across(-tract_geoid, as.numeric)) |>
-
-  # Calculate total population and population counts by age group.
+  select(tract_geoid,
+    B01001_001E, B01001_003E, B01001_004E, B01001_005E, B01001_006E,
+    B01001_027E, B01001_028E, B01001_029E, B01001_030E, B01001_020E,
+    B01001_021E, B01001_022E, B01001_023E, B01001_024E, B01001_025E,
+    B01001_044E, B01001_045E, B01001_046E, B01001_047E, B01001_048E,
+    B01001_049E) |>
+  mutate(across(B01001_001E:B01001_049E, as.numeric)) |>
   mutate(
     total_pop = B01001_001E,
-    pop_under18 = rowSums(across(all_of(under18_vars))),
+    pop_under18 =
+      B01001_003E + B01001_004E + B01001_005E + B01001_006E + B01001_027E +
+      B01001_028E + B01001_029E + B01001_030E,
     acs_adult_pop = total_pop - pop_under18,
-    pop_age65plus = rowSums(across(all_of(age65_vars)))
-  ) |>
+    pop_age65plus =
+      B01001_020E + B01001_021E + B01001_022E + B01001_023E + B01001_024E +
+      B01001_025E + B01001_044E + B01001_045E + B01001_046E + B01001_047E +
+      B01001_048E + B01001_049E) |>
+  select(tract_geoid, total_pop, acs_adult_pop, pop_age65plus)
 
-  # Retain the calculated population variables.
-  select(
-    tract_geoid,
-    total_pop,
-    acs_adult_pop,
-    pop_age65plus
-  )
-
-# Inspect the first six observations.
-acs_age_df |>
-  head() |>
-  knitr::kable()
-
-# Check the number of census tracts and missing values.
 acs_age_df |>
   summarize(
     n_tracts = n(),
-    n_unique_tracts = n_distinct(tract_geoid),
     missing_total_pop = sum(is.na(total_pop)),
     missing_adult_pop = sum(is.na(acs_adult_pop)),
-    missing_age65plus = sum(is.na(pop_age65plus))
-  ) |>
+    missing_age65plus = sum(is.na(pop_age65plus))) |>
+  rename(`Tract records` = n_tracts,
+         `Missing total population` = missing_total_pop,
+         `Missing adult population` = missing_adult_pop,
+         `Missing age 65+ population` = missing_age65plus) |>
   knitr::kable()
-
 ```
 
 
@@ -221,8 +160,9 @@ The 2023 Census Gazetteer dataset contains geographic information for census tra
 
 # Import the Census Tracts Gazetteer File from the U.S. Census Bureau.
 tract_area_df =
-  read_tsv(
+  read_delim(
     "data/raw/2023_gaz_tracts_36.txt",
+    delim = "\t",
     col_types = cols(GEOID = col_character())
   ) |>
 
@@ -279,14 +219,16 @@ tibble(
   )
 ) |>
   mutate(n_duplicates = n_tracts - n_unique_tracts) |>
+  rename(Dataset = dataset, `Tract records` = n_tracts,
+         `Unique tracts` = n_unique_tracts, `Duplicate records` = n_duplicates) |>
   knitr::kable()
 
 # Stop the analysis if duplicated geographic identifiers are detected.
-stopifnot(
-  !anyDuplicated(acs_age_df$tract_geoid),
-  !anyDuplicated(tract_area_df$tract_geoid),
-  !anyDuplicated(crosswalk_df$tract_geoid)
-)
+if (nrow(acs_age_df) != n_distinct(acs_age_df$tract_geoid) |
+    nrow(tract_area_df) != n_distinct(tract_area_df$tract_geoid) |
+    nrow(crosswalk_df) != n_distinct(crosswalk_df$tract_geoid)) {
+  stop("Duplicate census tract identifiers found.")
+}
 
 ```
 
@@ -321,6 +263,8 @@ tract_demographic_df |>
 
 
 ### Aggregate Demographic Data to NTAs
+
+If any required tract population or land-area value is missing, the corresponding NTA total is retained as missing rather than treating the missing tract as zero.
 
 Population counts and land areas are aggregated from census tracts to NTAs to maintain consistency with the geographic level of our original analysis. Population counts and land areas are summed before calculating percentages and densities to account for differences in census tract population and size.
 
@@ -358,17 +302,13 @@ nta_demographic_df =
 
   # Calculate the percentage of adults aged 65 years and older.
   mutate(
-    pct_age65plus = if_else(
-      acs_adult_pop > 0,
-      100 * pop_age65plus / acs_adult_pop,
-      NA_real_
+    pct_age65plus = case_when(
+      acs_adult_pop > 0 ~ 100 * pop_age65plus / acs_adult_pop
     ),
 
     # Calculate population density in people per square kilometer.
-    population_density = if_else(
-      land_area_km2 > 0,
-      total_pop / land_area_km2,
-      NA_real_
+    population_density = case_when(
+      land_area_km2 > 0 ~ total_pop / land_area_km2
     )
   )
 
@@ -400,18 +340,18 @@ nta_regression_df =
   )
 
 # Verify that the join did not duplicate or remove NTAs.
-stopifnot(
-  nrow(nta_regression_df) == nrow(nta_df),
-  !anyDuplicated(nta_regression_df$nta_id)
-)
+if (nrow(nta_regression_df) != nrow(nta_df) |
+    nrow(nta_regression_df) != n_distinct(nta_regression_df$nta_id)) {
+  stop("Check NTA identifiers and joins.")
+}
 
 # Check the dimensions and completeness of the updated dataset.
 nta_regression_df |>
   summarize(
     n_nta = n(),
     n_variables = ncol(nta_regression_df),
-    missing_age = sum(!is.finite(pct_age65plus)),
-    missing_density = sum(!is.finite(population_density))
+    missing_age = sum(is.na(pct_age65plus)),
+    missing_density = sum(is.na(population_density))
   ) |>
   knitr::kable()
 
@@ -432,459 +372,243 @@ write_csv(
 
 ```
 
-### Exploratory Analysis of Additional Covariates
 
-Before conducting regression analyses, we examine the distribution of age composition and population density across NTAs to better understand the characteristics of the newly introduced covariates. Each NTA contributes equally to these descriptive summaries.
+### Exploratory analysis of additional covariates
 
 ```{r additional_descriptive_statistics}
-
-# Summarize the distribution of age composition and population density.
-nta_regression_df |>
+demographic_long_df =
+  nta_regression_df |>
   select(pct_age65plus, population_density) |>
-  pivot_longer(
-    everything(),
-    names_to = "variable",
-    values_to = "value"
-  ) |>
-  filter(is.finite(value)) |>
+  pivot_longer(everything(), names_to = "variable", values_to = "value") |>
+  mutate(variable = fct_recode(factor(variable),
+         "Adults aged 65+ (%)" = "pct_age65plus",
+         "Population density (people/km²)" = "population_density")) |>
+  drop_na(value)
+
+demographic_long_df |>
   group_by(variable) |>
-  summarize(
-    n = n(),
-    mean = mean(value),
-    sd = sd(value),
-    median = median(value),
-    min = min(value),
-    max = max(value),
-    .groups = "drop"
-  ) |>
-  knitr::kable(digits = 2)
-
+  summarize(n = n(), mean = mean(value), sd = sd(value),
+            median = median(value), min = min(value), max = max(value)) |>
+  rename(Measure = variable, `Number of NTAs` = n, Mean = mean,
+         SD = sd, Median = median, Minimum = min, Maximum = max) |>
+  knitr::kable(digits = 1, caption = "Distribution of additional neighborhood characteristics.")
 ```
 
+The median neighborhood has `r round(median(nta_regression_df$pct_age65plus, na.rm = TRUE), 1)`% of its adults aged 65 or older and a population density of `r round(median(nta_regression_df$population_density, na.rm = TRUE))` people per km². These are unweighted summaries of NTAs. The share of older adults ranges from `r round(min(nta_regression_df$pct_age65plus, na.rm = TRUE), 1)`% to `r round(max(nta_regression_df$pct_age65plus, na.rm = TRUE), 1)`%, while population density ranges from `r round(min(nta_regression_df$population_density, na.rm = TRUE))` to `r round(max(nta_regression_df$population_density, na.rm = TRUE))` people per km².
 
-### Distribution of Additional Covariates
-
-Histograms are used to examine the distribution of age composition and population density and identify potential skewness or extreme observations.
-
-```{r additional_distribution_plot, fig.width = 8}
-
-# Reshape the additional covariates for visualization.
-nta_regression_df |>
-  select(pct_age65plus, population_density) |>
-  pivot_longer(
-    everything(),
-    names_to = "variable",
-    values_to = "value"
-  ) |>
-  mutate(
-    variable = recode(
-      variable,
-      pct_age65plus = "Adults aged 65+ (%)",
-      population_density = "Population density (people/km2)"
-    )
-  ) |>
-
-  # Visualize the distribution of each covariate.
+```{r additional_distribution_plot, fig.width=8, fig.asp=.55}
+demographic_long_df |>
   ggplot(aes(x = value)) +
-  geom_histogram(bins = 25) +
+  geom_histogram(bins = 25, fill = "steelblue", color = "white") +
   facet_wrap(~ variable, scales = "free_x") +
-  labs(
-    title = "Distribution of Additional Neighborhood Characteristics",
-    x = NULL,
-    y = "Number of NTAs"
-  )
-
+  labs(title = "Distribution of additional neighborhood characteristics",
+       x = NULL, y = "Number of NTAs")
 ```
 
+The histograms show how age composition and density vary across neighborhoods. Separate horizontal scales are used because the measures have different units. The descriptive table provides the median and range for comparison; inspect the plots for skewness and unusually high values.
 
-### Correlation Analysis of Additional Covariates
-
-Pearson correlations are examined to describe the relationships among park accessibility, poverty, age composition, population density, and the three health outcomes. These correlations also provide a preliminary assessment of potential multicollinearity among predictors, although correlation alone does not establish confounding.
-
-```{r additional_correlation}
-
-# Calculate Pearson correlations among analytical variables.
+```{r demographic_park_scatter, fig.width=8, fig.asp=.55}
 nta_regression_df |>
-  select(
-    park_access_pct,
-    poverty_pct,
-    pct_age65plus,
-    population_density,
-    depression_pct,
-    asthma_pct,
-    hypertension_pct
-  ) |>
-  filter(if_all(everything(), is.finite)) |>
-  cor() |>
-  knitr::kable(digits = 2)
-
+  pivot_longer(c(pct_age65plus, population_density),
+               names_to = "variable", values_to = "value") |>
+  mutate(variable = fct_recode(factor(variable),
+         "Adults aged 65+ (%)" = "pct_age65plus",
+         "Population density (people/km²)" = "population_density")) |>
+  ggplot(aes(x = value, y = park_access_pct)) +
+  geom_point(aes(color = borough), alpha = .5) +
+  geom_smooth(method = "lm", se = FALSE, color = "black") +
+  facet_wrap(~ variable, scales = "free_x") +
+  viridis::scale_color_viridis(discrete = TRUE) +
+  labs(title = "Additional covariates and park accessibility",
+       x = NULL, y = "Park access (%)", color = "Borough")
 ```
 
+These plots examine whether the new covariates are related to park accessibility. Such relationships alone do not establish confounding.
 
-### Statistical Analysis
+### Sequential regression models
 
-Simple and multiple linear regression models are used to examine the associations between park accessibility and estimated adult prevalence of depression, current asthma, and high blood pressure. Each health outcome is modeled separately as a continuous dependent variable, with park accessibility as the primary independent variable.
+These models are exploratory; age and density were added after the initial EDA. Each NTA is weighted equally. We use the same complete-case sample across all models and outcomes to avoid changes in sample composition when comparing coefficients. Park accessibility is expressed per 10 percentage points, as in the EDA. Density is expressed per 1,000 people/km² for interpretability; this rescaling does not change model fit.
 
-Four sequential models are developed for each health outcome to examine whether the observed associations change after accounting for potential socioeconomic, demographic, and urban contextual factors.
-
-| Model | Adjustment | Predictors |
-|:---|:---|:---|
-| Model 1 | Unadjusted | Park accessibility |
-| Model 2 | Socioeconomic adjustment | Park accessibility + Poverty |
-| Model 3 | Socioeconomic and demographic adjustment | Park accessibility + Poverty + Age composition |
-| Model 4 | Full adjustment | Park accessibility + Poverty + Age composition + Population density |
-
-Regression coefficients, 95% confidence intervals, and p-values are reported to assess the magnitude, direction, and statistical significance of the associations. A nominal significance level of 0.05 is used, with findings interpreted as exploratory. All analyses are conducted at the NTA level, with each NTA receiving equal weight.
-
-
-### Prepare the Regression Dataset
-
-To ensure comparability across sequential models and health outcomes, we retain the same set of NTAs for all regression analyses by excluding observations with missing or non-finite values in the required analytical variables.
+| Model | Predictors |
+|---|---|
+| Model 1 | Park access |
+| Model 2 | Model 1 + poverty |
+| Model 3 | Model 2 + age composition |
+| Model 4 | Model 3 + population density |
+| Model 5 (sensitivity) | Model 4 + borough |
 
 ```{r prepare_regression}
-
-# Retain complete observations across all regression variables.
 regression_df =
   nta_regression_df |>
-  filter(
-    if_all(
-      c(
-        depression_pct,
-        asthma_pct,
-        hypertension_pct,
-        park_access_pct,
-        poverty_pct,
-        pct_age65plus,
-        population_density
-      ),
-      is.finite
-    )
-  )
-
-# Report the final analytical sample size.
-tibble(
-  original_n = nrow(nta_regression_df),
-  regression_n = nrow(regression_df),
-  excluded_n = nrow(nta_regression_df) - nrow(regression_df)
-) |>
-  knitr::kable()
-
+  drop_na(depression_pct, asthma_pct, hypertension_pct,
+          park_access_pct, poverty_pct, pct_age65plus,
+          population_density, borough) |>
+  mutate(park_access_10 = park_access_pct / 10,
+         density_1000 = population_density / 1000,
+         borough = factor(borough))
 ```
 
+The regression sample includes `r nrow(regression_df)` of `r nrow(nta_regression_df)` NTAs; `r nrow(nta_regression_df) - nrow(regression_df)` are excluded because of missing model variables. The completeness checks above should be reviewed if observations are excluded.
 
-### Linear Regression: Depression
-
-We examine the unadjusted association between park accessibility and depression prevalence, followed by sequential adjustment for poverty, age composition, and population density.
-
-```{r regression_depression}
-
-# Model 1: Unadjusted association.
-model_dep_1 =
-  lm(
-    depression_pct ~ park_access_pct,
-    data = regression_df
-  )
-
-# Model 2: Adjust for neighborhood poverty.
-model_dep_2 =
-  lm(
-    depression_pct ~ park_access_pct + poverty_pct,
-    data = regression_df
-  )
-
-# Model 3: Additionally adjust for age composition.
-model_dep_3 =
-  lm(
-    depression_pct ~ park_access_pct + poverty_pct +
-      pct_age65plus,
-    data = regression_df
-  )
-
-# Model 4: Additionally adjust for population density.
-model_dep_4 =
-  lm(
-    depression_pct ~ park_access_pct + poverty_pct +
-      pct_age65plus + population_density,
-    data = regression_df
-  )
-
-```
-
-### Linear Regression: Current Asthma
-
-The same sequential regression approach is applied to examine the association between park accessibility and current asthma prevalence.
-
-```{r regression_asthma}
-
-# Model 1: Unadjusted association.
-model_asthma_1 =
-  lm(
-    asthma_pct ~ park_access_pct,
-    data = regression_df
-  )
-
-# Model 2: Adjust for neighborhood poverty.
-model_asthma_2 =
-  lm(
-    asthma_pct ~ park_access_pct + poverty_pct,
-    data = regression_df
-  )
-
-# Model 3: Additionally adjust for age composition.
-model_asthma_3 =
-  lm(
-    asthma_pct ~ park_access_pct + poverty_pct +
-      pct_age65plus,
-    data = regression_df
-  )
-
-# Model 4: Additionally adjust for population density.
-model_asthma_4 =
-  lm(
-    asthma_pct ~ park_access_pct + poverty_pct +
-      pct_age65plus + population_density,
-    data = regression_df
-  )
-
-```
-
-### Linear Regression: High Blood Pressure
-
-We examine the association between park accessibility and high blood pressure prevalence using the same sequential adjustment approach, with particular attention to age composition because hypertension prevalence varies substantially by age.
-
-```{r regression_hypertension}
-
-# Model 1: Unadjusted association.
-model_htn_1 =
-  lm(
-    hypertension_pct ~ park_access_pct,
-    data = regression_df
-  )
-
-# Model 2: Adjust for neighborhood poverty.
-model_htn_2 =
-  lm(
-    hypertension_pct ~ park_access_pct + poverty_pct,
-    data = regression_df
-  )
-
-# Model 3: Additionally adjust for age composition.
-model_htn_3 =
-  lm(
-    hypertension_pct ~ park_access_pct + poverty_pct +
-      pct_age65plus,
-    data = regression_df
-  )
-
-# Model 4: Additionally adjust for population density.
-model_htn_4 =
-  lm(
-    hypertension_pct ~ park_access_pct + poverty_pct +
-      pct_age65plus + population_density,
-    data = regression_df
-  )
-
-```
-
-### Regression Results
-
-Regression results are combined into a single table to compare the direction, magnitude, and statistical significance of the park accessibility coefficient across health outcomes and levels of covariate adjustment.
-
-Because park accessibility and health prevalence are measured as percentages on a 0–100 scale, the park accessibility coefficient represents the estimated percentage-point difference in health prevalence associated with a one-percentage-point increase in park accessibility, holding the other included covariates constant.
-
-```{r regression_results}
-
-# Organize the 12 regression models by outcome and adjustment level.
+```{r fit_sequential_models}
 models_df =
-  tibble(
-    outcome = rep(
-      c("Depression", "Current asthma", "High blood pressure"),
-      each = 4
-    ),
-    model = rep(
-      c("Model 1", "Model 2", "Model 3", "Model 4"),
-      times = 3
-    ),
-    fit = list(
-      model_dep_1, model_dep_2,
-      model_dep_3, model_dep_4,
+  regression_df |>
+  pivot_longer(c(depression_pct, asthma_pct, hypertension_pct),
+               names_to = "outcome", values_to = "prevalence") |>
+  mutate(outcome = fct_recode(fct_inorder(outcome),
+         "Depression" = "depression_pct",
+         "Current asthma" = "asthma_pct",
+         "High blood pressure" = "hypertension_pct")) |>
+  nest(data = -outcome) |>
+  mutate(
+    model_1 = map(data, \(df) lm(prevalence ~ park_access_10, data = df)),
+    model_2 = map(data, \(df) lm(prevalence ~ park_access_10 + poverty_pct, data = df)),
+    model_3 = map(data, \(df) lm(prevalence ~ park_access_10 + poverty_pct + pct_age65plus, data = df)),
+    model_4 = map(data, \(df) lm(prevalence ~ park_access_10 + poverty_pct + pct_age65plus + density_1000, data = df)),
+    model_5 = map(data, \(df) lm(prevalence ~ park_access_10 + poverty_pct + pct_age65plus + density_1000 + borough, data = df))) |>
+  pivot_longer(model_1:model_5, names_to = "model", values_to = "fit") |>
+  mutate(model = fct_recode(fct_inorder(model),
+         "Model 1" = "model_1", "Model 2" = "model_2",
+         "Model 3" = "model_3", "Model 4" = "model_4",
+         "Model 5" = "model_5"))
 
-      model_asthma_1, model_asthma_2,
-      model_asthma_3, model_asthma_4,
-
-      model_htn_1, model_htn_2,
-      model_htn_3, model_htn_4
-    )
-  )
-
-# Extract regression coefficients, confidence intervals, and p-values.
 regression_results_df =
   models_df |>
-  mutate(
-    results = map(
-      fit,
-      \(x) broom::tidy(x, conf.int = TRUE)
-    )
-  ) |>
-  select(-fit) |>
+  mutate(results = map(fit, broom::tidy)) |>
+  select(outcome, model, results) |>
   unnest(results)
 
-# Compare park accessibility coefficients across all models.
-regression_results_df |>
-  filter(term == "park_access_pct") |>
-  select(
-    outcome,
-    model,
-    estimate,
-    std.error,
-    conf.low,
-    conf.high,
-    p.value
-  ) |>
-  knitr::kable(digits = 4)
-
+park_results_df =
+  regression_results_df |>
+  filter(term == "park_access_10")
 ```
 
+#### Regression results
 
-### Fully Adjusted Regression Results
+```{r regression_results}
+park_results_df |>
+  select(outcome, model, estimate, std.error, p.value) |>
+  rename(`Health outcome` = outcome, Model = model,
+         `Difference in prevalence (pp)` = estimate,
+         `Standard error (pp)` = std.error, `p-value` = p.value) |>
+  knitr::kable(digits = 4,
+    caption = "Estimated prevalence difference per 10-percentage-point higher park access.")
+```
 
-The fully adjusted models are examined to describe the conditional associations of park accessibility, poverty, age composition, and population density with each health outcome.
+```{r coefficient_comparison, include=FALSE}
+comparison_df =
+  park_results_df |>
+  select(outcome, model, estimate) |>
+  pivot_wider(names_from = model, values_from = estimate)
+
+dep_df = filter(comparison_df, outcome == "Depression")
+asthma_df = filter(comparison_df, outcome == "Current asthma")
+htn_df = filter(comparison_df, outcome == "High blood pressure")
+```
+
+- Depression: the park access coefficient changes from `r round(pull(dep_df, "Model 1"), 2)` pp unadjusted to `r round(pull(dep_df, "Model 4"), 2)` pp after adjustment for poverty, age and density.
+- Current asthma: the corresponding coefficient changes from `r round(pull(asthma_df, "Model 1"), 2)` to `r round(pull(asthma_df, "Model 4"), 2)` pp.
+- High blood pressure: the coefficient changes from `r round(pull(htn_df, "Model 1"), 2)` to `r round(pull(htn_df, "Model 4"), 2)` pp.
+
+Adding borough (Model 5) yields coefficients of `r round(pull(dep_df, "Model 5"), 2)` pp for depression, `r round(pull(asthma_df, "Model 5"), 2)` pp for asthma, and `r round(pull(htn_df, "Model 5"), 2)` pp for high blood pressure.
+
+Changes in the coefficients describe how the estimated associations differ after covariate adjustment. A coefficient closer to zero indicates a weaker estimated association; a change in sign indicates a reversal in direction. Neither establishes confounding or causality.
+
+```{r regression_plot, fig.width=9, fig.asp=.55}
+park_results_df |>
+  ggplot(aes(x = model, y = estimate, group = outcome)) +
+  geom_hline(yintercept = 0, linetype = "dashed") +
+  geom_point(size = 2.5, color = "steelblue") +
+  geom_line(color = "steelblue") +
+  facet_wrap(~ outcome) +
+  labs(title = "Park access coefficients across sequential models",
+       x = NULL, y = "Difference in prevalence (pp)",
+       caption = "Estimates per 10-percentage-point higher park access.") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+The plots show how the park access coefficient changes with successive adjustment. Model 5 assesses whether adding borough further changes the association. The dashed line represents no association. Standard errors are reported in the table and do not account for spatial dependence or uncertainty in the PLACES estimates.
+
+#### Expanded-model results
 
 ```{r fully_adjusted_results}
-
-# Display coefficients for all predictors in the fully adjusted models.
 regression_results_df |>
-  filter(
-    model == "Model 4",
-    term != "(Intercept)"
-  ) |>
-  select(
-    outcome,
-    term,
-    estimate,
-    std.error,
-    conf.low,
-    conf.high,
-    p.value
-  ) |>
-  knitr::kable(digits = 6)
-
+  filter(model == "Model 4", term != "(Intercept)") |>
+  mutate(term = fct_recode(factor(term),
+    "Park access (per 10 pp)" = "park_access_10",
+    "Poverty (per 1 pp)" = "poverty_pct",
+    "Adults aged 65+ (per 1 pp)" = "pct_age65plus",
+    "Density (per 1,000 people/km²)" = "density_1000")) |>
+  select(outcome, term, estimate, std.error, p.value) |>
+  rename(`Health outcome` = outcome, Predictor = term,
+         `Difference in prevalence (pp)` = estimate,
+         `Standard error (pp)` = std.error,
+         `p-value` = p.value) |>
+  knitr::kable(digits = 4, caption = "Conditional associations in Model 4.")
 ```
 
+Each coefficient describes the estimated difference in prevalence associated with the stated increase in its predictor, holding the other model variables constant.
 
-### Visualization of Regression Coefficients
-
-A coefficient plot is used to visualize changes in the association between park accessibility and each health outcome across the four regression models. Points represent estimated regression coefficients, horizontal lines represent 95% confidence intervals, and the vertical dashed line represents the null value of zero.
-
-```{r regression_plot, fig.width = 10, fig.height = 5}
-
-# Visualize park accessibility coefficients across regression models.
-regression_results_df |>
-  filter(term == "park_access_pct") |>
-  mutate(model = fct_rev(factor(model))) |>
-  ggplot(aes(x = estimate, y = model, color = model)) +
-
-  # Add a reference line representing no association.
-  geom_vline(xintercept = 0, linetype = "dashed") +
-
-  # Plot the regression coefficients.
-  geom_point(size = 3) +
-
-  # Add 95% confidence intervals.
-  geom_errorbar(
-    aes(xmin = conf.low, xmax = conf.high),
-    orientation = "y",
-    width = 0.15
-  ) +
-
-  # Display a separate panel for each health outcome.
-  facet_wrap(~ outcome) +
-  scale_colour_viridis_d() +
-  labs(
-    title = "Park Accessibility and Health Outcomes",
-    subtitle = "Unadjusted and adjusted linear regression models",
-    x = "Regression coefficient (95% CI)",
-    y = NULL,
-    caption = paste(
-      "Model 1: Unadjusted; Model 2: + Poverty;",
-      "Model 3: + Age; Model 4: + Population density"
-    )
-  ) +
-  theme_minimal() +
-  theme(legend.position = "none")
-
-```
-
-
-### Model Goodness of Fit
-
-R-squared and adjusted R-squared are examined to assess the proportion of variability in each health outcome explained by the regression models. Adjusted R-squared accounts for differences in the number of predictors across models.
+#### Model fit
 
 ```{r model_fit}
-
-# Extract goodness-of-fit statistics from each regression model.
 model_fit_df =
   models_df |>
   mutate(model_fit = map(fit, broom::glance)) |>
-  select(-fit) |>
+  select(outcome, model, model_fit) |>
   unnest(model_fit) |>
-  select(
-    outcome,
-    model,
-    nobs,
-    r.squared,
-    adj.r.squared,
-    p.value,
-    AIC
-  )
+  select(outcome, model, nobs, r.squared, adj.r.squared)
 
-# Display goodness-of-fit statistics.
 model_fit_df |>
-  knitr::kable(digits = 4)
-
+  rename(`Health outcome` = outcome, Model = model,
+         `Number of NTAs` = nobs, `R-squared` = r.squared,
+         `Adjusted R-squared` = adj.r.squared) |>
+  knitr::kable(digits = 3, caption = "Model fit across health outcomes and adjustment levels.")
 ```
 
+R-squared describes the proportion of variation explained within the regression sample. Adjusted R-squared accounts for the number of predictors. Better model fit does not demonstrate less confounding or a causal association.
 
-### Regression Diagnostics
+#### Regression diagnostics
 
-Diagnostic plots are examined to assess linearity, normality of residuals, homoscedasticity, and potentially influential observations in the fully adjusted linear regression models.
+```{r regression_diagnostics, fig.width=9, fig.asp=.55}
+diagnostic_df =
+  models_df |>
+  filter(model %in% c("Model 4", "Model 5")) |>
+  mutate(diagnostics = map2(data, fit, \(df, mod)
+    df |>
+      modelr::add_predictions(mod) |>
+      modelr::add_residuals(mod))) |>
+  select(outcome, model, diagnostics) |>
+  unnest(diagnostics)
 
-```{r regression_diagnostics, fig.width = 8, fig.height = 7}
+diagnostic_df |>
+  ggplot(aes(x = pred, y = resid)) +
+  geom_hline(yintercept = 0, linetype = "dashed") +
+  geom_point(alpha = .5) +
+  geom_smooth(se = FALSE, color = "steelblue") +
+  facet_grid(model ~ outcome, scales = "free") +
+  labs(title = "Residuals versus fitted values",
+       x = "Fitted prevalence (%)", y = "Residual (pp)")
 
-# Diagnostic plots for the fully adjusted depression model.
-par(mfrow = c(2, 2))
-plot(model_dep_4)
-
-# Diagnostic plots for the fully adjusted asthma model.
-par(mfrow = c(2, 2))
-plot(model_asthma_4)
-
-# Diagnostic plots for the fully adjusted high blood pressure model.
-par(mfrow = c(2, 2))
-plot(model_htn_4)
-
-# Reset the plotting layout.
-par(mfrow = c(1, 1))
-
+diagnostic_df |>
+  ggplot(aes(x = resid)) +
+  geom_histogram(bins = 20, fill = "steelblue", color = "white") +
+  facet_grid(model ~ outcome, scales = "free") +
+  labs(title = "Distribution of regression residuals",
+       x = "Residual (pp)", y = "Number of NTAs")
 ```
 
+Residuals should be examined for systematic curvature, changing spread, asymmetry and unusual observations. These plots are preliminary diagnostics; they do not establish spatial independence or rule out influential observations. Interpret conventional standard errors and p-values cautiously because spatial dependence and uncertainty in the modeled health estimates are not incorporated.
 
-### Export Regression Results
+P-values displayed as 0.0000 are rounded values, not exactly zero.
 
-The regression coefficients and model goodness-of-fit statistics are exported for subsequent interpretation and presentation in the final report.
+### Export results
 
 ```{r export_regression_results}
-
-# Export regression coefficients and confidence intervals.
-write_csv(
-  regression_results_df,
-  "data/clean/regression_results.csv"
-)
-
-# Export model goodness-of-fit statistics.
-write_csv(
-  model_fit_df,
-  "data/clean/model_fit.csv"
-)
-
+write_csv(regression_results_df, "data/clean/regression_results.csv")
+write_csv(model_fit_df, "data/clean/model_fit.csv")
 ```
+
+### Limitations
+
+Age composition is summarized by a single age group and does not replace age standardization. Density and borough capture only some geographic differences. The analysis remains ecological, cross-sectional and exploratory, with possible residual confounding and spatial dependence.
