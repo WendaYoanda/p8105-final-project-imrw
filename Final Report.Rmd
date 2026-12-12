@@ -153,29 +153,38 @@ We restricted our analysis to 197 residential NTAs, excluding special-purpose NT
 
 Raw files live in `data/raw/` and are **never modified** by this document. They were downloaded on November 30, 2026 from each provider's public API or GitHub repository. A file is downloaded only if it is missing, so knitting with the files already in the repo does not touch `data/raw/`. The Health Data Portal files are pinned to a fixed commit of its GitHub repository. We automated data collection to improve reproducibility, preserve raw data, and ensure consistent data versions. AI assistance is documented at the end of this report.
 
-```{r collect_data}
+```{r}
 ehdp_url = "https://raw.githubusercontent.com/nychealth/EHDP-data/b14bdcf5f09f8f1d8cdd1b533fa4e18e9ee66534/"
 
 source_df =
-  tribble(
-    ~file,                            ~url,
-    "ehdp_park_access_2388.json",     str_c(ehdp_url, "indicators/data/2388.json"),
-    "ehdp_poverty_103.json",          str_c(ehdp_url, "indicators/data/103.json"),
-    "ehdp_metadata.json",             str_c(ehdp_url, "indicators/metadata/metadata.json"),
-    "ehdp_time_periods.json",         str_c(ehdp_url, "indicators/metadata/TimePeriods.json"),
-    "ehdp_geo_lookup.csv",            str_c(ehdp_url, "geography/GeoLookup.csv"),
-    "cdc_places_2025_nyc_tracts.csv", "https://data.cdc.gov/resource/yjkw-uj5s.csv?$where=countyfips%20in%20%28%2736005%27%2C%2736047%27%2C%2736061%27%2C%2736081%27%2C%2736085%27%29&$order=tractfips&$limit=5000",
-    "dcp_tract_to_nta_2020.csv",      "https://data.cityofnewyork.us/resource/hm78-6dwm.csv?$limit=5000&$order=geoid",
-    "dcp_nta_2020.geojson",           "https://data.cityofnewyork.us/resource/9nt8-h7nd.geojson?$limit=1000&$order=nta2020"
+  tibble(
+    file = c(
+      "ehdp_park_access_2388.json",
+      "ehdp_poverty_103.json",
+      "ehdp_metadata.json",
+      "ehdp_time_periods.json",
+      "ehdp_geo_lookup.csv",
+      "cdc_places_2025_nyc_tracts.csv",
+      "dcp_tract_to_nta_2020.csv",
+      "dcp_nta_2020.geojson"
+    ),
+    url = c(
+      str_c(ehdp_url, "indicators/data/2388.json"),
+      str_c(ehdp_url, "indicators/data/103.json"),
+      str_c(ehdp_url, "indicators/metadata/metadata.json"),
+      str_c(ehdp_url, "indicators/metadata/TimePeriods.json"),
+      str_c(ehdp_url, "geography/GeoLookup.csv"),
+      "https://data.cdc.gov/resource/yjkw-uj5s.csv?$where=countyfips%20in%20%28%2736005%27%2C%2736047%27%2C%2736061%27%2C%2736081%27%2C%2736085%27%29&$order=tractfips&$limit=5000",
+      "https://data.cityofnewyork.us/resource/hm78-6dwm.csv?$limit=5000&$order=geoid",
+      "https://data.cityofnewyork.us/resource/9nt8-h7nd.geojson?$limit=1000&$order=nta2020"
+    )
   ) |>
-  mutate(path = file.path("data/raw", file))
-
-dir.create("data/raw", recursive = TRUE, showWarnings = FALSE)
-dir.create("data/clean", recursive = TRUE, showWarnings = FALSE)
+  mutate(path = str_c("data/raw/", file))
 
 source_df |>
-  filter(!file.exists(path)) |>
-  with(walk2(url, path, \(url, path) download.file(url, path, mode = "wb")))
+  select(file, url) |>
+  knitr::kable()
+
 ```
 
 The CDC request keeps only the five NYC counties: Bronx (36005), Kings (36047), New York (36061), Queens (36081) and Richmond (36085). We record each raw file's size and MD5 checksum so that anyone re-running this document can confirm they have identical inputs.
