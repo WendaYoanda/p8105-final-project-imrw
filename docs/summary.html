@@ -11,7 +11,7 @@
 
 
 
-<title>Summary</title>
+<title>The Bigger Picture</title>
 
 <script src="site_libs/header-attrs-2.32/header-attrs.js"></script>
 <script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
@@ -248,16 +248,58 @@ $(document).ready(function () {
   <a href="index.html">Home</a>
 </li>
 <li>
-  <a href="analysis.html">Analysis</a>
-</li>
-<li>
   <a href="data-methods.html">Data &amp; Methods</a>
 </li>
-<li>
-  <a href="report.html">Report</a>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Exploratory Analysis
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="analysis.html#descriptive-summary">Descriptive Summary</a>
+    </li>
+    <li>
+      <a href="analysis.html#geographic-distribution">Geographic Distribution</a>
+    </li>
+    <li>
+      <a href="analysis.html#equity-in-park-access">Q1: Equity in Park Access</a>
+    </li>
+    <li>
+      <a href="analysis.html#park-access-and-health">Q2: Park Access and Health</a>
+    </li>
+    <li>
+      <a href="analysis.html#role-of-poverty">Q3: Role of Poverty</a>
+    </li>
+  </ul>
+</li>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Additional Analysis
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="analysis.html#age-and-density">Age Composition and Density</a>
+    </li>
+    <li>
+      <a href="analysis.html#regression-results">Regression Results</a>
+    </li>
+    <li>
+      <a href="analysis.html#geographic-sensitivity">Geographic Sensitivity Analysis</a>
+    </li>
+    <li>
+      <a href="analysis.html#model-fit-and-diagnostics">Model Fit and Diagnostics</a>
+    </li>
+  </ul>
 </li>
 <li>
-  <a href="summary.html">Summary</a>
+  <a href="summary.html">The Bigger Picture</a>
+</li>
+<li>
+  <a href="report.html">Full Report</a>
 </li>
       </ul>
       <ul class="nav navbar-nav navbar-right">
@@ -273,64 +315,222 @@ $(document).ready(function () {
 
 
 
-<h1 class="title toc-ignore">Summary</h1>
+<h1 class="title toc-ignore">The Bigger Picture</h1>
 
 </div>
 
 
 <div id="the-project-in-a-nutshell" class="section level2">
-<h2>The project in a nutshell</h2>
-<p>We ask how park access varies across NYC neighborhoods and how it
-relates to estimated adult prevalence of depression, current asthma, and
-high blood pressure.</p>
-<p>Among the <strong>197 of 197 residential NTAs</strong> with park
-access data, the share of residents within walking distance of a park
-ranges from <strong>24.6% to 100.0%</strong>. The median is
-<strong>89.6%</strong>, with each NTA counted once.</p>
+<h2>The Project in a Nutshell</h2>
+<p><img src="green-space.png" alt="" width="100%" style="display: block; margin: auto;" /></p>
+<p>Does living near a park necessarily translate into better health?</p>
+<p>We examined park accessibility and its relationship with depression,
+current asthma, and high blood pressure across <strong>197 residential
+Neighborhood Tabulation Areas (NTAs)</strong> in New York City.</p>
+<p>Park accessibility ranged from <strong>24.6% to 100%</strong>, with a
+median of <strong>89.6%</strong> across neighborhoods.</p>
+<p>Our findings reveal a more complex relationship between park
+proximity, socioeconomic conditions, and population health than we
+initially expected.</p>
 </div>
-<div id="conclusion" class="section level2">
-<h2>Conclusion</h2>
-<p>After adjusting for poverty, age composition, and population density,
-greater park access was associated with higher estimated depression
-prevalence and lower estimated high blood pressure prevalence. The 95%
-confidence interval for current asthma included zero.</p>
-<p>Each coefficient below is the estimated percentage-point difference
-in adult prevalence associated with a one-percentage-point increase in
-park access.</p>
+<div id="what-we-found" class="section level2">
+<h2>What We Found</h2>
+<div id="q1.-is-park-access-equitably-distributed"
+class="section level3">
+<h3>Q1. Is Park Access Equitably Distributed?</h3>
+<p>Park accessibility varies substantially across NYC boroughs.</p>
+<ul>
+<li>Manhattan had the highest median accessibility (100.0%), followed by
+the Bronx (97.8%) and Brooklyn (90.8%).</li>
+<li>Queens (76.4%) and Staten Island (74.6%) had the lowest median
+accessibility.</li>
+<li>Contrary to our initial hypothesis, neighborhood poverty was
+positively correlated with park accessibility (r = 0.39).</li>
+</ul>
+<p>Greater proximity to parks in higher-poverty neighborhoods does not
+necessarily indicate equitable access to high-quality, safe, or usable
+green spaces.</p>
+</div>
+<div id="q2.-is-greater-park-access-associated-with-better-health"
+class="section level3">
+<h3>Q2. Is Greater Park Access Associated with Better Health?</h3>
+<p>The unadjusted associations differed across health outcomes.</p>
+<ul>
+<li><strong>Depression:</strong> Positive association (r = 0.51).</li>
+<li><strong>Current asthma:</strong> Weak positive association (r =
+0.10).</li>
+<li><strong>High blood pressure:</strong> Negative association (r =
+-0.29).</li>
+</ul>
+<p>Only high blood pressure consistently supported our initial
+expectation across all regression models.</p>
+</div>
+<div id="q3.-does-neighborhood-poverty-matter" class="section level3">
+<h3>Q3. Does Neighborhood Poverty Matter?</h3>
+<p>Adjusting for poverty changed the estimated associations between park
+accessibility and health.</p>
+<ul>
+<li>The asthma coefficient reversed from 0.09 to -0.13 percentage
+points.</li>
+<li>The high blood pressure coefficient became more negative, from -0.96
+to -1.71 percentage points.</li>
+<li>The depression coefficient changed relatively little, from 0.65 to
+0.61 percentage points.</li>
+</ul>
+<p>All coefficients represent estimated differences in prevalence per
+10-percentage-point higher park accessibility.</p>
+<p>These findings suggest potential confounding by poverty, particularly
+for asthma and high blood pressure.</p>
+</div>
+<div id="q4.-what-role-do-age-composition-and-population-density-play"
+class="section level3">
+<h3>Q4. What Role Do Age Composition and Population Density Play?</h3>
+<p>Additional neighborhood characteristics helped contextualize our
+unexpected findings.</p>
+<p>Population density was positively correlated with both park
+accessibility (r = 0.48) and depression prevalence (r = 0.54).</p>
+<p>The proportion of adults aged 65 years and older was negatively
+correlated with park accessibility (r = -0.30) and positively correlated
+with high blood pressure prevalence (r = 0.33).</p>
+<p>These relationships supported further investigation of age
+composition and population density in our expanded regression
+models.</p>
+</div>
+<div id="q5.-do-the-associations-persist-after-adjustment"
+class="section level3">
+<h3>Q5. Do the Associations Persist After Adjustment?</h3>
+<p>After adjusting for poverty, age composition, and population density
+(Model 4), the associations remained different across health
+outcomes.</p>
+<p>Each coefficient represents the estimated percentage-point difference
+in adult prevalence associated with a <strong>10-percentage-point higher
+park accessibility</strong>.</p>
 <table>
+<colgroup>
+<col width="23%" />
+<col width="49%" />
+<col width="17%" />
+<col width="9%" />
+</colgroup>
 <thead>
 <tr class="header">
-<th align="left">Outcome</th>
-<th align="right">Coefficient</th>
-<th align="right">95% CI lower</th>
-<th align="right">95% CI upper</th>
+<th align="left">Health outcome</th>
+<th align="right">Prevalence difference (percentage points)</th>
+<th align="right">Standard error</th>
+<th align="left">p-value</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td align="left">Depression</td>
-<td align="right">0.0391</td>
-<td align="right">0.0224</td>
-<td align="right">0.0558</td>
+<td align="right">0.391</td>
+<td align="right">0.085</td>
+<td align="left">&lt;0.001</td>
 </tr>
 <tr class="even">
 <td align="left">Current asthma</td>
-<td align="right">-0.0117</td>
-<td align="right">-0.0235</td>
-<td align="right">0.0001</td>
+<td align="right">-0.117</td>
+<td align="right">0.060</td>
+<td align="left">0.0517</td>
 </tr>
 <tr class="odd">
 <td align="left">High blood pressure</td>
-<td align="right">-0.1050</td>
-<td align="right">-0.1421</td>
-<td align="right">-0.0680</td>
+<td align="right">-1.050</td>
+<td align="right">0.188</td>
+<td align="left">&lt;0.001</td>
 </tr>
 </tbody>
 </table>
-<p>The study compares neighborhoods using modeled prevalence estimates.
-Park access describes proximity to an entrance.</p>
-<p><a href="index.html#atlas">Open the atlas</a> · <a
-href="analysis.html">Read the analysis</a></p>
+<p>In Model 4, park accessibility remained positively associated with
+depression and negatively associated with high blood pressure. The
+association with current asthma was negative but did not reach the
+conventional 0.05 significance threshold (p = 0.052).</p>
+<p>After additionally adjusting for borough in Model 5:</p>
+<ul>
+<li><strong>Depression:</strong> The positive association weakened to
+0.13 percentage points (p = 0.083).</li>
+<li><strong>Current asthma:</strong> The association was negative (-0.20
+percentage points, p &lt; 0.001).</li>
+<li><strong>High blood pressure:</strong> The negative association
+persisted (-0.75 percentage points, p &lt; 0.001).</li>
+</ul>
+<p>High blood pressure demonstrated the most consistent inverse
+association with park accessibility across the five models.</p>
+<p>These findings suggest that the observed relationships are sensitive
+to neighborhood characteristics, although changes in coefficients alone
+cannot establish confounding.</p>
+</div>
+</div>
+<div id="what-does-this-mean-for-public-health" class="section level2">
+<h2>What Does This Mean for Public Health?</h2>
+<p>Our findings highlight that geographic proximity alone may not
+adequately capture the health benefits or equity of urban green
+spaces.</p>
+<p>Public health and urban planning initiatives should consider
+additional dimensions of park accessibility, including:</p>
+<ul>
+<li>Park quality, size, and facilities.</li>
+<li>Safety and actual park utilization.</li>
+<li>Neighborhood socioeconomic and demographic conditions.</li>
+<li>Environmental exposures and surrounding urban characteristics.</li>
+</ul>
+<p>Improving proximity to parks may be important, but understanding the
+conditions under which residents can benefit from these spaces is
+equally important.</p>
+</div>
+<div id="strengths-and-limitations" class="section level2">
+<h2>Strengths and Limitations</h2>
+<div id="strengths" class="section level3">
+<h3>Strengths</h3>
+<ul>
+<li>Integration of multiple publicly available datasets.</li>
+<li>Consistent geographic unit across 197 residential NYC
+neighborhoods.</li>
+<li>Sequential regression models examining changes after adjustment for
+neighborhood characteristics.</li>
+<li>Reproducible data cleaning and statistical analysis using R.</li>
+</ul>
+</div>
+<div id="limitations" class="section level3">
+<h3>Limitations</h3>
+<ul>
+<li>Our cross-sectional ecological study cannot establish causality or
+individual-level associations.</li>
+<li>Park accessibility measures proximity rather than quality or
+utilization.</li>
+<li>CDC PLACES outcomes are modeled crude prevalence estimates, and
+their estimation uncertainty was not propagated into our regression
+models.</li>
+<li>Some census tracts were not represented in the health data.</li>
+<li>Residual confounding remains possible, and spatial autocorrelation
+was not explicitly addressed.</li>
+<li>Park accessibility clusters near 100%, limiting variation among
+neighborhoods with high accessibility.</li>
+</ul>
+</div>
+</div>
+<div id="future-directions" class="section level2">
+<h2>Future Directions</h2>
+<p>Future research could incorporate park quality, acreage, tree canopy,
+environmental exposures, and actual park utilization.</p>
+<p>Individual-level or longitudinal data could help distinguish
+neighborhood-level associations from individual health effects. Further
+analyses could also address spatial autocorrelation and investigate
+whether associations differ across socioeconomic or geographic
+contexts.</p>
+</div>
+<div id="the-takeaway" class="section level2">
+<h2>The Takeaway</h2>
+<p><strong>Being close to a park is only one part of the relationship
+between urban environments and population health.</strong></p>
+<p>While high blood pressure showed a consistent inverse association
+with park accessibility, the relationships with depression and asthma
+were sensitive to adjustment for neighborhood characteristics.</p>
+<p>Understanding these relationships requires looking beyond geographic
+proximity and considering the broader context in which people live.</p>
+<p><a href="index.html#atlas">Explore the neighborhood atlas</a> · <a
+href="analysis.html">Explore the analysis</a> · <a
+href="report.html">Read the full report</a></p>
 </div>
 
 

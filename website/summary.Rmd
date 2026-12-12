@@ -1,48 +1,183 @@
+
 ---
-title: "Summary"
+title: "The Bigger Picture"
 lang: en
 ---
 
 ```{r summary-data, include = FALSE}
-source("read-nta-data.R", local = TRUE)
-summary_data <- read_nta_data("park_access_pct")
-park_access <- summary_data$park_access_pct
-available_access <- park_access[!is.na(park_access)]
-stopifnot(length(available_access) > 0)
+library(tidyverse)
 
-format_pct <- function(value) sprintf("%.1f%%", value)
+# Import the cleaned neighborhood dataset.
+summary_data =
+  read_csv("../data/clean/nta_analysis.csv")
 
-regression_results <- readr::read_csv(
-  "../data/clean/regression_results.csv", show_col_types = FALSE
-)
-readr::stop_for_problems(regression_results)
-adjusted_access <- subset(
-  regression_results,
-  model == "Model 4" & term == "park_access_pct",
-  select = c(outcome, estimate, conf.low, conf.high)
-)
-stopifnot(nrow(adjusted_access) == 3L)
+# Calculate descriptive statistics for park accessibility.
+park_summary =
+  summary_data |>
+  summarize(
+    n_nta = n(),
+    min_access = min(park_access_pct, na.rm = TRUE),
+    max_access = max(park_access_pct, na.rm = TRUE),
+    median_access = median(park_access_pct, na.rm = TRUE)
+  )
+
+# Import the regression results from the full report.
+regression_results =
+  read_csv("../data/clean/regression_results.csv")
+
+# Select park accessibility coefficients from Model 4.
+adjusted_access =
+  regression_results |>
+  filter(
+    model == "Model 4",
+    term == "park_access_10"
+  ) |>
+  select(outcome, estimate, std.error, p.value)
+
+# Confirm that all three health outcomes are included.
+stopifnot(nrow(adjusted_access) == 3)
 ```
 
-## The project in a nutshell
+## The Project in a Nutshell
 
-We ask how park access varies across NYC neighborhoods and how it relates to estimated adult prevalence of depression, current asthma, and high blood pressure.
+```{r green-space-image, echo = FALSE, out.width = "100%", fig.align = "center"}
+knitr::include_graphics("green-space.png")
+```
 
-Among the **`r length(available_access)` of `r nrow(summary_data)` residential NTAs** with park access data, the share of residents within walking distance of a park ranges from **`r format_pct(min(available_access))` to `r format_pct(max(available_access))`**. The median is **`r format_pct(median(available_access))`**, with each NTA counted once.
+Does living near a park necessarily translate into better health?
 
-## Conclusion
+We examined park accessibility and its relationship with depression, current asthma, and high blood pressure across **`r park_summary$n_nta` residential Neighborhood Tabulation Areas (NTAs)** in New York City.
 
-After adjusting for poverty, age composition, and population density, greater park access was associated with higher estimated depression prevalence and lower estimated high blood pressure prevalence. The 95% confidence interval for current asthma included zero.
+Park accessibility ranged from **`r round(park_summary$min_access, 1)`% to `r round(park_summary$max_access, 1)`%**, with a median of **`r round(park_summary$median_access, 1)`%** across neighborhoods.
 
-Each coefficient below is the estimated percentage-point difference in adult prevalence associated with a one-percentage-point increase in park access.
+Our findings reveal a more complex relationship between park proximity, socioeconomic conditions, and population health than we initially expected.
+
+## What We Found
+
+### Q1. Is Park Access Equitably Distributed?
+
+Park accessibility varies substantially across NYC boroughs.
+
+- Manhattan had the highest median accessibility (100.0%), followed by the Bronx (97.8%) and Brooklyn (90.8%).
+- Queens (76.4%) and Staten Island (74.6%) had the lowest median accessibility.
+- Contrary to our initial hypothesis, neighborhood poverty was positively correlated with park accessibility (r = 0.39).
+
+Greater proximity to parks in higher-poverty neighborhoods does not necessarily indicate equitable access to high-quality, safe, or usable green spaces.
+
+### Q2. Is Greater Park Access Associated with Better Health?
+
+The unadjusted associations differed across health outcomes.
+
+- **Depression:** Positive association (r = 0.51).
+- **Current asthma:** Weak positive association (r = 0.10).
+- **High blood pressure:** Negative association (r = -0.29).
+
+Only high blood pressure consistently supported our initial expectation across all regression models.
+
+### Q3. Does Neighborhood Poverty Matter?
+
+Adjusting for poverty changed the estimated associations between park accessibility and health.
+
+- The asthma coefficient reversed from 0.09 to -0.13 percentage points.
+- The high blood pressure coefficient became more negative, from -0.96 to -1.71 percentage points.
+- The depression coefficient changed relatively little, from 0.65 to 0.61 percentage points.
+
+All coefficients represent estimated differences in prevalence per 10-percentage-point higher park accessibility.
+
+These findings suggest potential confounding by poverty, particularly for asthma and high blood pressure.
+
+### Q4. What Role Do Age Composition and Population Density Play?
+
+Additional neighborhood characteristics helped contextualize our unexpected findings.
+
+Population density was positively correlated with both park accessibility (r = 0.48) and depression prevalence (r = 0.54).
+
+The proportion of adults aged 65 years and older was negatively correlated with park accessibility (r = -0.30) and positively correlated with high blood pressure prevalence (r = 0.33).
+
+These relationships supported further investigation of age composition and population density in our expanded regression models.
+
+### Q5. Do the Associations Persist After Adjustment?
+
+After adjusting for poverty, age composition, and population density (Model 4), the associations remained different across health outcomes.
+
+Each coefficient represents the estimated percentage-point difference in adult prevalence associated with a **10-percentage-point higher park accessibility**.
 
 ```{r summary-adjusted-results, echo = FALSE}
-knitr::kable(
-  adjusted_access, digits = 4,
-  col.names = c("Outcome", "Coefficient", "95% CI lower", "95% CI upper")
-)
+adjusted_access |>
+  mutate(
+    p.value = case_when(
+      p.value < .001 ~ "<0.001",
+      TRUE ~ as.character(round(p.value, 4))
+    )
+  ) |>
+  rename(
+    `Health outcome` = outcome,
+    `Prevalence difference (percentage points)` = estimate,
+    `Standard error` = std.error,
+    `p-value` = p.value
+  ) |>
+  knitr::kable(digits = 3)
 ```
 
-The study compares neighborhoods using modeled prevalence estimates. Park access describes proximity to an entrance.
+In Model 4, park accessibility remained positively associated with depression and negatively associated with high blood pressure. The association with current asthma was negative but did not reach the conventional 0.05 significance threshold (p = 0.052).
 
-[Open the atlas](index.html#atlas) · [Read the analysis](analysis.html)
+After additionally adjusting for borough in Model 5:
+
+- **Depression:** The positive association weakened to 0.13 percentage points (p = 0.083).
+- **Current asthma:** The association was negative (-0.20 percentage points, p < 0.001).
+- **High blood pressure:** The negative association persisted (-0.75 percentage points, p < 0.001).
+
+High blood pressure demonstrated the most consistent inverse association with park accessibility across the five models.
+
+These findings suggest that the observed relationships are sensitive to neighborhood characteristics, although changes in coefficients alone cannot establish confounding.
+
+## What Does This Mean for Public Health?
+
+Our findings highlight that geographic proximity alone may not adequately capture the health benefits or equity of urban green spaces.
+
+Public health and urban planning initiatives should consider additional dimensions of park accessibility, including:
+
+- Park quality, size, and facilities.
+- Safety and actual park utilization.
+- Neighborhood socioeconomic and demographic conditions.
+- Environmental exposures and surrounding urban characteristics.
+
+Improving proximity to parks may be important, but understanding the conditions under which residents can benefit from these spaces is equally important.
+
+## Strengths and Limitations
+
+### Strengths
+
+- Integration of multiple publicly available datasets.
+- Consistent geographic unit across 197 residential NYC neighborhoods.
+- Sequential regression models examining changes after adjustment for neighborhood characteristics.
+- Reproducible data cleaning and statistical analysis using R.
+
+### Limitations
+
+- Our cross-sectional ecological study cannot establish causality or individual-level associations.
+- Park accessibility measures proximity rather than quality or utilization.
+- CDC PLACES outcomes are modeled crude prevalence estimates, and their estimation uncertainty was not propagated into our regression models.
+- Some census tracts were not represented in the health data.
+- Residual confounding remains possible, and spatial autocorrelation was not explicitly addressed.
+- Park accessibility clusters near 100%, limiting variation among neighborhoods with high accessibility.
+
+## Future Directions
+
+Future research could incorporate park quality, acreage, tree canopy, environmental exposures, and actual park utilization.
+
+Individual-level or longitudinal data could help distinguish neighborhood-level associations from individual health effects. Further analyses could also address spatial autocorrelation and investigate whether associations differ across socioeconomic or geographic contexts.
+
+## The Takeaway
+
+**Being close to a park is only one part of the relationship between urban environments and population health.**
+
+While high blood pressure showed a consistent inverse association with park accessibility, the relationships with depression and asthma were sensitive to adjustment for neighborhood characteristics.
+
+Understanding these relationships requires looking beyond geographic proximity and considering the broader context in which people live.
+
+[Explore the neighborhood atlas](index.html#atlas) ·
+[Explore the analysis](analysis.html) ·
+[Read the full report](report.html)
+
+
