@@ -184,6 +184,9 @@ acs_age_df |>
 |---:|---:|---:|---:|
 | 2327 | 0 | 0 | 0 |
 
+The ACS data contain 2,327 census tract records, with no missing values
+in the three population measures used in this analysis.
+
 ### Import and Clean Census Tract Land Area Data
 
 The 2023 Census Gazetteer dataset contains geographic information for
@@ -245,6 +248,9 @@ tract_area_df |>
 |---------:|----------------:|------------------:|
 |     2327 |            2327 |                 0 |
 
+The land area data contain 2,327 unique NYC census tracts, with no
+missing land area values.
+
 ### Validate Geographic Identifiers
 
 Before joining the datasets, we verify that census tract identifiers are
@@ -286,6 +292,9 @@ if (nrow(acs_age_df) != n_distinct(acs_age_df$tract_geoid) |
 }
 ```
 
+All three datasets contain 2,327 unique tract identifiers, with no
+duplicate records.
+
 ### Combine Additional Census Tract Data
 
 Both additional datasets are measured at the census tract level. We use
@@ -318,6 +327,11 @@ tract_demographic_df |>
 | n_tracts | missing_population | missing_adult_pop | missing_age65 | missing_land_area |
 |---:|---:|---:|---:|---:|
 | 2255 | 0 | 0 | 0 | 0 |
+
+After restricting the data to the NTAs in our study, 2,255 census tracts
+remained. None had missing population or land area values. This includes
+tracts without PLACES estimates, since the new covariates describe the
+entire neighborhood.
 
 ### Aggregate Demographic Data to NTAs
 
@@ -433,7 +447,8 @@ nta_regression_df |>
 |------:|------------:|------------:|----------------:|
 |   197 |          16 |           0 |               0 |
 
-The updated analytical dataset contains 197 NTAs and 16 variables.
+The updated analytical dataset contains 197 NTAs and 16 variables. Age
+composition and population density were available for all 197 NTAs.
 
 ### Export Updated Analytical Dataset
 
@@ -473,10 +488,10 @@ demographic_long_df |>
 
 Distribution of additional neighborhood characteristics.
 
-The median neighborhood has 19.6% of its adults aged 65 or older and a
-population density of 1.5901^{4} people per km². These are unweighted
-summaries of NTAs. The share of older adults ranges from 6% to 39.3%,
-while population density ranges from 1421 to 6.1844^{4} people per km².
+The median proportion of adults aged 65 or older was 19.6%, ranging from
+6.0% to 39.3%. Median population density was 15,901 people per km²,
+ranging from 1,421 to 61,844 people per km². These are unweighted
+neighborhood summaries.
 
 ``` r
 demographic_long_df |>
@@ -489,11 +504,9 @@ demographic_long_df |>
 
 ![](Additional-Analysis_files/figure-gfm/additional_distribution_plot-1.png)<!-- -->
 
-The histograms show how age composition and density vary across
-neighborhoods. Separate horizontal scales are used because the measures
-have different units. The descriptive table provides the median and
-range for comparison; inspect the plots for skewness and unusually high
-values.
+Population density has a wide range, and its mean (18,244 people per
+km²) exceeds its median (15,901), suggesting right skew. The mean and
+median for age composition are closer (20.4% and 19.6%, respectively).
 
 ``` r
 nta_regression_df |>
@@ -513,8 +526,10 @@ nta_regression_df |>
 
 ![](Additional-Analysis_files/figure-gfm/demographic_park_scatter-1.png)<!-- -->
 
-These plots examine whether the new covariates are related to park
-accessibility. Such relationships alone do not establish confounding.
+These plots help assess whether age composition and population density
+are related to park accessibility and whether the patterns differ across
+boroughs. An association with park access alone does not establish
+confounding.
 
 ### Sequential regression models
 
@@ -545,9 +560,9 @@ regression_df =
          borough = factor(borough))
 ```
 
-The regression sample includes 197 of 197 NTAs; 0 are excluded because
-of missing model variables. The completeness checks above should be
-reviewed if observations are excluded.
+All 197 NTAs were retained in the regression analysis. Using the same
+sample across models allows us to compare changes in the park
+accessibility coefficient without changes in sample composition.
 
 ``` r
 models_df =
@@ -588,13 +603,13 @@ park_results_df =
 park_results_df |>
   select(outcome, model, estimate, std.error, p.value) |>
   rename(`Health outcome` = outcome, Model = model,
-         `Difference in prevalence (pp)` = estimate,
-         `Standard error (pp)` = std.error, `p-value` = p.value) |>
+         `Difference in prevalence (percentage points)` = estimate,
+         `Standard error (percentage points)` = std.error, `p-value` = p.value) |>
   knitr::kable(digits = 4,
     caption = "Estimated prevalence difference per 10-percentage-point higher park access.")
 ```
 
-| Health outcome | Model | Difference in prevalence (pp) | Standard error (pp) | p-value |
+| Health outcome | Model | Difference in prevalence (percentage points) | Standard error (percentage points) | p-value |
 |:---|:---|---:|---:|---:|
 | Depression | Model 1 | 0.6472 | 0.0774 | 0.0000 |
 | Depression | Model 2 | 0.6122 | 0.0839 | 0.0000 |
@@ -615,19 +630,72 @@ park_results_df |>
 Estimated prevalence difference per 10-percentage-point higher park
 access.
 
-- Depression: the park access coefficient changes from 0.65 pp
-  unadjusted to 0.39 pp after adjustment for poverty, age and density.
-- Current asthma: the corresponding coefficient changes from 0.09 to
-  -0.12 pp.
-- High blood pressure: the coefficient changes from -0.96 to -1.05 pp.
+**Depression.** In Model 1, a 10-percentage-point higher park
+accessibility was associated with a 0.65-percentage-point higher
+depression prevalence (p \< 0.001). Adjusting for poverty and age
+produced relatively small changes (0.61 and 0.56, respectively). Adding
+population density reduced the coefficient to 0.39, and adding borough
+reduced it further to 0.13 (p = 0.083). Density and borough may partly
+explain the unexpected positive association in the unadjusted analysis.
 
-Adding borough (Model 5) yields coefficients of 0.13 pp for depression,
--0.2 pp for asthma, and -0.75 pp for high blood pressure.
+**Current asthma.** The unadjusted association was weak and positive
+(0.09, p = 0.151). After adjusting for poverty, the coefficient became
+negative (−0.13, p = 0.018), suggesting potential confounding by
+poverty. Adjustment for age and density resulted in smaller changes. The
+coefficient was −0.12 in Model 4 (p = 0.052) and −0.20 after adding
+borough (p \< 0.001).
 
-Changes in the coefficients describe how the estimated associations
-differ after covariate adjustment. A coefficient closer to zero
-indicates a weaker estimated association; a change in sign indicates a
-reversal in direction. Neither establishes confounding or causality.
+**High blood pressure.** Adjustment for poverty strengthened the
+negative association from −0.96 to −1.71 percentage points. Adding age
+composition and density attenuated the coefficient to −1.42 and −1.05,
+respectively. In Model 5, a 10-percentage-point higher park
+accessibility was associated with a 0.75-percentage-point lower high
+blood pressure prevalence (p \< 0.001). This was the most consistent
+association across the five models.
+
+#### Changes after adjustment and potential confounding
+
+``` r
+park_results_df |>
+  select(outcome, model, estimate) |>
+  pivot_wider(names_from = model, values_from = estimate) |>
+  mutate(
+    poverty_change = 100 * abs((`Model 2` - `Model 1`) / `Model 1`),
+    age_change = 100 * abs((`Model 3` - `Model 2`) / `Model 2`),
+    density_change = 100 * abs((`Model 4` - `Model 3`) / `Model 3`),
+    borough_change = 100 * abs((`Model 5` - `Model 4`) / `Model 4`)) |>
+  select(outcome, poverty_change, age_change, density_change, borough_change) |>
+  rename(
+    `Health outcome` = outcome,
+    `After adding poverty (%)` = poverty_change,
+    `After adding age (%)` = age_change,
+    `After adding density (%)` = density_change,
+    `After adding borough (%)` = borough_change) |>
+  knitr::kable(digits = 1,
+    caption = "Absolute relative change in the park accessibility coefficient compared with the preceding model.")
+```
+
+| Health outcome | After adding poverty (%) | After adding age (%) | After adding density (%) | After adding borough (%) |
+|:---|---:|---:|---:|---:|
+| Depression | 5.4 | 7.8 | 30.7 | 67.0 |
+| Current asthma | 244.5 | 10.5 | 18.4 | 68.0 |
+| High blood pressure | 78.0 | 16.8 | 26.3 | 28.6 |
+
+Absolute relative change in the park accessibility coefficient compared
+with the preceding model.
+
+Using a 10% change in estimate as an exploratory guide, poverty appears
+particularly relevant for asthma and high blood pressure, while age
+composition is more relevant for high blood pressure than depression.
+Density and borough substantially change the estimates for all three
+outcomes. For asthma, the initial coefficient is close to zero and
+reverses direction after poverty adjustment, so its relative percentage
+change should be interpreted cautiously.
+
+These changes suggest potential confounding, but they do not establish
+it. They depend on the order of adjustment and the assumed relationships
+among the variables. In particular, the added covariates cannot be
+confirmed as confounders using this cross-sectional analysis alone.
 
 ``` r
 park_results_df |>
@@ -637,18 +705,19 @@ park_results_df |>
   geom_line(color = "steelblue") +
   facet_wrap(~ outcome) +
   labs(title = "Park access coefficients across sequential models",
-       x = NULL, y = "Difference in prevalence (pp)",
+       x = NULL, y = "Difference in prevalence (percentage points)",
        caption = "Estimates per 10-percentage-point higher park access.") +
   theme(axis.text.x = element_text(angle = 45, hjust = 1))
 ```
 
 ![](Additional-Analysis_files/figure-gfm/regression_plot-1.png)<!-- -->
 
-The plots show how the park access coefficient changes with successive
-adjustment. Model 5 assesses whether adding borough further changes the
-association. The dashed line represents no association. Standard errors
-are reported in the table and do not account for spatial dependence or
-uncertainty in the PLACES estimates.
+The coefficient plots show three different patterns: the positive
+depression association gradually weakens, the asthma association
+reverses after poverty adjustment, and the high blood pressure
+association remains negative throughout. The dashed line represents no
+association. Standard errors are reported in the table; the figure
+displays point estimates only.
 
 #### Expanded-model results
 
@@ -656,38 +725,43 @@ uncertainty in the PLACES estimates.
 regression_results_df |>
   filter(model == "Model 4", term != "(Intercept)") |>
   mutate(term = fct_recode(factor(term),
-    "Park access (per 10 pp)" = "park_access_10",
-    "Poverty (per 1 pp)" = "poverty_pct",
-    "Adults aged 65+ (per 1 pp)" = "pct_age65plus",
+    "Park access (per 10 percentage points)" = "park_access_10",
+    "Poverty (per percentage point)" = "poverty_pct",
+    "Adults aged 65+ (per percentage point)" = "pct_age65plus",
     "Density (per 1,000 people/km²)" = "density_1000")) |>
   select(outcome, term, estimate, std.error, p.value) |>
   rename(`Health outcome` = outcome, Predictor = term,
-         `Difference in prevalence (pp)` = estimate,
-         `Standard error (pp)` = std.error,
+         `Difference in prevalence (percentage points)` = estimate,
+         `Standard error (percentage points)` = std.error,
          `p-value` = p.value) |>
   knitr::kable(digits = 4, caption = "Conditional associations in Model 4.")
 ```
 
-| Health outcome | Predictor | Difference in prevalence (pp) | Standard error (pp) | p-value |
+| Health outcome | Predictor | Difference in prevalence (percentage points) | Standard error (percentage points) | p-value |
 |:---|:---|---:|---:|---:|
-| Depression | Park access (per 10 pp) | 0.3914 | 0.0847 | 0.0000 |
-| Depression | Poverty (per 1 pp) | -0.0045 | 0.0146 | 0.7577 |
-| Depression | Adults aged 65+ (per 1 pp) | -0.0488 | 0.0221 | 0.0285 |
+| Depression | Park access (per 10 percentage points) | 0.3914 | 0.0847 | 0.0000 |
+| Depression | Poverty (per percentage point) | -0.0045 | 0.0146 | 0.7577 |
+| Depression | Adults aged 65+ (per percentage point) | -0.0488 | 0.0221 | 0.0285 |
 | Depression | Density (per 1,000 people/km²) | 0.0685 | 0.0126 | 0.0000 |
-| Current asthma | Park access (per 10 pp) | -0.1172 | 0.0599 | 0.0517 |
-| Current asthma | Poverty (per 1 pp) | 0.1018 | 0.0103 | 0.0000 |
-| Current asthma | Adults aged 65+ (per 1 pp) | -0.0222 | 0.0156 | 0.1566 |
+| Current asthma | Park access (per 10 percentage points) | -0.1172 | 0.0599 | 0.0517 |
+| Current asthma | Poverty (per percentage point) | 0.1018 | 0.0103 | 0.0000 |
+| Current asthma | Adults aged 65+ (per percentage point) | -0.0222 | 0.0156 | 0.1566 |
 | Current asthma | Density (per 1,000 people/km²) | -0.0105 | 0.0089 | 0.2416 |
-| High blood pressure | Park access (per 10 pp) | -1.0504 | 0.1877 | 0.0000 |
-| High blood pressure | Poverty (per 1 pp) | 0.4368 | 0.0322 | 0.0000 |
-| High blood pressure | Adults aged 65+ (per 1 pp) | 0.3661 | 0.0490 | 0.0000 |
+| High blood pressure | Park access (per 10 percentage points) | -1.0504 | 0.1877 | 0.0000 |
+| High blood pressure | Poverty (per percentage point) | 0.4368 | 0.0322 | 0.0000 |
+| High blood pressure | Adults aged 65+ (per percentage point) | 0.3661 | 0.0490 | 0.0000 |
 | High blood pressure | Density (per 1,000 people/km²) | -0.1482 | 0.0280 | 0.0000 |
 
 Conditional associations in Model 4.
 
-Each coefficient describes the estimated difference in prevalence
-associated with the stated increase in its predictor, holding the other
-model variables constant.
+In Model 4, an additional 1,000 people per km² was associated with a
+0.07-percentage-point higher depression prevalence. Poverty was
+positively associated with asthma and high blood pressure prevalence
+(0.10 and 0.44 percentage points per percentage point of poverty,
+respectively). A one-percentage-point higher proportion of adults aged
+65 or older was associated with a 0.37-percentage-point higher high
+blood pressure prevalence. Each estimate holds the other model
+predictors constant.
 
 #### Model fit
 
@@ -726,10 +800,13 @@ model_fit_df |>
 
 Model fit across health outcomes and adjustment levels.
 
-R-squared describes the proportion of variation explained within the
-regression sample. Adjusted R-squared accounts for the number of
-predictors. Better model fit does not demonstrate less confounding or a
-causal association.
+For asthma, the largest improvement in adjusted R-squared occurred after
+adding poverty (0.005 to 0.357). For high blood pressure, adding age
+composition further improved adjusted R-squared from 0.356 to 0.510.
+Model 5 had the highest adjusted R-squared for all three outcomes (0.598
+for depression, 0.519 for asthma, and 0.668 for high blood pressure),
+suggesting that borough captures additional geographic variation. Better
+model fit does not necessarily imply better control of confounding.
 
 #### Regression diagnostics
 
@@ -751,7 +828,7 @@ diagnostic_df |>
   geom_smooth(se = FALSE, color = "steelblue") +
   facet_grid(model ~ outcome, scales = "free") +
   labs(title = "Residuals versus fitted values",
-       x = "Fitted prevalence (%)", y = "Residual (pp)")
+       x = "Fitted prevalence (%)", y = "Residual (percentage points)")
 ```
 
 ![](Additional-Analysis_files/figure-gfm/regression_diagnostics-1.png)<!-- -->
@@ -762,17 +839,22 @@ diagnostic_df |>
   geom_histogram(bins = 20, fill = "steelblue", color = "white") +
   facet_grid(model ~ outcome, scales = "free") +
   labs(title = "Distribution of regression residuals",
-       x = "Residual (pp)", y = "Number of NTAs")
+       x = "Residual (percentage points)", y = "Number of NTAs")
 ```
 
 ![](Additional-Analysis_files/figure-gfm/regression_diagnostics-2.png)<!-- -->
 
-Residuals should be examined for systematic curvature, changing spread,
-asymmetry and unusual observations. These plots are preliminary
-diagnostics; they do not establish spatial independence or rule out
-influential observations. Interpret conventional standard errors and
-p-values cautiously because spatial dependence and uncertainty in the
-modeled health estimates are not incorporated.
+**Residuals versus fitted values.** These plots are used to check for
+curvature and changes in residual spread across fitted prevalence
+values.
+
+**Residual histograms.** These plots are used to assess approximate
+symmetry and identify unusually large residuals.
+
+Neither plot assesses spatial independence or rules out influential
+observations. Conventional standard errors and p-values should be
+interpreted cautiously because spatial dependence and uncertainty in the
+PLACES estimates are not incorporated.
 
 P-values displayed as 0.0000 are rounded values, not exactly zero.
 
@@ -782,6 +864,35 @@ P-values displayed as 0.0000 are rounded values, not exactly zero.
 write_csv(regression_results_df, "data/clean/regression_results.csv")
 write_csv(model_fit_df, "data/clean/model_fit.csv")
 ```
+
+### Summary of findings and research questions
+
+**Q1: Does park accessibility vary by borough and poverty?** The
+preliminary analysis showed substantial variation across boroughs and a
+positive correlation between poverty and park accessibility (r = 0.39).
+Higher poverty was not associated with lower measured park proximity.
+
+**Q2: Is park accessibility associated with health outcomes?** The
+associations differ by outcome. In Model 4, park accessibility was
+positively associated with depression, weakly negatively associated with
+asthma, and negatively associated with high blood pressure. After adding
+borough, the depression association was much weaker, while asthma and
+high blood pressure remained negatively associated with park
+accessibility.
+
+**Q3: Does accounting for poverty change these associations?** Poverty
+adjustment had little influence on the depression coefficient, reversed
+the asthma association, and strengthened the negative association with
+high blood pressure. Further adjustment for age, density and borough
+changed the estimates again. These findings suggest that neighborhood
+characteristics may contribute to the observed associations, but do not
+establish causal relationships.
+
+Overall, high blood pressure showed the most consistent negative
+association with park accessibility. Park proximity alone does not
+capture park quality or use, and the observed neighborhood-level
+associations cannot establish whether greater park access improves
+individual health.
 
 ### Limitations
 
