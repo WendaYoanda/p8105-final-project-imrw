@@ -3,57 +3,30 @@ title: "Park Access and Health Across NYC Neighborhoods"
 author: "By Irene Wen, Maxwell J Dooley, Ryan Kao, and Wenda Yoanda"
 output: github_document
 ---
-```{r setup, include = FALSE}
 
+```{r setup, include = FALSE}
 library(tidyverse)
-library(sf)
 library(patchwork)
-library(jsonlite)
+library(httr)
 
 knitr::opts_chunk$set(
   echo = TRUE,
   message = FALSE,
   warning = FALSE,
-  fig.width = 8,
-  fig.asp = 0.6,
-  out.width = "100%"
+  fig.width = 6,
+  fig.asp = .6,
+  out.width = "90%"
 )
 
-theme_set(
-  theme_minimal() +
-    theme(legend.position = "bottom")
+theme_set(theme_minimal() + theme(legend.position = "bottom"))
+
+options(
+  ggplot2.continuous.colour = "viridis",
+  ggplot2.continuous.fill = "viridis"
 )
 
-# Import the original cleaned analytical dataset.
-nta_df =
-  read_csv("data/clean/nta_analysis.csv")
-
-# Import the expanded analytical dataset.
-nta_regression_df =
-  read_csv("data/clean/nta_regression.csv")
-
-# Import regression coefficients.
-regression_results_df =
-  read_csv("data/clean/regression_results.csv")
-
-# Import model goodness-of-fit statistics.
-model_fit_df =
-  read_csv("data/clean/model_fit.csv")
-
-# Import geographic boundaries for mapping.
-nta_sf =
-  st_read(
-    "data/raw/dcp_nta_2020.geojson",
-    quiet = TRUE
-  ) |>
-  janitor::clean_names() |>
-  select(
-    nta_id = nta2020,
-    nta_name = ntaname,
-    borough = boroname,
-    nta_type = ntatype
-  )
-
+scale_colour_discrete = scale_colour_viridis_d
+scale_fill_discrete = scale_fill_viridis_d
 ```
 # Motivation
 
