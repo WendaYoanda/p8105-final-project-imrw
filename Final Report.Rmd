@@ -164,18 +164,14 @@ The CDC request keeps only the five NYC counties: Bronx (36005), Kings (36047), 
 
 **Table 3. Original raw files and checksums.**
 
-```{r source_manifest}
-source_manifest_df =
-  source_df |>
-  mutate(
-    bytes = file.size(path),
-    md5 = unname(tools::md5sum(path))
-  ) |>
-  select(file, url, bytes, md5)
+```{r download_data, eval = FALSE}
+download_raw = function(url, path) {
+  GET(url) |>
+    content("text") |>
+    write_file(path)
+}
 
-source_manifest_df |>
-  select(file, bytes, md5) |>
-  knitr::kable()
+map2(source_df$url, source_df$path, download_raw)
 ```
 
 ### Measure definitions
@@ -185,15 +181,15 @@ These definitions are read directly from the portal's metadata file.
 **Table 4. EHDP measure definitions.**
 
 ```{r definitions}
-fromJSON("data/raw/ehdp_metadata.json", simplifyVector = FALSE) |>
-  keep(\(ind) ind$IndicatorID %in% c(2388, 103)) |>
-  map(\(ind) tibble(
-    indicator = ind$IndicatorName,
-    measure_id = map_int(ind$Measures, "MeasureID"),
-    how_calculated = map_chr(ind$Measures, "how_calculated", .default = NA)
-  )) |>
-  list_rbind() |>
+jsonlite::fromJSON("data/raw/ehdp_metadata.json") |>
+  as_tibble() |>
+  janitor::clean_names() |>
+  filter(indicator_id %in% c(2388, 103)) |>
+  select(indicator_name, measures) |>
+  unnest(measures) |>
+  janitor::clean_names() |>
   filter(measure_id %in% c(1224, 221)) |>
+  select(indicator_name, measure_id, how_calculated) |>
   knitr::kable()
 ```
 
@@ -204,20 +200,18 @@ fromJSON("data/raw/ehdp_metadata.json", simplifyVector = FALSE) |>
 **Table 5. NTAs by geographic type.**
 
 ```{r nta}
-nta_sf =
-  st_read("data/raw/dcp_nta_2020.geojson", quiet = TRUE) |>
-  rename_with(tolower) |>
-  select(nta_id = nta2020, nta_name = ntaname, borough = boroname, nta_type = ntatype)
+nta_geojson = jsonlite::fromJSON("data/raw/dcp_nta_2020.geojson")
 
 nta_ref_df =
-  nta_sf |>
-  st_drop_geometry() |>
+  nta_geojson[["features"]][["properties"]] |>
   as_tibble() |>
+  janitor::clean_names() |>
+  select(nta_id = nta2020, nta_name = ntaname, borough = boroname, nta_type = ntatype) |>
   mutate(nta_type = as.character(nta_type))
 
 residential_df = filter(nta_ref_df, nta_type == "0")
 
-stopifnot(n_distinct(nta_ref_df$nta_id) == nrow(nta_ref_df))
+check(n_distinct(nta_ref_df$nta_id) == nrow(nta_ref_df), "NTA codes are not unique")
 
 nta_ref_df |>
   count(nta_type, name = "n_nta") |>
@@ -230,35 +224,42 @@ There are `r nrow(nta_ref_df)` NTAs in total, and `r nrow(residential_df)` of th
 
 The portal identifies each NTA with a numeric `GeoID` made of the county FIPS code followed by the last four characters of the NYC Planning NTA code. For example, `BX0101` (Bronx, county `005`) is `50101`. We convert NYC Planning codes to portal IDs directly, so the two sources are linked by code, not by name.
 
-```{r ehdp_helpers}
-county_fips = c(BX = "005", BK = "047", MN = "061", QN = "081", SI = "085")
 
+```{r}
 nta_to_ehdp_id = function(nta_id) {
-  str_c(county_fips[str_sub(nta_id, 1, 2)], str_sub(nta_id, 3, 6)) |>
-    as.integer() |>
-    as.character()
+  county = case_when(
+    str_sub(nta_id, 1, 2) == "BX" ~ "5",
+    str_sub(nta_id, 1, 2) == "BK" ~ "47",
+    str_sub(nta_id, 1, 2) == "MN" ~ "61",
+    str_sub(nta_id, 1, 2) == "QN" ~ "81",
+    str_sub(nta_id, 1, 2) == "SI" ~ "85"
+  )
+
+  str_c(county, str_sub(nta_id, 3, 6))
 }
 
-time_period_df = fromJSON("data/raw/ehdp_time_periods.json") |> as_tibble()
+time_period_df =
+  jsonlite::fromJSON("data/raw/ehdp_time_periods.json") |>
+  as_tibble() |>
+  janitor::clean_names() |>
+  select(time_period_id, time_period)
 
-period_id = function(label) {
-  id = time_period_df$TimePeriodID[time_period_df$TimePeriod == label]
-  stopifnot(length(id) == 1)
-  id
-}
+get_ehdp_measure = function(path, measure, period) {
+  if (sum(time_period_df$time_period == period) != 1) {
+    stop("Time period label should match exactly one portal time period")
+  }
 
-get_ehdp_measure = function(path, measure_id, period_label, value_name) {
-  fromJSON(path) |>
+  jsonlite::fromJSON(path) |>
     as_tibble() |>
+    janitor::clean_names() |>
+    left_join(time_period_df, by = "time_period_id") |>
     filter(
-      GeoType == "NTA2020",
-      MeasureID == measure_id,
-      TimePeriodID == period_id(period_label)
+      geo_type == "NTA2020",
+      measure_id == measure,
+      time_period == period
     ) |>
-    transmute(
-      ehdp_geo_id = as.character(as.integer(GeoID)),
-      !!value_name := Value
-    )
+    mutate(ehdp_geo_id = as.character(geo_id)) |>
+    select(ehdp_geo_id, value)
 }
 ```
 
