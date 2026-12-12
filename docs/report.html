@@ -12,7 +12,7 @@
 <meta name="author" content="By Irene Wen, Maxwell J Dooley, Ryan Kao, and Wenda Yoanda" />
 
 
-<title>Park Access and Health Across NYC Neighborhoods</title>
+<title>Full Report: Park Access and Health Across NYC Neighborhoods</title>
 
 <script src="site_libs/header-attrs-2.32/header-attrs.js"></script>
 <script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
@@ -362,15 +362,3321 @@ div.tocify {
 
 
 
-<h1 class="title toc-ignore">Park Access and Health Across NYC
-Neighborhoods</h1>
+<h1 class="title toc-ignore">Full Report: Park Access and Health Across
+NYC Neighborhoods</h1>
 <h4 class="author">By Irene Wen, Maxwell J Dooley, Ryan Kao, and Wenda
 Yoanda</h4>
 
 </div>
 
 
+<div id="motivation" class="section level1">
+<h1>Motivation</h1>
+<p>Urban environments play an important role in shaping population
+health. Public parks provide opportunities for physical activity, social
+interaction, relaxation, and exposure to natural environments, all of
+which may contribute to physical and mental well-being. However, access
+to these resources may vary across neighborhoods with different
+socioeconomic and demographic characteristics.</p>
+<p>New York City provides an interesting setting for examining these
+relationships because of its diverse population, variation in
+neighborhood socioeconomic conditions, and differences in urban
+development across its five boroughs. Although parks are widely
+distributed throughout the city, proximity to parks may not necessarily
+translate into equitable access to health-promoting resources or better
+health outcomes.</p>
+<p>Our project investigates the distribution of park accessibility
+across NYC neighborhoods and its associations with three selected health
+outcomes: depression, current asthma, and high blood pressure. We also
+examine whether neighborhood poverty, age composition, and population
+density help explain these relationships.</p>
+<p>Through this project, we aim to better understand how the built
+environment and neighborhood characteristics are associated with
+population health and explore the implications of park accessibility for
+urban health equity.</p>
+</div>
+<div id="related-work" class="section level1">
+<h1>Related Work</h1>
+<p>Previous research has identified urban green spaces as potentially
+important determinants of population health. The <a
+href="https://www.who.int/europe/publications/i/item/WHO-EURO-2016-3352-43111-60341">World
+Health Organization (2016)</a> describes several pathways through which
+green spaces may promote health, including opportunities for physical
+activity, psychological restoration, social interaction, and reduced
+exposure to environmental stressors.</p>
+<p>A systematic review and meta-analysis by <a
+href="https://pubmed.ncbi.nlm.nih.gov/29982151/">Twohig-Bennett and
+Jones (2018)</a> reported associations between green space exposure and
+several favorable health outcomes, including cardiovascular and
+metabolic health indicators. These findings motivated our examination of
+park accessibility in relation to neighborhood health outcomes.</p>
+<p>However, access to green space is a multidimensional concept. <a
+href="https://doi.org/10.1016/j.landurbplan.2016.05.017">Rigolon
+(2016)</a> distinguished between park proximity, acreage, and quality,
+finding that socioeconomic disparities were more consistent for park
+acreage and quality than for proximity alone.</p>
+<p>Building on this literature, our project examines whether proximity
+to parks is associated with selected mental and physical health outcomes
+across NYC neighborhoods. We also investigate whether these associations
+differ after accounting for socioeconomic and demographic
+characteristics, recognizing that geographic proximity represents only
+one dimension of park accessibility.</p>
+</div>
+<div id="initial-questions" class="section level1">
+<h1>Initial Questions</h1>
+<div id="initial-research-questions" class="section level2">
+<h2>Initial Research Questions</h2>
+<p>Our project was initially guided by three research questions:</p>
+<ol style="list-style-type: decimal">
+<li><p><strong>Equity in park access:</strong> Is park accessibility
+equitably distributed across NYC neighborhoods? How does park
+accessibility differ by borough and neighborhood poverty level?</p></li>
+<li><p><strong>Park accessibility and health:</strong> Is lower park
+accessibility associated with higher estimated prevalence of depression,
+current asthma, and high blood pressure?</p></li>
+<li><p><strong>Role of socioeconomic conditions:</strong> Do the
+observed associations between park accessibility and health outcomes
+persist after accounting for neighborhood poverty?</p></li>
+</ol>
+<p>Based on previous literature, we initially expected greater park
+accessibility to be associated with lower prevalence of adverse health
+outcomes. We also anticipated that neighborhoods with higher poverty
+levels might experience lower park accessibility.</p>
+</div>
+<div id="evolution-of-research-questions" class="section level2">
+<h2>Evolution of Research Questions</h2>
+<p>During our exploratory analysis, we identified several relationships
+that differed from our initial expectations. Higher-poverty
+neighborhoods tended to have greater park accessibility, and greater
+park accessibility was positively correlated with depression prevalence.
+Meanwhile, park accessibility had a weak correlation with asthma and a
+negative correlation with high blood pressure.</p>
+<p>These findings led us to reconsider whether park proximity alone
+adequately captures the relationship between urban green spaces and
+health. We also considered whether differences in neighborhood
+demographic composition and urban density could partially account for
+the observed associations.</p>
+<p>Since our analysis uses crude rather than age-adjusted CDC PLACES
+health estimates, differences in neighborhood age composition may
+contribute to variation in health prevalence, particularly for high
+blood pressure. Population density may also be associated with both park
+proximity and other urban environmental characteristics.</p>
+<p>Therefore, we developed two additional research questions:</p>
+<ol start="4" style="list-style-type: decimal">
+<li><p>How are neighborhood age composition and population density
+associated with park accessibility and the selected health
+outcomes?</p></li>
+<li><p>Do the associations between park accessibility and health
+outcomes persist after accounting for neighborhood poverty, age
+composition, and population density?</p></li>
+</ol>
+<p>These additional questions informed our collection of two new
+datasets and the development of sequential multivariable regression
+models.</p>
+</div>
+</div>
+<div id="data" class="section level1">
+<h1>Data</h1>
+<div id="study-design-and-unit-of-analysis" class="section level2">
+<h2>Study Design and Unit of Analysis</h2>
+<p>We conducted a cross-sectional ecological analysis of residential
+neighborhoods across the five boroughs of New York City. The unit of
+analysis was the 2020 Neighborhood Tabulation Area (NTA), a geographic
+unit developed by the NYC Department of City Planning.</p>
+<p>We restricted our analysis to 197 residential NTAs, excluding
+special-purpose NTAs such as parks, airports, cemeteries, and other
+areas with few or no permanent residents.</p>
+</div>
+<div id="original-data-sources" class="section level2">
+<h2>Original data sources</h2>
+<p><strong>Table 1. Original data sources and reference
+periods.</strong></p>
+<table>
+<colgroup>
+<col width="20%" />
+<col width="20%" />
+<col width="20%" />
+<col width="20%" />
+<col width="20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Dataset</th>
+<th align="left">Source</th>
+<th align="left">Period</th>
+<th align="left">Geography</th>
+<th align="left">What we use</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Walking distance to a park (indicator 2388, measure
+1224)</td>
+<td align="left"><a
+href="https://a816-dohbesp.nyc.gov/IndicatorPublic/data-explorer/active-design/?id=2388">NYC
+Environment &amp; Health Data Portal</a></td>
+<td align="left">2023 (metadata references 2017 population
+estimates)</td>
+<td align="left">NTA 2020</td>
+<td align="left">% of residents within walking distance of a park</td>
+</tr>
+<tr class="even">
+<td align="left">Neighborhood poverty (indicator 103, measure 221)</td>
+<td align="left"><a
+href="https://a816-dohbesp.nyc.gov/IndicatorPublic/data-explorer/economic-conditions/?id=103">NYC
+Environment &amp; Health Data Portal</a></td>
+<td align="left">2019–23 ACS</td>
+<td align="left">NTA 2020</td>
+<td align="left">% of residents below the federal poverty level</td>
+</tr>
+<tr class="odd">
+<td align="left">PLACES: Census Tract Data, 2025 release</td>
+<td align="left"><a href="https://data.cdc.gov/d/yjkw-uj5s">CDC</a></td>
+<td align="left">2023 BRFSS</td>
+<td align="left">2020 census tract</td>
+<td align="left">Crude prevalence of depression, current asthma, high
+blood pressure; adult population</td>
+</tr>
+<tr class="even">
+<td align="left">2020 census tract to NTA equivalency</td>
+<td align="left"><a href="https://data.cityofnewyork.us/d/hm78-6dwm">NYC
+Department of City Planning</a></td>
+<td align="left">2020</td>
+<td align="left">tract → NTA</td>
+<td align="left">Tract GEOID, NTA code</td>
+</tr>
+<tr class="odd">
+<td align="left">2020 NTA boundaries</td>
+<td align="left"><a href="https://data.cityofnewyork.us/d/9nt8-h7nd">NYC
+Department of City Planning</a></td>
+<td align="left">2020</td>
+<td align="left">NTA 2020</td>
+<td align="left">NTA code, name, borough, type, polygons</td>
+</tr>
+<tr class="even">
+<td align="left">Portal geography lookup</td>
+<td align="left"><a
+href="https://github.com/nychealth/EHDP-data/tree/production/geography">NYC
+Health EHDP-data GitHub</a></td>
+<td align="left">—</td>
+<td align="left">NTA 2020</td>
+<td align="left">Portal neighborhood names (used as a cross-check)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>What each measure captures</strong></p>
+<ul>
+<li><strong>Park access</strong> measures <em>proximity</em>: the share
+of residents within a quarter mile of a small park entrance (such as a
+playground or sitting area) or a half mile of a large park entrance. It
+says nothing about park size, quality, safety or tree canopy, so we call
+it “park access”, not “green space”. The portal lists it as 2023, and
+its metadata describes a calculation using <strong>2017</strong> tract
+population estimates; whether these were updated for the 2023 indicator
+is unclear.</li>
+<li><strong>Poverty</strong> comes from American Community Survey 5-year
+estimates (2019–23), published by NYC Health at the NTA level. The
+portal’s short description mentions households, but the calculation
+counts <strong>people</strong>: residents whose income is below the
+federal poverty level, out of all residents whose poverty status is
+known (see <a href="#measure-definitions">Measure definitions</a>).</li>
+<li><strong>CDC PLACES</strong> prevalences are <em>modeled</em>
+small-area estimates (multilevel regression and poststratification using
+BRFSS survey data and Census demographics), not direct counts. They are
+<strong>crude</strong>, not age-adjusted, so neighborhoods with older
+adults tend to show more high blood pressure. CDC does not report tracts
+with fewer than 50 adults. See the <a
+href="https://www.cdc.gov/places/methodology/index.html">PLACES
+methodology</a>.</li>
+<li><strong>Geography.</strong> Park access and poverty are published by
+NTA, while PLACES is published by census tract. Every 2020 NTA is made
+of whole 2020 tracts, so we use NYC Planning’s equivalency file to
+assign each tract to exactly one NTA and then combine tracts into
+NTAs.</li>
+<li><strong>Timing.</strong> PLACES (2023 BRFSS) and poverty (2019–23)
+are close in time. The park access metadata references older population
+data (2017), which we note as a limitation.</li>
+</ul>
+</div>
+<div id="variable-definitions" class="section level2">
+<h2>Variable Definitions</h2>
+<p><strong>Table 2. Analytical variable definitions.</strong></p>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Variable</th>
+<th align="left">Role</th>
+<th align="left">Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Park accessibility</td>
+<td align="left">Primary exposure</td>
+<td align="left">Percentage of residents living within walking distance
+of a park</td>
+</tr>
+<tr class="even">
+<td align="left">Depression prevalence</td>
+<td align="left">Outcome</td>
+<td align="left">Estimated percentage of adults with depression</td>
+</tr>
+<tr class="odd">
+<td align="left">Current asthma prevalence</td>
+<td align="left">Outcome</td>
+<td align="left">Estimated percentage of adults with current asthma</td>
+</tr>
+<tr class="even">
+<td align="left">High blood pressure prevalence</td>
+<td align="left">Outcome</td>
+<td align="left">Estimated percentage of adults with high blood
+pressure</td>
+</tr>
+<tr class="odd">
+<td align="left">Poverty</td>
+<td align="left">Covariate</td>
+<td align="left">Percentage of residents living below the federal
+poverty level</td>
+</tr>
+<tr class="even">
+<td align="left">Age composition</td>
+<td align="left">Covariate</td>
+<td align="left">Percentage of adults aged 65 years and older among
+adults aged 18 years and older</td>
+</tr>
+<tr class="odd">
+<td align="left">Population density</td>
+<td align="left">Covariate</td>
+<td align="left">Total population divided by land area in square
+kilometers</td>
+</tr>
+<tr class="even">
+<td align="left">Borough</td>
+<td align="left">Geographic characteristic</td>
+<td align="left">One of the five NYC boroughs</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="collect-data" class="section level2">
+<h2>Collect data</h2>
+<p>Raw files live in <code>data/raw/</code> and are <strong>never
+modified</strong> by this document. They were downloaded on November 30,
+2026 from each provider’s public API or GitHub repository. A file is
+downloaded only if it is missing, so knitting with the files already in
+the repo does not touch <code>data/raw/</code>. The Health Data Portal
+files are pinned to a fixed commit of its GitHub repository. We
+automated data collection to improve reproducibility, preserve raw data,
+and ensure consistent data versions. AI assistance is documented at the
+end of this report.</p>
+<pre class="r"><code>ehdp_url = &quot;https://raw.githubusercontent.com/nychealth/EHDP-data/b14bdcf5f09f8f1d8cdd1b533fa4e18e9ee66534/&quot;
 
+source_df =
+  tribble(
+    ~file,                            ~url,
+    &quot;ehdp_park_access_2388.json&quot;,     str_c(ehdp_url, &quot;indicators/data/2388.json&quot;),
+    &quot;ehdp_poverty_103.json&quot;,          str_c(ehdp_url, &quot;indicators/data/103.json&quot;),
+    &quot;ehdp_metadata.json&quot;,             str_c(ehdp_url, &quot;indicators/metadata/metadata.json&quot;),
+    &quot;ehdp_time_periods.json&quot;,         str_c(ehdp_url, &quot;indicators/metadata/TimePeriods.json&quot;),
+    &quot;ehdp_geo_lookup.csv&quot;,            str_c(ehdp_url, &quot;geography/GeoLookup.csv&quot;),
+    &quot;cdc_places_2025_nyc_tracts.csv&quot;, &quot;https://data.cdc.gov/resource/yjkw-uj5s.csv?$where=countyfips%20in%20%28%2736005%27%2C%2736047%27%2C%2736061%27%2C%2736081%27%2C%2736085%27%29&amp;$order=tractfips&amp;$limit=5000&quot;,
+    &quot;dcp_tract_to_nta_2020.csv&quot;,      &quot;https://data.cityofnewyork.us/resource/hm78-6dwm.csv?$limit=5000&amp;$order=geoid&quot;,
+    &quot;dcp_nta_2020.geojson&quot;,           &quot;https://data.cityofnewyork.us/resource/9nt8-h7nd.geojson?$limit=1000&amp;$order=nta2020&quot;
+  ) |&gt;
+  mutate(path = file.path(&quot;data/raw&quot;, file))
+
+dir.create(&quot;data/raw&quot;, recursive = TRUE, showWarnings = FALSE)
+dir.create(&quot;data/clean&quot;, recursive = TRUE, showWarnings = FALSE)
+
+source_df |&gt;
+  filter(!file.exists(path)) |&gt;
+  with(walk2(url, path, \(url, path) download.file(url, path, mode = &quot;wb&quot;)))</code></pre>
+<p>The CDC request keeps only the five NYC counties: Bronx (36005),
+Kings (36047), New York (36061), Queens (36081) and Richmond (36085). We
+record each raw file’s size and MD5 checksum so that anyone re-running
+this document can confirm they have identical inputs.</p>
+<p><strong>Table 3. Original raw files and checksums.</strong></p>
+<pre class="r"><code>source_manifest_df =
+  source_df |&gt;
+  mutate(
+    bytes = file.size(path),
+    md5 = unname(tools::md5sum(path))
+  ) |&gt;
+  select(file, url, bytes, md5)
+
+source_manifest_df |&gt;
+  select(file, bytes, md5) |&gt;
+  knitr::kable()</code></pre>
+<table>
+<colgroup>
+<col width="43%" />
+<col width="11%" />
+<col width="45%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">file</th>
+<th align="right">bytes</th>
+<th align="left">md5</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">ehdp_park_access_2388.json</td>
+<td align="right">23529</td>
+<td align="left">e05cfc51905a95c06d6ecb43db171fe3</td>
+</tr>
+<tr class="even">
+<td align="left">ehdp_poverty_103.json</td>
+<td align="right">411527</td>
+<td align="left">3918547499f31dd5c01b0de98f576549</td>
+</tr>
+<tr class="odd">
+<td align="left">ehdp_metadata.json</td>
+<td align="right">2026895</td>
+<td align="left">adc2e414b27b90c673583a443ce19dba</td>
+</tr>
+<tr class="even">
+<td align="left">ehdp_time_periods.json</td>
+<td align="right">38489</td>
+<td align="left">d4244c6678301e440a24ce16a913a134</td>
+</tr>
+<tr class="odd">
+<td align="left">ehdp_geo_lookup.csv</td>
+<td align="right">74239</td>
+<td align="left">8487f73af494c64a2e08bbac5d3cb133</td>
+</tr>
+<tr class="even">
+<td align="left">cdc_places_2025_nyc_tracts.csv</td>
+<td align="right">2150284</td>
+<td align="left">2ac07cb070b756460609eb3cef9403bb</td>
+</tr>
+<tr class="odd">
+<td align="left">dcp_tract_to_nta_2020.csv</td>
+<td align="right">399748</td>
+<td align="left">222bf488ff07349746544a09c0b2b26d</td>
+</tr>
+<tr class="even">
+<td align="left">dcp_nta_2020.geojson</td>
+<td align="right">4586084</td>
+<td align="left">2dddbbd9f2f3633d72bad937cbbc626e</td>
+</tr>
+</tbody>
+</table>
+<div id="measure-definitions" class="section level3">
+<h3>Measure definitions</h3>
+<p>These definitions are read directly from the portal’s metadata
+file.</p>
+<p><strong>Table 4. EHDP measure definitions.</strong></p>
+<pre class="r"><code>fromJSON(&quot;data/raw/ehdp_metadata.json&quot;, simplifyVector = FALSE) |&gt;
+  keep(\(ind) ind$IndicatorID %in% c(2388, 103)) |&gt;
+  map(\(ind) tibble(
+    indicator = ind$IndicatorName,
+    measure_id = map_int(ind$Measures, &quot;MeasureID&quot;),
+    how_calculated = map_chr(ind$Measures, &quot;how_calculated&quot;, .default = NA)
+  )) |&gt;
+  list_rbind() |&gt;
+  filter(measure_id %in% c(1224, 221)) |&gt;
+  knitr::kable()</code></pre>
+<table>
+<colgroup>
+<col width="8%" />
+<col width="3%" />
+<col width="88%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">indicator</th>
+<th align="right">measure_id</th>
+<th align="left">how_calculated</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Neighborhood poverty</td>
+<td align="right">221</td>
+<td align="left">Estimated number of people for whom poverty status is
+determined, whose annual income falls below 100% of the federal poverty
+level, divided by the number of people for whom poverty status is
+determined; expressed as percent.</td>
+</tr>
+<tr class="even">
+<td align="left">Walking distance to a park</td>
+<td align="right">1224</td>
+<td align="left">A map of “walk-to-a-park service areas” from the NYC
+Parks Department was overlayed onto a map of 2017 population estimates
+by census tract to calculate the percentage of the population that
+potentially live within the service area. These percentages were
+aggregated up to a neighborhood level.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div id="clean-and-integrate-original-data" class="section level2">
+<h2>Clean and integrate original data</h2>
+<div id="residential-ntas" class="section level3">
+<h3>Residential NTAs</h3>
+<p><strong>Table 5. NTAs by geographic type.</strong></p>
+<pre class="r"><code>nta_sf =
+  st_read(&quot;data/raw/dcp_nta_2020.geojson&quot;, quiet = TRUE) |&gt;
+  rename_with(tolower) |&gt;
+  select(nta_id = nta2020, nta_name = ntaname, borough = boroname, nta_type = ntatype)
+
+nta_ref_df =
+  nta_sf |&gt;
+  st_drop_geometry() |&gt;
+  as_tibble() |&gt;
+  mutate(nta_type = as.character(nta_type))
+
+residential_df = filter(nta_ref_df, nta_type == &quot;0&quot;)
+
+stopifnot(n_distinct(nta_ref_df$nta_id) == nrow(nta_ref_df))
+
+nta_ref_df |&gt;
+  count(nta_type, name = &quot;n_nta&quot;) |&gt;
+  knitr::kable()</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th align="left">nta_type</th>
+<th align="right">n_nta</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">0</td>
+<td align="right">197</td>
+</tr>
+<tr class="even">
+<td align="left">5</td>
+<td align="right">1</td>
+</tr>
+<tr class="odd">
+<td align="left">6</td>
+<td align="right">8</td>
+</tr>
+<tr class="even">
+<td align="left">7</td>
+<td align="right">14</td>
+</tr>
+<tr class="odd">
+<td align="left">8</td>
+<td align="right">2</td>
+</tr>
+<tr class="even">
+<td align="left">9</td>
+<td align="right">40</td>
+</tr>
+</tbody>
+</table>
+<p>There are 262 NTAs in total, and 197 of them are residential
+(<code>ntatype = 0</code>).</p>
+</div>
+<div id="park-access-and-poverty" class="section level3">
+<h3>Park access and poverty</h3>
+<p>The portal identifies each NTA with a numeric <code>GeoID</code> made
+of the county FIPS code followed by the last four characters of the NYC
+Planning NTA code. For example, <code>BX0101</code> (Bronx, county
+<code>005</code>) is <code>50101</code>. We convert NYC Planning codes
+to portal IDs directly, so the two sources are linked by code, not by
+name.</p>
+<pre class="r"><code>county_fips = c(BX = &quot;005&quot;, BK = &quot;047&quot;, MN = &quot;061&quot;, QN = &quot;081&quot;, SI = &quot;085&quot;)
+
+nta_to_ehdp_id = function(nta_id) {
+  str_c(county_fips[str_sub(nta_id, 1, 2)], str_sub(nta_id, 3, 6)) |&gt;
+    as.integer() |&gt;
+    as.character()
+}
+
+time_period_df = fromJSON(&quot;data/raw/ehdp_time_periods.json&quot;) |&gt; as_tibble()
+
+period_id = function(label) {
+  id = time_period_df$TimePeriodID[time_period_df$TimePeriod == label]
+  stopifnot(length(id) == 1)
+  id
+}
+
+get_ehdp_measure = function(path, measure_id, period_label, value_name) {
+  fromJSON(path) |&gt;
+    as_tibble() |&gt;
+    filter(
+      GeoType == &quot;NTA2020&quot;,
+      MeasureID == measure_id,
+      TimePeriodID == period_id(period_label)
+    ) |&gt;
+    transmute(
+      ehdp_geo_id = as.character(as.integer(GeoID)),
+      !!value_name := Value
+    )
+}</code></pre>
+<pre class="r"><code>park_df = get_ehdp_measure(&quot;data/raw/ehdp_park_access_2388.json&quot;, 1224, &quot;2023&quot;, &quot;park_access_pct&quot;)
+poverty_df = get_ehdp_measure(&quot;data/raw/ehdp_poverty_103.json&quot;, 221, &quot;2019-23&quot;, &quot;poverty_pct&quot;)
+
+residential_ehdp_id = nta_to_ehdp_id(residential_df$nta_id)
+
+stopifnot(
+  n_distinct(park_df$ehdp_geo_id) == nrow(park_df),
+  n_distinct(poverty_df$ehdp_geo_id) == nrow(poverty_df),
+  setequal(park_df$ehdp_geo_id, residential_ehdp_id),
+  setequal(poverty_df$ehdp_geo_id, residential_ehdp_id),
+  !anyNA(park_df$park_access_pct),
+  !anyNA(poverty_df$poverty_pct)
+)</code></pre>
+<p>The portal reports park access and poverty for exactly the 197 NTAs
+that NYC Planning labels residential, with no missing values.</p>
+<p>As a cross-check on the ID conversion, the portal’s neighborhood
+names should agree with NYC Planning’s:</p>
+<p><strong>Table 6. Neighborhood identifier and name
+validation.</strong></p>
+<pre class="r"><code>ehdp_name_df =
+  read_csv(&quot;data/raw/ehdp_geo_lookup.csv&quot;, col_types = cols(.default = &quot;c&quot;)) |&gt;
+  filter(GeoType == &quot;NTA2020&quot;) |&gt;
+  select(ehdp_geo_id = GeoID, ehdp_name = Name, ehdp_borough = Borough)
+
+name_check_df =
+  residential_df |&gt;
+  mutate(ehdp_geo_id = nta_to_ehdp_id(nta_id)) |&gt;
+  left_join(ehdp_name_df, by = &quot;ehdp_geo_id&quot;)
+
+name_check_df |&gt;
+  summarize(
+    n_nta = n(),
+    n_name_mismatch = sum(nta_name != ehdp_name),
+    n_borough_mismatch = sum(borough != ehdp_borough)
+  ) |&gt;
+  knitr::kable()</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th align="right">n_nta</th>
+<th align="right">n_name_mismatch</th>
+<th align="right">n_borough_mismatch</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">197</td>
+<td align="right">0</td>
+<td align="right">0</td>
+</tr>
+</tbody>
+</table>
+<pre class="r"><code>stopifnot(
+  all(name_check_df$nta_name == name_check_df$ehdp_name),
+  all(name_check_df$borough == name_check_df$ehdp_borough)
+)</code></pre>
+</div>
+<div id="cdc-places-tract-estimates" class="section level3">
+<h3>CDC PLACES tract estimates</h3>
+<p>Tract GEOIDs are read as text so that leading digits are never
+lost.</p>
+<p><strong>Table 7. PLACES census tract coverage by county.</strong></p>
+<pre class="r"><code>crosswalk_df =
+  read_csv(&quot;data/raw/dcp_tract_to_nta_2020.csv&quot;, col_types = cols(.default = &quot;c&quot;)) |&gt;
+  rename_with(tolower) |&gt;
+  select(tract_geoid = geoid, nta_id = ntacode)
+
+places_df =
+  read_csv(&quot;data/raw/cdc_places_2025_nyc_tracts.csv&quot;, col_types = cols(.default = &quot;c&quot;)) |&gt;
+  rename_with(tolower) |&gt;
+  transmute(
+    tract_geoid = tractfips,
+    county_fips = countyfips,
+    adult_pop = as.numeric(totalpop18plus),
+    depression_pct = as.numeric(depression_crudeprev),
+    asthma_pct = as.numeric(casthma_crudeprev),
+    hypertension_pct = as.numeric(bphigh_crudeprev)
+  )
+
+stopifnot(
+  n_distinct(crosswalk_df$tract_geoid) == nrow(crosswalk_df),
+  all(crosswalk_df$nta_id %in% nta_ref_df$nta_id),
+  n_distinct(places_df$tract_geoid) == nrow(places_df),
+  all(nchar(places_df$tract_geoid) == 11),
+  all(places_df$tract_geoid %in% crosswalk_df$tract_geoid),
+  !anyNA(places_df)
+)
+
+places_df |&gt;
+  group_by(county_fips) |&gt;
+  summarize(
+    n_tracts = n(),
+    min_adults = min(adult_pop)
+  ) |&gt;
+  knitr::kable()</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th align="left">county_fips</th>
+<th align="right">n_tracts</th>
+<th align="right">min_adults</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">36005</td>
+<td align="right">347</td>
+<td align="right">51</td>
+</tr>
+<tr class="even">
+<td align="left">36047</td>
+<td align="right">776</td>
+<td align="right">74</td>
+</tr>
+<tr class="odd">
+<td align="left">36061</td>
+<td align="right">304</td>
+<td align="right">96</td>
+</tr>
+<tr class="even">
+<td align="left">36081</td>
+<td align="right">684</td>
+<td align="right">69</td>
+</tr>
+<tr class="odd">
+<td align="left">36085</td>
+<td align="right">120</td>
+<td align="right">86</td>
+</tr>
+</tbody>
+</table>
+<p>The crosswalk has 2327 tracts, each assigned to exactly one NTA.
+PLACES reports 2231 of them, with no missing values; every PLACES tract
+appears in the crosswalk. The smallest reported tract has 51 adults,
+consistent with CDC not reporting tracts with fewer than 50 adults.</p>
+</div>
+<div id="from-tracts-to-ntas" class="section level3">
+<h3>From tracts to NTAs</h3>
+<p>Each NTA’s prevalence is the adult-population-weighted mean of its
+tract prevalences:</p>
+<p>$$ = $$</p>
+<p>This estimates prevalence among adults in tracts represented in
+PLACES within each NTA. We combine only the point estimates; tract
+confidence intervals cannot simply be combined this way.</p>
+<pre class="r"><code>tract_audit_df =
+  crosswalk_df |&gt;
+  mutate(in_places = tract_geoid %in% places_df$tract_geoid) |&gt;
+  left_join(nta_ref_df, by = &quot;nta_id&quot;)
+
+nta_health_df =
+  crosswalk_df |&gt;
+  left_join(places_df, by = &quot;tract_geoid&quot;) |&gt;
+  group_by(nta_id) |&gt;
+  summarize(
+    across(
+      c(depression_pct, asthma_pct, hypertension_pct),
+      \(p) sum(p * adult_pop, na.rm = TRUE) / sum(adult_pop, na.rm = TRUE)
+    ),
+    adult_pop = sum(adult_pop, na.rm = TRUE),
+    n_tracts_crosswalk = n(),
+    n_tracts_places = sum(!is.na(county_fips))
+  )</code></pre>
+</div>
+<div id="tracts-missing-from-places" class="section level3">
+<h3>Tracts missing from PLACES</h3>
+<p><strong>Table 8. PLACES coverage by NTA type.</strong></p>
+<pre class="r"><code>tract_audit_df |&gt;
+  mutate(nta_group = if_else(nta_type == &quot;0&quot;, &quot;Residential NTA&quot;, &quot;Special NTA (park, airport, cemetery, ...)&quot;)) |&gt;
+  group_by(nta_group) |&gt;
+  summarize(
+    n_tracts = n(),
+    n_not_in_places = sum(!in_places),
+    n_nta_affected = n_distinct(nta_id[!in_places])
+  ) |&gt;
+  knitr::kable()</code></pre>
+<table>
+<colgroup>
+<col width="51%" />
+<col width="10%" />
+<col width="19%" />
+<col width="18%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">nta_group</th>
+<th align="right">n_tracts</th>
+<th align="right">n_not_in_places</th>
+<th align="right">n_nta_affected</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Residential NTA</td>
+<td align="right">2255</td>
+<td align="right">34</td>
+<td align="right">27</td>
+</tr>
+<tr class="even">
+<td align="left">Special NTA (park, airport, cemetery, …)</td>
+<td align="right">72</td>
+<td align="right">62</td>
+<td align="right">55</td>
+</tr>
+</tbody>
+</table>
+<pre class="r"><code>missing_residential_df = filter(tract_audit_df, !in_places, nta_type == &quot;0&quot;)</code></pre>
+<p>Within residential NTAs, 34 tracts in 27 NTAs are not in PLACES.
+Small adult populations may explain some omissions, but the reason and
+population coverage have not been confirmed. The aggregated prevalence
+therefore represents only tracts available in PLACES. We still need to
+verify the excluded populations using 2020 Census counts.</p>
+</div>
+<div id="build-the-nta-analysis-dataset" class="section level3">
+<h3>Build the NTA analysis dataset</h3>
+<p>Poverty is grouped using NYC Health’s standard categories (low &lt;
+10%, medium 10–&lt;20%, high 20–&lt;30%, very high ≥ 30%). For
+exploratory comparisons we also split park access into quartiles across
+NTAs. Rows are sorted by NTA code before quartiles are computed, so NTAs
+with tied values are assigned the same way every time.</p>
+<pre class="r"><code>nta_df =
+  residential_df |&gt;
+  mutate(ehdp_geo_id = nta_to_ehdp_id(nta_id)) |&gt;
+  left_join(park_df, by = &quot;ehdp_geo_id&quot;) |&gt;
+  left_join(poverty_df, by = &quot;ehdp_geo_id&quot;) |&gt;
+  left_join(nta_health_df, by = &quot;nta_id&quot;) |&gt;
+  arrange(nta_id) |&gt;
+  mutate(
+    borough = factor(borough),
+    poverty_group = cut(
+      poverty_pct,
+      breaks = c(-Inf, 10, 20, 30, Inf),
+      right = FALSE,
+      labels = c(&quot;Low (&lt;10%)&quot;, &quot;Medium (10-&lt;20%)&quot;, &quot;High (20-&lt;30%)&quot;, &quot;Very high (30%+)&quot;)
+    ),
+    park_quartile = factor(
+      ntile(park_access_pct, 4),
+      labels = c(&quot;Q1 (lowest)&quot;, &quot;Q2&quot;, &quot;Q3&quot;, &quot;Q4 (highest)&quot;)
+    )
+  ) |&gt;
+  select(
+    nta_id, nta_name, borough, ehdp_geo_id,
+    park_access_pct, park_quartile, poverty_pct, poverty_group,
+    depression_pct, asthma_pct, hypertension_pct,
+    adult_pop, n_tracts_crosswalk, n_tracts_places
+  )
+
+stopifnot(
+  nrow(nta_df) == nrow(residential_df),
+  n_distinct(nta_df$nta_id) == nrow(nta_df),
+  !anyNA(nta_df),
+  all(nta_df$n_tracts_places &gt; 0),
+  all(between(nta_df$park_access_pct, 0, 100)),
+  all(between(nta_df$poverty_pct, 0, 100))
+)</code></pre>
+<p>The cleaned dataset has 197 rows (one per residential NTA) and 14
+columns, with no missing values. The checks in this section stop the
+document from knitting if any of these conditions fail.</p>
+</div>
+<div id="export-clean-data" class="section level3">
+<h3>Export clean data</h3>
+<pre class="r"><code>write_csv(nta_df, &quot;data/clean/nta_analysis.csv&quot;)
+write_rds(nta_df, &quot;data/clean/nta_analysis.rds&quot;)
+write_csv(tract_audit_df, &quot;data/clean/tract_coverage_audit.csv&quot;)
+write_csv(source_manifest_df, &quot;data/clean/source_manifest.csv&quot;)</code></pre>
+<p><strong>Table 9. Exported original analytical files.</strong></p>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">File in <code>data/clean/</code></th>
+<th align="left">Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left"><code>nta_analysis.csv</code></td>
+<td align="left">One row per residential NTA: park access, poverty,
+three health outcomes, adult population, tract counts. All percentages
+are on a 0–100 scale.</td>
+</tr>
+<tr class="even">
+<td align="left"><code>nta_analysis.rds</code></td>
+<td align="left">The same table, with factor levels kept in order (for
+example, poverty groups from Low to Very high). <strong>Use this file
+for analysis.</strong></td>
+</tr>
+<tr class="odd">
+<td align="left"><code>tract_coverage_audit.csv</code></td>
+<td align="left">One row per crosswalk tract, with its NTA and whether
+it appears in PLACES.</td>
+</tr>
+<tr class="even">
+<td align="left"><code>source_manifest.csv</code></td>
+<td align="left">URL, file size and MD5 checksum for each raw file.</td>
+</tr>
+</tbody>
+</table>
+<p>Reading <code>nta_analysis.csv</code> back in turns the factors into
+text, and <code>poverty_group</code> then sorts alphabetically. The RDS
+file preserves these factor levels. This integrated report continues
+using the in-memory dataset.</p>
+</div>
+</div>
+</div>
+<div id="exploratory-analysis" class="section level1">
+<h1>Exploratory Analysis</h1>
+<div id="descriptive-summary" class="section level2">
+<h2>Descriptive summary</h2>
+<p>In these summaries each NTA counts equally (they are not weighted by
+population).</p>
+<p><strong>Table 10. Descriptive statistics of neighborhood
+characteristics.</strong></p>
+<pre class="r"><code>nta_long_df =
+  nta_df |&gt;
+  select(park_access_pct, poverty_pct, depression_pct,
+         asthma_pct, hypertension_pct) |&gt;
+  pivot_longer(
+    everything(),
+    names_to = &quot;variable&quot;,
+    values_to = &quot;value&quot;) |&gt;
+  mutate(variable = fct_recode(
+    fct_inorder(variable),
+    &quot;Park access&quot; = &quot;park_access_pct&quot;,
+    &quot;Poverty&quot; = &quot;poverty_pct&quot;,
+    &quot;Depression&quot; = &quot;depression_pct&quot;,
+    &quot;Current asthma&quot; = &quot;asthma_pct&quot;,
+    &quot;High blood pressure&quot; = &quot;hypertension_pct&quot;))
+
+nta_long_df |&gt;
+  group_by(variable) |&gt;
+  summarize(
+    n = n(),
+    mean = mean(value),
+    sd = sd(value),
+    median = median(value),
+    q1 = quantile(value, .25),
+    q3 = quantile(value, .75),
+    min = min(value),
+    max = max(value)) |&gt;
+  rename(
+    `Measure (%)` = variable,
+    `Number of NTAs` = n,
+    Mean = mean,
+    SD = sd,
+    Median = median,
+    `25th percentile` = q1,
+    `75th percentile` = q3,
+    Minimum = min,
+    Maximum = max) |&gt;
+  knitr::kable(digits = 1)</code></pre>
+<table>
+<colgroup>
+<col width="20%" />
+<col width="15%" />
+<col width="5%" />
+<col width="5%" />
+<col width="7%" />
+<col width="16%" />
+<col width="16%" />
+<col width="8%" />
+<col width="8%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Measure (%)</th>
+<th align="right">Number of NTAs</th>
+<th align="right">Mean</th>
+<th align="right">SD</th>
+<th align="right">Median</th>
+<th align="right">25th percentile</th>
+<th align="right">75th percentile</th>
+<th align="right">Minimum</th>
+<th align="right">Maximum</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Park access</td>
+<td align="right">197</td>
+<td align="right">84.2</td>
+<td align="right">16.7</td>
+<td align="right">89.6</td>
+<td align="right">74.5</td>
+<td align="right">98.9</td>
+<td align="right">24.6</td>
+<td align="right">100.0</td>
+</tr>
+<tr class="even">
+<td align="left">Poverty</td>
+<td align="right">197</td>
+<td align="right">17.0</td>
+<td align="right">9.2</td>
+<td align="right">14.5</td>
+<td align="right">9.8</td>
+<td align="right">23.3</td>
+<td align="right">4.0</td>
+<td align="right">45.8</td>
+</tr>
+<tr class="odd">
+<td align="left">Depression</td>
+<td align="right">197</td>
+<td align="right">16.2</td>
+<td align="right">2.1</td>
+<td align="right">16.3</td>
+<td align="right">14.8</td>
+<td align="right">17.4</td>
+<td align="right">11.2</td>
+<td align="right">24.1</td>
+</tr>
+<tr class="even">
+<td align="left">Current asthma</td>
+<td align="right">197</td>
+<td align="right">10.2</td>
+<td align="right">1.5</td>
+<td align="right">9.9</td>
+<td align="right">9.1</td>
+<td align="right">11.4</td>
+<td align="right">7.4</td>
+<td align="right">14.0</td>
+</tr>
+<tr class="odd">
+<td align="left">High blood pressure</td>
+<td align="right">197</td>
+<td align="right">30.6</td>
+<td align="right">5.6</td>
+<td align="right">31.0</td>
+<td align="right">27.8</td>
+<td align="right">34.4</td>
+<td align="right">16.0</td>
+<td align="right">42.7</td>
+</tr>
+</tbody>
+</table>
+<pre class="r"><code>nta_long_df |&gt;
+  ggplot(aes(x = value)) +
+  geom_histogram(bins = 25, fill = &quot;steelblue&quot;, color = &quot;white&quot;) +
+  facet_wrap(~ variable, scales = &quot;free&quot;) +
+  labs(
+    title = &quot;Distribution of NTA-level variables&quot;,
+    x = &quot;Percent&quot;,
+    y = &quot;Number of NTAs&quot;
+  ) +
+  theme_bw()</code></pre>
+<p><img src="report_files/figure-html/distribution_plot-1.png" alt="" width="100%" /></p>
+<p>Park access is left-skewed, with many NTAs near the upper limit of
+100%. In the median NTA, 89.6% of residents live within walking distance
+of a park, and 29 NTAs round to 100%. Some NTAs have substantially lower
+access (minimum 24.6%). Many neighborhoods have park accessibility close
+to 100%, making it difficult to differentiate between neighborhoods with
+high levels of access. Furthermore, the measure does not capture
+differences in park quality, size, or facilities.</p>
+</div>
+<div id="q1-park-access-by-borough-and-poverty" class="section level2">
+<h2>Q1: Park access by borough and poverty</h2>
+<p>This section examines whether park accessibility differs across NYC
+boroughs and neighborhood poverty levels. Each NTA is weighted equally
+in the descriptive analysis.</p>
+<div id="park-access-by-borough" class="section level3">
+<h3>Park access by borough</h3>
+<p><strong>Table 11. Park accessibility and poverty by
+borough.</strong></p>
+<pre class="r"><code>borough_summary_df =
+  nta_df |&gt;
+  group_by(borough) |&gt;
+  summarize(
+    n_nta = n(),
+    median_park = median(park_access_pct),
+    iqr_park = IQR(park_access_pct),
+    min_park = min(park_access_pct),
+    median_poverty = median(poverty_pct)) |&gt;
+  arrange(desc(median_park))
+
+borough_summary_df |&gt;
+  rename(
+    Borough = borough,
+    `Number of NTAs` = n_nta,
+    `Median park access (%)` = median_park,
+    `Park access IQR (percentage points)` = iqr_park,
+    `Minimum park access (%)` = min_park,
+    `Median poverty (%)` = median_poverty) |&gt;
+  knitr::kable(
+    digits = 1
+  )</code></pre>
+<table>
+<colgroup>
+<col width="10%" />
+<col width="11%" />
+<col width="17%" />
+<col width="27%" />
+<col width="18%" />
+<col width="14%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Borough</th>
+<th align="right">Number of NTAs</th>
+<th align="right">Median park access (%)</th>
+<th align="right">Park access IQR (percentage points)</th>
+<th align="right">Minimum park access (%)</th>
+<th align="right">Median poverty (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Manhattan</td>
+<td align="right">32</td>
+<td align="right">100.0</td>
+<td align="right">1.0</td>
+<td align="right">84.2</td>
+<td align="right">12.6</td>
+</tr>
+<tr class="even">
+<td align="left">Bronx</td>
+<td align="right">37</td>
+<td align="right">97.8</td>
+<td align="right">10.6</td>
+<td align="right">58.3</td>
+<td align="right">27.8</td>
+</tr>
+<tr class="odd">
+<td align="left">Brooklyn</td>
+<td align="right">53</td>
+<td align="right">90.8</td>
+<td align="right">16.8</td>
+<td align="right">44.0</td>
+<td align="right">17.3</td>
+</tr>
+<tr class="even">
+<td align="left">Queens</td>
+<td align="right">59</td>
+<td align="right">76.4</td>
+<td align="right">21.1</td>
+<td align="right">24.6</td>
+<td align="right">10.4</td>
+</tr>
+<tr class="odd">
+<td align="left">Staten Island</td>
+<td align="right">16</td>
+<td align="right">74.6</td>
+<td align="right">14.6</td>
+<td align="right">49.1</td>
+<td align="right">10.0</td>
+</tr>
+</tbody>
+</table>
+<p>Park accessibility varies considerably across NYC boroughs. Manhattan
+has the highest median park accessibility (100.0%), followed by the
+Bronx (97.8%) and Brooklyn (90.8%). Queens (76.4%) and Staten Island
+(74.6%) have the lowest median accessibility. The difference between
+Manhattan and Staten Island is approximately 25.4 percentage points,
+indicating substantial geographic variation in park proximity.</p>
+</div>
+<div id="park-access-by-neighborhood-poverty-level"
+class="section level3">
+<h3>Park access by neighborhood poverty level</h3>
+<p><strong>Table 12. Park accessibility by neighborhood poverty
+level.</strong></p>
+<pre class="r"><code>poverty_summary_df =
+  nta_df |&gt;
+  group_by(poverty_group) |&gt;
+  summarize(
+    n_nta = n(),
+    median_park = median(park_access_pct),
+    iqr_park = IQR(park_access_pct),
+    min_park = min(park_access_pct))
+
+poverty_summary_df |&gt;
+  rename(
+    `Poverty group` = poverty_group,
+    `Number of NTAs` = n_nta,
+    `Median park access (%)` = median_park,
+    `Park access IQR (percentage points)` = iqr_park,
+    `Minimum park access (%)` = min_park) |&gt;
+  knitr::kable(
+    digits = 1
+  )</code></pre>
+<table>
+<colgroup>
+<col width="14%" />
+<col width="13%" />
+<col width="20%" />
+<col width="31%" />
+<col width="20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Poverty group</th>
+<th align="right">Number of NTAs</th>
+<th align="right">Median park access (%)</th>
+<th align="right">Park access IQR (percentage points)</th>
+<th align="right">Minimum park access (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Low (&lt;10%)</td>
+<td align="right">52</td>
+<td align="right">82.6</td>
+<td align="right">28.1</td>
+<td align="right">24.6</td>
+</tr>
+<tr class="even">
+<td align="left">Medium (10-&lt;20%)</td>
+<td align="right">83</td>
+<td align="right">80.3</td>
+<td align="right">26.1</td>
+<td align="right">34.7</td>
+</tr>
+<tr class="odd">
+<td align="left">High (20-&lt;30%)</td>
+<td align="right">40</td>
+<td align="right">96.2</td>
+<td align="right">11.8</td>
+<td align="right">59.8</td>
+</tr>
+<tr class="even">
+<td align="left">Very high (30%+)</td>
+<td align="right">22</td>
+<td align="right">99.8</td>
+<td align="right">1.4</td>
+<td align="right">55.8</td>
+</tr>
+</tbody>
+</table>
+<p>Contrary to our initial expectation, neighborhoods with higher
+poverty levels generally have greater measured park accessibility. Among
+the 22 NTAs classified as very high poverty, 20 (90.9%) have park
+accessibility of at least 95%. However, the small number of NTAs and
+limited variation in accessibility within this group should be
+considered when interpreting these findings.</p>
+</div>
+<div id="distribution-of-park-access-across-boroughs-and-poverty-groups"
+class="section level3">
+<h3>Distribution of park access across boroughs and poverty groups</h3>
+<pre class="r"><code>set.seed(1)
+
+borough_plot =
+  nta_df |&gt;
+  mutate(borough = fct_reorder(borough, park_access_pct)) |&gt;
+  ggplot(aes(x = borough, y = park_access_pct)) +
+  geom_boxplot(
+    aes(fill = borough),
+    alpha = .7,
+    outlier.shape = NA) +
+  geom_jitter(width = .15, height = 0, alpha = .4) +
+  viridis::scale_fill_viridis(discrete = TRUE) +
+  labs(
+    x = &quot;Borough&quot;,
+    y = &quot;Park access (%)&quot;,
+    title = &quot;Park access by borough&quot;) +
+  theme_bw() +
+  theme(
+    axis.text.x = element_text(angle = 30, hjust = 1),
+    legend.position = &quot;none&quot;)
+
+poverty_plot =
+  nta_df |&gt;
+  ggplot(aes(x = poverty_group, y = park_access_pct)) +
+  geom_boxplot(
+    aes(fill = poverty_group),
+    alpha = .7,
+    outlier.shape = NA) +
+  geom_jitter(width = .15, height = 0, alpha = .4) +
+  viridis::scale_fill_viridis(discrete = TRUE) +
+  labs(
+    x = &quot;Neighborhood poverty level&quot;,
+    y = &quot;Park access (%)&quot;,
+    title = &quot;Park access by poverty level&quot;) +
+  theme_bw() +
+  theme(
+    axis.text.x = element_text(angle = 30, hjust = 1),
+    legend.position = &quot;none&quot;)
+
+borough_plot + poverty_plot</code></pre>
+<p><img src="report_files/figure-html/park_by_group_plot-1.png" alt="" width="100%" /></p>
+<p>The boxplots illustrate differences in both the level and
+distribution of park accessibility. Manhattan’s accessibility values are
+concentrated near 100%, whereas Queens and Staten Island exhibit lower
+accessibility and greater variation across neighborhoods.</p>
+<p>Park accessibility is also concentrated near 100% among
+very-high-poverty neighborhoods. This makes it difficult to distinguish
+between neighborhoods with high levels of accessibility. These
+distributions highlight the importance of examining variation within
+boroughs and poverty groups rather than relying solely on median
+values.</p>
+</div>
+<div id="association-between-neighborhood-poverty-and-park-access"
+class="section level3">
+<h3>Association between neighborhood poverty and park access</h3>
+<p>While the previous analysis compares categorical poverty groups, the
+following analysis examines poverty as a continuous variable to assess
+its relationship with park accessibility.</p>
+<p><strong>Table 13. Correlation between neighborhood poverty and park
+accessibility.</strong></p>
+<pre class="r"><code>park_poverty_cor =
+  nta_df |&gt;
+  summarize(
+    pearson_r = cor(poverty_pct, park_access_pct))
+
+park_poverty_cor |&gt;
+  rename(
+    `Pearson correlation (r)` = pearson_r) |&gt;
+  knitr::kable(
+    digits = 2
+  )</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th align="right">Pearson correlation (r)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">0.39</td>
+</tr>
+</tbody>
+</table>
+<pre class="r"><code>nta_df |&gt;
+  ggplot(aes(x = poverty_pct, y = park_access_pct)) +
+  geom_point(aes(color = borough), alpha = .6) +
+  geom_smooth(method = &quot;lm&quot;, se = TRUE, color = &quot;black&quot;) +
+  labs(
+    title = &quot;Neighborhood poverty and park accessibility&quot;,
+    subtitle = &quot;Each point represents one NYC neighborhood&quot;,
+    x = &quot;Residents below the federal poverty level (%)&quot;,
+    y = &quot;Park access (%)&quot;,
+    color = &quot;Borough&quot;,
+    caption = &quot;Sources: NYC EHDP, park access (2023) and poverty (2019–2023).&quot;) +
+  viridis::scale_color_viridis(discrete = TRUE) +
+  theme_bw() +
+  theme(legend.position = &quot;bottom&quot;)</code></pre>
+<p><img src="report_files/figure-html/park_poverty_scatter-1.png" alt="" width="100%" /></p>
+<p>The scatterplot and Pearson correlation coefficient (r = 0.39)
+indicate a moderate positive linear association between neighborhood
+poverty and park accessibility. Contrary to our initial hypothesis, NTAs
+with higher poverty rates tend to have greater measured park
+proximity.</p>
+<p>Differences in population density and urban development may partly
+explain this pattern. This possibility motivated the additional analysis
+below. Furthermore, greater proximity to parks does not necessarily
+indicate equitable access to high-quality, safe, or usable green
+spaces.</p>
+</div>
+<div id="summary-of-findings" class="section level3">
+<h3>Summary of findings</h3>
+<p>Overall, park accessibility is unevenly distributed across NYC
+neighborhoods, with substantial differences across boroughs. However,
+higher neighborhood poverty is not associated with lower measured park
+accessibility. These findings suggest that geographic and socioeconomic
+disparities in park proximity may follow different patterns. Park
+proximity alone may therefore be insufficient to capture broader
+inequalities in green space access.</p>
+</div>
+</div>
+<div id="q2-park-access-and-health-outcomes" class="section level2">
+<h2>Q2: Park access and health outcomes</h2>
+<p>This section examines the unadjusted associations between park
+accessibility and estimated adult prevalence of depression, current
+asthma, and high blood pressure across NYC neighborhoods.</p>
+<pre class="r"><code>health_long_df =
+  nta_df |&gt;
+  pivot_longer(
+    c(depression_pct, asthma_pct, hypertension_pct),
+    names_to = &quot;outcome&quot;,
+    values_to = &quot;prevalence&quot;) |&gt;
+  mutate(outcome = fct_recode(
+    fct_inorder(outcome),
+    &quot;Depression&quot; = &quot;depression_pct&quot;,
+    &quot;Current asthma&quot; = &quot;asthma_pct&quot;,
+    &quot;High blood pressure&quot; = &quot;hypertension_pct&quot;))</code></pre>
+<div id="association-between-park-access-and-health-outcomes"
+class="section level3">
+<h3>Association between park access and health outcomes</h3>
+<p>Each point represents one NTA, and the black line represents an
+unadjusted linear fit across all boroughs. The outcome panels use
+different vertical scales.</p>
+<pre class="r"><code>health_long_df |&gt;
+  ggplot(aes(x = park_access_pct, y = prevalence)) +
+  geom_point(aes(color = borough), alpha = .5) +
+  geom_smooth(method = &quot;lm&quot;, se = TRUE, color = &quot;black&quot;) +
+  facet_wrap(~ outcome, scales = &quot;free_y&quot;) +
+  labs(
+    title = &quot;Park access and adult health outcomes&quot;,
+    x = &quot;Park access (%)&quot;,
+    y = &quot;Estimated adult prevalence (%)&quot;,
+    color = &quot;Borough&quot;,
+    caption = &quot;Sources: NYC EHDP and CDC PLACES 2025.&quot;) +
+  viridis::scale_color_viridis(discrete = TRUE) +
+  theme_bw() +
+  theme(legend.position = &quot;bottom&quot;)</code></pre>
+<p><img src="report_files/figure-html/park_health_scatter-1.png" alt="" width="100%" /></p>
+<p>The scatterplots suggest that the relationship between park
+accessibility and health differs by outcome. Depression shows a positive
+association with park accessibility, high blood pressure shows a
+negative association, and current asthma shows a relatively weak
+relationship.</p>
+</div>
+<div id="correlation-analysis" class="section level3">
+<h3>Correlation analysis</h3>
+<p>Pearson correlation coefficients are calculated to summarize the
+direction and strength of the linear relationships between park
+accessibility, poverty, and each health outcome.</p>
+<p><strong>Table 14. Pearson correlations between park accessibility,
+poverty, and health outcomes.</strong></p>
+<pre class="r"><code>cor_df =
+  health_long_df |&gt;
+  group_by(outcome) |&gt;
+  summarize(
+    pearson_park = cor(park_access_pct, prevalence),
+    pearson_poverty = cor(poverty_pct, prevalence))
+
+cor_df |&gt;
+  rename(
+    `Health outcome` = outcome,
+    `Park access (r)` = pearson_park,
+    `Poverty (r)` = pearson_poverty) |&gt;
+  knitr::kable(
+    digits = 2
+  )</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th align="left">Health outcome</th>
+<th align="right">Park access (r)</th>
+<th align="right">Poverty (r)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Depression</td>
+<td align="right">0.51</td>
+<td align="right">0.26</td>
+</tr>
+<tr class="even">
+<td align="left">Current asthma</td>
+<td align="right">0.10</td>
+<td align="right">0.59</td>
+</tr>
+<tr class="odd">
+<td align="left">High blood pressure</td>
+<td align="right">-0.29</td>
+<td align="right">0.38</td>
+</tr>
+</tbody>
+</table>
+<p>Park accessibility is positively correlated with depression (r =
+0.51) and negatively correlated with high blood pressure (r = -0.29).
+Current asthma is weakly correlated with park accessibility (r = 0.1)
+but has a stronger positive correlation with poverty (r = 0.59). These
+findings suggest that socioeconomic characteristics may contribute to
+the observed health patterns.</p>
+</div>
+<div id="exploratory-linear-regression" class="section level3">
+<h3>Exploratory linear regression</h3>
+<p>Simple linear regression models quantify the unadjusted associations
+between park accessibility and each health outcome. Park accessibility
+is divided by 10 so that coefficients represent differences in estimated
+prevalence per 10-percentage-point increase in park accessibility.</p>
+<p><strong>Table 15. Unadjusted differences in health outcome prevalence
+per 10-percentage-point higher park accessibility.</strong></p>
+<pre class="r"><code>health_models_df =
+  health_long_df |&gt;
+  mutate(park_access_10 = park_access_pct / 10) |&gt;
+  nest(data = -outcome) |&gt;
+  mutate(
+    fit = map(data, \(df) lm(prevalence ~ park_access_10, data = df)),
+    results = map(fit, broom::tidy)) |&gt;
+  select(outcome, results) |&gt;
+  unnest(results) |&gt;
+  filter(term == &quot;park_access_10&quot;)
+
+health_models_df |&gt;
+  select(outcome, estimate, std.error) |&gt;
+  rename(
+    `Health outcome` = outcome,
+    `Difference in prevalence (percentage points)` = estimate,
+    `Standard error (percentage points)` = std.error) |&gt;
+  knitr::kable(
+    digits = 2
+  )</code></pre>
+<table>
+<colgroup>
+<col width="20%" />
+<col width="45%" />
+<col width="35%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Health outcome</th>
+<th align="right">Difference in prevalence (percentage points)</th>
+<th align="right">Standard error (percentage points)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Depression</td>
+<td align="right">0.65</td>
+<td align="right">0.08</td>
+</tr>
+<tr class="even">
+<td align="left">Current asthma</td>
+<td align="right">0.09</td>
+<td align="right">0.06</td>
+</tr>
+<tr class="odd">
+<td align="left">High blood pressure</td>
+<td align="right">-0.96</td>
+<td align="right">0.23</td>
+</tr>
+</tbody>
+</table>
+<p>For each 10-percentage-point higher park accessibility, estimated
+depression prevalence differs by 0.65 percentage points, current asthma
+prevalence by 0.09 percentage points, and high blood pressure prevalence
+by -0.96 percentage points. These estimates are unadjusted and should
+not be interpreted causally.</p>
+</div>
+<div id="health-outcomes-by-park-access-quartile"
+class="section level3">
+<h3>Health outcomes by park access quartile</h3>
+<p>The following table presents mean NTA-level prevalence across park
+accessibility quartiles. Each NTA contributes equally, regardless of
+population size.</p>
+<p><strong>Table 16. Mean neighborhood health outcome prevalence by park
+accessibility quartile.</strong></p>
+<pre class="r"><code>health_long_df |&gt;
+  group_by(park_quartile, outcome) |&gt;
+  summarize(
+    mean_prevalence = mean(prevalence),
+    .groups = &quot;drop&quot;) |&gt;
+  pivot_wider(
+    names_from = outcome,
+    values_from = mean_prevalence) |&gt;
+  rename(
+    `Park access quartile` = park_quartile,
+    `Depression (%)` = Depression,
+    `Current asthma (%)` = `Current asthma`,
+    `High blood pressure (%)` = `High blood pressure`) |&gt;
+  knitr::kable(
+    digits = 1
+  )</code></pre>
+<table>
+<colgroup>
+<col width="26%" />
+<col width="18%" />
+<col width="24%" />
+<col width="30%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Park access quartile</th>
+<th align="right">Depression (%)</th>
+<th align="right">Current asthma (%)</th>
+<th align="right">High blood pressure (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Q1 (lowest)</td>
+<td align="right">14.9</td>
+<td align="right">10.1</td>
+<td align="right">32.7</td>
+</tr>
+<tr class="even">
+<td align="left">Q2</td>
+<td align="right">15.2</td>
+<td align="right">9.8</td>
+<td align="right">30.9</td>
+</tr>
+<tr class="odd">
+<td align="left">Q3</td>
+<td align="right">16.6</td>
+<td align="right">10.4</td>
+<td align="right">29.5</td>
+</tr>
+<tr class="even">
+<td align="left">Q4 (highest)</td>
+<td align="right">18.1</td>
+<td align="right">10.7</td>
+<td align="right">29.1</td>
+</tr>
+</tbody>
+</table>
+<p>Comparing prevalence across park accessibility quartiles provides a
+complementary descriptive assessment of the continuous associations.
+However, because many NTAs have accessibility close to 100%,
+neighborhoods in the upper quartiles may have similar levels of
+access.</p>
+</div>
+<div id="health-outcomes-by-poverty-level" class="section level3">
+<h3>Health outcomes by poverty level</h3>
+<p><strong>Table 17. Mean neighborhood health outcome prevalence by
+poverty level.</strong></p>
+<pre class="r"><code>health_long_df |&gt;
+  group_by(poverty_group, outcome) |&gt;
+  summarize(
+    mean_prevalence = mean(prevalence),
+    .groups = &quot;drop&quot;) |&gt;
+  pivot_wider(
+    names_from = outcome,
+    values_from = mean_prevalence) |&gt;
+  rename(
+    `Poverty group` = poverty_group,
+    `Depression (%)` = Depression,
+    `Current asthma (%)` = `Current asthma`,
+    `High blood pressure (%)` = `High blood pressure`) |&gt;
+  knitr::kable(
+    digits = 1
+  )</code></pre>
+<table>
+<colgroup>
+<col width="22%" />
+<col width="20%" />
+<col width="25%" />
+<col width="32%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Poverty group</th>
+<th align="right">Depression (%)</th>
+<th align="right">Current asthma (%)</th>
+<th align="right">High blood pressure (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Low (&lt;10%)</td>
+<td align="right">16.2</td>
+<td align="right">9.4</td>
+<td align="right">28.5</td>
+</tr>
+<tr class="even">
+<td align="left">Medium (10-&lt;20%)</td>
+<td align="right">15.7</td>
+<td align="right">9.9</td>
+<td align="right">29.8</td>
+</tr>
+<tr class="odd">
+<td align="left">High (20-&lt;30%)</td>
+<td align="right">16.5</td>
+<td align="right">10.9</td>
+<td align="right">32.4</td>
+</tr>
+<tr class="even">
+<td align="left">Very high (30%+)</td>
+<td align="right">17.8</td>
+<td align="right">12.1</td>
+<td align="right">35.1</td>
+</tr>
+</tbody>
+</table>
+<p>Neighborhood poverty shows a positive overall association with all
+three health outcomes, particularly current asthma. This highlights the
+importance of considering poverty when examining the relationship
+between park accessibility and health.</p>
+</div>
+<div id="summary-of-findings-1" class="section level3">
+<h3>Summary of findings</h3>
+<p>The unadjusted associations between park accessibility and health
+outcomes are not consistent across outcomes. Neighborhood socioeconomic
+and demographic differences may contribute to these patterns, motivating
+further analysis adjusting for poverty.</p>
+</div>
+</div>
+<div id="q3-a-first-look-at-the-role-of-poverty" class="section level2">
+<h2>Q3: A first look at the role of poverty</h2>
+<p>To explore the potential role of poverty, we examine the relationship
+between park accessibility and health outcomes within poverty groups
+before fitting adjusted regression models.</p>
+<div id="association-between-park-access-and-health-by-poverty-level"
+class="section level3">
+<h3>Association between park access and health by poverty level</h3>
+<pre class="r"><code>health_long_df |&gt;
+  ggplot(aes(
+    x = park_access_pct,
+    y = prevalence,
+    color = poverty_group)) +
+  geom_point(alpha = .4) +
+  geom_smooth(method = &quot;lm&quot;, se = FALSE) +
+  facet_wrap(~ outcome, scales = &quot;free_y&quot;) +
+  labs(
+    title = &quot;Park access and health by neighborhood poverty level&quot;,
+    x = &quot;Park access (%)&quot;,
+    y = &quot;Estimated adult prevalence (%)&quot;,
+    color = &quot;Poverty group&quot;,
+    caption = &quot;Sources: NYC EHDP and CDC PLACES 2025.&quot;) +
+  viridis::scale_color_viridis(discrete = TRUE) +
+  theme_bw() +
+  theme(legend.position = &quot;bottom&quot;)</code></pre>
+<p><img src="report_files/figure-html/stratified_scatter-1.png" alt="" width="100%" /></p>
+<p>The fitted relationships vary across poverty groups. These
+differences may reflect confounding, effect modification, or differences
+in the distribution of park accessibility. Stratified plots alone cannot
+distinguish between these explanations.</p>
+</div>
+<div id="variation-in-park-accessibility-within-poverty-groups"
+class="section level3">
+<h3>Variation in park accessibility within poverty groups</h3>
+<p><strong>Table 18. Variation in park accessibility within neighborhood
+poverty groups.</strong></p>
+<pre class="r"><code>nta_df |&gt;
+  group_by(poverty_group) |&gt;
+  summarize(
+    n_nta = n(),
+    median_park = median(park_access_pct),
+    sd_park = sd(park_access_pct),
+    min_park = min(park_access_pct),
+    max_park = max(park_access_pct)) |&gt;
+  rename(
+    `Poverty group` = poverty_group,
+    `Number of NTAs` = n_nta,
+    `Median access (%)` = median_park,
+    `SD (percentage points)` = sd_park,
+    `Minimum access (%)` = min_park,
+    `Maximum access (%)` = max_park) |&gt;
+  knitr::kable(
+    digits = 1
+  )</code></pre>
+<table>
+<colgroup>
+<col width="15%" />
+<col width="13%" />
+<col width="16%" />
+<col width="20%" />
+<col width="17%" />
+<col width="17%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Poverty group</th>
+<th align="right">Number of NTAs</th>
+<th align="right">Median access (%)</th>
+<th align="right">SD (percentage points)</th>
+<th align="right">Minimum access (%)</th>
+<th align="right">Maximum access (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Low (&lt;10%)</td>
+<td align="right">52</td>
+<td align="right">82.6</td>
+<td align="right">18.9</td>
+<td align="right">24.6</td>
+<td align="right">100</td>
+</tr>
+<tr class="even">
+<td align="left">Medium (10-&lt;20%)</td>
+<td align="right">83</td>
+<td align="right">80.3</td>
+<td align="right">16.3</td>
+<td align="right">34.7</td>
+<td align="right">100</td>
+</tr>
+<tr class="odd">
+<td align="left">High (20-&lt;30%)</td>
+<td align="right">40</td>
+<td align="right">96.2</td>
+<td align="right">10.7</td>
+<td align="right">59.8</td>
+<td align="right">100</td>
+</tr>
+<tr class="even">
+<td align="left">Very high (30%+)</td>
+<td align="right">22</td>
+<td align="right">99.8</td>
+<td align="right">9.4</td>
+<td align="right">55.8</td>
+<td align="right">100</td>
+</tr>
+</tbody>
+</table>
+<p>Among the 22 very-high-poverty NTAs, 20 (90.9%) have park
+accessibility of at least 95%. This limited variation makes the fitted
+slopes sensitive to a small number of lower-access neighborhoods.</p>
+</div>
+<div id="summary-of-findings-2" class="section level3">
+<h3>Summary of findings</h3>
+<p>Poverty may contribute to the observed associations between park
+accessibility and health outcomes. However, adjusted regression models
+are needed to assess whether the associations persist after accounting
+for neighborhood poverty.</p>
+</div>
+</div>
+</div>
+<div id="additional-analysis" class="section level1">
+<h1>Additional Analysis</h1>
+<div id="rationale-for-additional-analysis" class="section level2">
+<h2>Rationale for Additional Analysis</h2>
+<p>Following our preliminary exploratory analysis, we observed several
+associations that were inconsistent with our initial hypotheses. In
+particular, greater park accessibility was positively correlated with
+depression prevalence, while its association with current asthma was
+relatively weak.</p>
+<p>These findings prompted us to investigate additional
+neighborhood-level characteristics that may contribute to the observed
+associations.</p>
+<p>Since our analysis uses crude CDC PLACES prevalence estimates rather
+than age-adjusted estimates, we considered age composition as an
+additional potential confounder, particularly for hypertension. We also
+considered population density because densely populated neighborhoods
+may have greater proximity to parks while experiencing different
+environmental and social conditions associated with health outcomes.</p>
+<p>Therefore, we expanded our exploratory analytical framework to
+include age composition and population density as additional covariates
+alongside neighborhood poverty.</p>
+</div>
+<div id="additional-data-sources" class="section level2">
+<h2>Additional Data Sources</h2>
+<p>Two additional datasets were collected to construct the age
+composition and population density covariates.</p>
+<p><strong>Table 19. Additional data sources and reference
+periods.</strong></p>
+<table>
+<colgroup>
+<col width="20%" />
+<col width="20%" />
+<col width="20%" />
+<col width="20%" />
+<col width="20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Dataset</th>
+<th align="left">Source</th>
+<th align="left">Period</th>
+<th align="left">Geography</th>
+<th align="left">Variables Used</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">ACS Table B01001: Sex by Age</td>
+<td align="left"><a
+href="https://data.census.gov/table/ACSDT5Y2023.B01001">U.S. Census
+Bureau</a></td>
+<td align="left">2019–2023</td>
+<td align="left">Census tract</td>
+<td align="left">Total population, population aged 18+, and population
+aged 65+</td>
+</tr>
+<tr class="even">
+<td align="left">Census Tracts Gazetteer File</td>
+<td align="left"><a
+href="https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.2023.html">U.S.
+Census Bureau</a></td>
+<td align="left">2023</td>
+<td align="left">Census tract</td>
+<td align="left">Census tract GEOID and land area</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Assessment of Additional Datasets</strong></p>
+<ul>
+<li><p><strong>ACS Table B01001:</strong> This dataset provides census
+tract-level population estimates by age and sex. We use this dataset to
+calculate the percentage of adults aged 65 years and older and obtain
+total population estimates for calculating population density.</p></li>
+<li><p><strong>Census Tracts Gazetteer File:</strong> This dataset
+provides geographic information for census tracts, including land and
+water area. We use land area together with ACS population estimates to
+calculate population density.</p></li>
+<li><p><strong>Geography:</strong> Both datasets are available at the
+census tract level. We use the existing 2020 census tract-to-NTA
+crosswalk to aggregate the additional variables to the NTA
+level.</p></li>
+<li><p><strong>Timing:</strong> The additional datasets are consistent
+with the approximate reference periods of the original
+datasets.</p></li>
+</ul>
+<p>Both datasets were manually downloaded on December 5, 2026, and
+stored in <code>data/raw/</code>. The original raw files are preserved
+without modification, and all subsequent data cleaning and
+transformations are performed in R.</p>
+</div>
+<div id="document-additional-raw-data" class="section level2">
+<h2>Document Additional Raw Data</h2>
+<p><strong>Table 20. Additional raw data sources.</strong></p>
+<pre class="r"><code>additional_source_df =
+  tribble(
+    ~file, ~url,
+    &quot;ACSDT5Y2023.B01001-Data.csv&quot;,
+    &quot;https://data.census.gov/table/ACSDT5Y2023.B01001&quot;,
+    &quot;2023_gaz_tracts_36.txt&quot;,
+    &quot;https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2023_Gazetteer/2023_gaz_tracts_36.txt&quot;)
+
+additional_source_df |&gt;
+  rename(`Raw file` = file, Source = url) |&gt;
+  knitr::kable()</code></pre>
+<table>
+<colgroup>
+<col width="22%" />
+<col width="77%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Raw file</th>
+<th align="left">Source</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">ACSDT5Y2023.B01001-Data.csv</td>
+<td align="left"><a
+href="https://data.census.gov/table/ACSDT5Y2023.B01001"
+class="uri">https://data.census.gov/table/ACSDT5Y2023.B01001</a></td>
+</tr>
+<tr class="even">
+<td align="left">2023_gaz_tracts_36.txt</td>
+<td align="left"><a
+href="https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2023_Gazetteer/2023_gaz_tracts_36.txt"
+class="uri">https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2023_Gazetteer/2023_gaz_tracts_36.txt</a></td>
+</tr>
+</tbody>
+</table>
+<pre class="r"><code>full_source_manifest_df =
+  bind_rows(source_manifest_df, additional_source_df)
+
+write_csv(full_source_manifest_df,
+          &quot;data/clean/full_source_manifest.csv&quot;)</code></pre>
+<p>The source table records the filenames and locations of the
+additional inputs. Previously recorded checksums are retained in the
+original manifest; checksums are not calculated for the new inputs in
+this simplified analysis.</p>
+</div>
+<div id="import-and-clean-acs-population-data" class="section level2">
+<h2>Import and Clean ACS Population Data</h2>
+<p>The ACS dataset contains population estimates by age and sex. We
+retain the relevant population variables to calculate total population,
+adult population aged 18 years and older, and population aged 65 years
+and older for each census tract.</p>
+<p><strong>Table 21. ACS population data completeness.</strong></p>
+<pre class="r"><code>acs_age_df =
+  read_csv(
+    &quot;data/raw/ACSDT5Y2023.B01001-Data.csv&quot;,
+    col_types = cols(GEO_ID = col_character())) |&gt;
+  filter(str_detect(GEO_ID, &quot;^1400000US[0-9]{11}$&quot;)) |&gt;
+  mutate(tract_geoid = str_sub(GEO_ID, -11)) |&gt;
+  select(tract_geoid,
+    B01001_001E, B01001_003E, B01001_004E, B01001_005E, B01001_006E,
+    B01001_027E, B01001_028E, B01001_029E, B01001_030E, B01001_020E,
+    B01001_021E, B01001_022E, B01001_023E, B01001_024E, B01001_025E,
+    B01001_044E, B01001_045E, B01001_046E, B01001_047E, B01001_048E,
+    B01001_049E) |&gt;
+  mutate(across(B01001_001E:B01001_049E, as.numeric)) |&gt;
+  mutate(
+    total_pop = B01001_001E,
+    pop_under18 =
+      B01001_003E + B01001_004E + B01001_005E + B01001_006E + B01001_027E +
+      B01001_028E + B01001_029E + B01001_030E,
+    acs_adult_pop = total_pop - pop_under18,
+    pop_age65plus =
+      B01001_020E + B01001_021E + B01001_022E + B01001_023E + B01001_024E +
+      B01001_025E + B01001_044E + B01001_045E + B01001_046E + B01001_047E +
+      B01001_048E + B01001_049E) |&gt;
+  select(tract_geoid, total_pop, acs_adult_pop, pop_age65plus)
+
+acs_age_df |&gt;
+  summarize(
+    n_tracts = n(),
+    missing_total_pop = sum(is.na(total_pop)),
+    missing_adult_pop = sum(is.na(acs_adult_pop)),
+    missing_age65plus = sum(is.na(pop_age65plus))) |&gt;
+  rename(`Tract records` = n_tracts,
+         `Missing total population` = missing_total_pop,
+         `Missing adult population` = missing_adult_pop,
+         `Missing age 65+ population` = missing_age65plus) |&gt;
+  knitr::kable()</code></pre>
+<table>
+<colgroup>
+<col width="15%" />
+<col width="27%" />
+<col width="27%" />
+<col width="29%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="right">Tract records</th>
+<th align="right">Missing total population</th>
+<th align="right">Missing adult population</th>
+<th align="right">Missing age 65+ population</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">2327</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+</tr>
+</tbody>
+</table>
+<p>The ACS data contain 2,327 census tract records, with no missing
+values in the three population measures used in this analysis.</p>
+</div>
+<div id="import-and-clean-census-tract-land-area-data"
+class="section level2">
+<h2>Import and Clean Census Tract Land Area Data</h2>
+<p>The 2023 Census Gazetteer dataset contains geographic information for
+census tracts across New York State. We retain the census tract
+identifier and land area measured in square meters. Water area is
+excluded because population density is calculated using land area.</p>
+<p><strong>Table 22. Example census tract land area
+records.</strong></p>
+<pre class="r"><code># Import the Census Tracts Gazetteer File from the U.S. Census Bureau.
+tract_area_df =
+  read_delim(
+    &quot;data/raw/2023_gaz_tracts_36.txt&quot;,
+    delim = &quot;\t&quot;,
+    col_types = cols(GEOID = col_character())
+  ) |&gt;
+
+  # Standardize column names.
+  janitor::clean_names() |&gt;
+
+  # Retain census tract identifiers and land area.
+  select(
+    tract_geoid = geoid,
+    land_area_m2 = aland
+  ) |&gt;
+
+  # Retain census tracts belonging to the five NYC counties.
+  filter(
+    str_sub(tract_geoid, 1, 5) %in%
+      c(&quot;36005&quot;, &quot;36047&quot;, &quot;36061&quot;, &quot;36081&quot;, &quot;36085&quot;)
+  )
+
+# Inspect the first six observations.
+tract_area_df |&gt;
+  head() |&gt;
+  knitr::kable()</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th align="left">tract_geoid</th>
+<th align="right">land_area_m2</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">36005000100</td>
+<td align="right">1677210</td>
+</tr>
+<tr class="even">
+<td align="left">36005000200</td>
+<td align="right">448105</td>
+</tr>
+<tr class="odd">
+<td align="left">36005000400</td>
+<td align="right">775416</td>
+</tr>
+<tr class="even">
+<td align="left">36005001600</td>
+<td align="right">485078</td>
+</tr>
+<tr class="odd">
+<td align="left">36005001901</td>
+<td align="right">205007</td>
+</tr>
+<tr class="even">
+<td align="left">36005001902</td>
+<td align="right">469741</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Table 23. Land area data completeness.</strong></p>
+<pre class="r"><code># Check the number of census tracts and missing land area values.
+tract_area_df |&gt;
+  summarize(
+    n_tracts = n(),
+    n_unique_tracts = n_distinct(tract_geoid),
+    missing_land_area = sum(is.na(land_area_m2))
+  ) |&gt;
+  knitr::kable()</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th align="right">n_tracts</th>
+<th align="right">n_unique_tracts</th>
+<th align="right">missing_land_area</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">2327</td>
+<td align="right">2327</td>
+<td align="right">0</td>
+</tr>
+</tbody>
+</table>
+<p>The land area data contain 2,327 unique NYC census tracts, with no
+missing land area values.</p>
+</div>
+<div id="validate-geographic-identifiers" class="section level2">
+<h2>Validate Geographic Identifiers</h2>
+<p>Before joining the datasets, we verify that census tract identifiers
+are unique to prevent duplication during data integration.</p>
+<p><strong>Table 24. Census tract identifier validation.</strong></p>
+<pre class="r"><code># Compare the number of observations and unique census tracts.
+tibble(
+  dataset = c(&quot;ACS&quot;, &quot;Gazetteer&quot;, &quot;Crosswalk&quot;),
+  n_tracts = c(
+    nrow(acs_age_df),
+    nrow(tract_area_df),
+    nrow(crosswalk_df)
+  ),
+  n_unique_tracts = c(
+    n_distinct(acs_age_df$tract_geoid),
+    n_distinct(tract_area_df$tract_geoid),
+    n_distinct(crosswalk_df$tract_geoid)
+  )
+) |&gt;
+  mutate(n_duplicates = n_tracts - n_unique_tracts) |&gt;
+  rename(Dataset = dataset, `Tract records` = n_tracts,
+         `Unique tracts` = n_unique_tracts, `Duplicate records` = n_duplicates) |&gt;
+  knitr::kable()</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th align="left">Dataset</th>
+<th align="right">Tract records</th>
+<th align="right">Unique tracts</th>
+<th align="right">Duplicate records</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">ACS</td>
+<td align="right">2327</td>
+<td align="right">2327</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">Gazetteer</td>
+<td align="right">2327</td>
+<td align="right">2327</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td align="left">Crosswalk</td>
+<td align="right">2327</td>
+<td align="right">2327</td>
+<td align="right">0</td>
+</tr>
+</tbody>
+</table>
+<pre class="r"><code># Stop the analysis if duplicated geographic identifiers are detected.
+if (nrow(acs_age_df) != n_distinct(acs_age_df$tract_geoid) |
+    nrow(tract_area_df) != n_distinct(tract_area_df$tract_geoid) |
+    nrow(crosswalk_df) != n_distinct(crosswalk_df$tract_geoid)) {
+  stop(&quot;Duplicate census tract identifiers found.&quot;)
+}</code></pre>
+<p>All three datasets contain 2,327 unique tract identifiers, with no
+duplicate records.</p>
+</div>
+<div id="combine-additional-census-tract-data" class="section level2">
+<h2>Combine Additional Census Tract Data</h2>
+<p>Both additional datasets are measured at the census tract level. We
+use the existing census tract-to-NTA crosswalk to assign population and
+land area information to their corresponding NTAs and retain the
+residential NTAs included in our original analytical dataset.</p>
+<p><strong>Table 25. Completeness after joining demographic
+data.</strong></p>
+<pre class="r"><code># Join population and land area data to the existing crosswalk.
+tract_demographic_df =
+  crosswalk_df |&gt;
+  left_join(acs_age_df, by = &quot;tract_geoid&quot;) |&gt;
+  left_join(tract_area_df, by = &quot;tract_geoid&quot;) |&gt;
+
+  # Retain NTAs included in the preliminary analysis.
+  filter(nta_id %in% nta_df$nta_id)
+
+# Check for missing information before aggregation.
+tract_demographic_df |&gt;
+  summarize(
+    n_tracts = n(),
+    missing_population = sum(is.na(total_pop)),
+    missing_adult_pop = sum(is.na(acs_adult_pop)),
+    missing_age65 = sum(is.na(pop_age65plus)),
+    missing_land_area = sum(is.na(land_area_m2))
+  ) |&gt;
+  knitr::kable()</code></pre>
+<table>
+<colgroup>
+<col width="11%" />
+<col width="24%" />
+<col width="23%" />
+<col width="17%" />
+<col width="23%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="right">n_tracts</th>
+<th align="right">missing_population</th>
+<th align="right">missing_adult_pop</th>
+<th align="right">missing_age65</th>
+<th align="right">missing_land_area</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">2255</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+</tr>
+</tbody>
+</table>
+<p>After restricting the data to the NTAs in our study, 2,255 census
+tracts remained. None had missing population or land area values. This
+includes tracts without PLACES estimates, since the new covariates
+describe the entire neighborhood.</p>
+</div>
+<div id="aggregate-demographic-data-to-ntas" class="section level2">
+<h2>Aggregate Demographic Data to NTAs</h2>
+<p>If any required tract population or land-area value is missing, the
+corresponding NTA total is retained as missing rather than treating the
+missing tract as zero.</p>
+<p>Population counts and land areas are aggregated from census tracts to
+NTAs to maintain consistency with the geographic level of our original
+analysis. Population counts and land areas are summed before calculating
+percentages and densities to account for differences in census tract
+population and size.</p>
+<p>Age composition is defined as the percentage of adults aged 65 years
+and older among all adults aged 18 years and older.</p>
+<p>$$ = {} $$</p>
+<p>Population density is defined as the total population, including
+children, divided by land area in square kilometers.</p>
+<p>$$ = {^2} $$</p>
+<p><strong>Table 26. Example aggregated NTA demographic
+records.</strong></p>
+<pre class="r"><code># Aggregate census tract population counts and land area to NTAs.
+nta_demographic_df =
+  tract_demographic_df |&gt;
+  group_by(nta_id) |&gt;
+  summarize(
+    total_pop = sum(total_pop),
+    acs_adult_pop = sum(acs_adult_pop),
+    pop_age65plus = sum(pop_age65plus),
+
+    # Convert land area from square meters to square kilometers.
+    land_area_km2 = sum(land_area_m2) / 1000000,
+    .groups = &quot;drop&quot;
+  ) |&gt;
+
+  # Calculate the percentage of adults aged 65 years and older.
+  mutate(
+    pct_age65plus = case_when(
+      acs_adult_pop &gt; 0 ~ 100 * pop_age65plus / acs_adult_pop
+    ),
+
+    # Calculate population density in people per square kilometer.
+    population_density = case_when(
+      land_area_km2 &gt; 0 ~ total_pop / land_area_km2
+    )
+  )
+
+# Inspect the aggregated NTA-level demographic dataset.
+nta_demographic_df |&gt;
+  head() |&gt;
+  knitr::kable(digits = 2)</code></pre>
+<table>
+<colgroup>
+<col width="7%" />
+<col width="10%" />
+<col width="15%" />
+<col width="15%" />
+<col width="15%" />
+<col width="15%" />
+<col width="20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">nta_id</th>
+<th align="right">total_pop</th>
+<th align="right">acs_adult_pop</th>
+<th align="right">pop_age65plus</th>
+<th align="right">land_area_km2</th>
+<th align="right">pct_age65plus</th>
+<th align="right">population_density</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">BK0101</td>
+<td align="right">39227</td>
+<td align="right">34044</td>
+<td align="right">3680</td>
+<td align="right">3.30</td>
+<td align="right">10.81</td>
+<td align="right">11897.58</td>
+</tr>
+<tr class="even">
+<td align="left">BK0102</td>
+<td align="right">66064</td>
+<td align="right">53621</td>
+<td align="right">4064</td>
+<td align="right">2.66</td>
+<td align="right">7.58</td>
+<td align="right">24798.92</td>
+</tr>
+<tr class="odd">
+<td align="left">BK0103</td>
+<td align="right">46005</td>
+<td align="right">23987</td>
+<td align="right">4111</td>
+<td align="right">1.41</td>
+<td align="right">17.14</td>
+<td align="right">32557.97</td>
+</tr>
+<tr class="even">
+<td align="left">BK0104</td>
+<td align="right">51706</td>
+<td align="right">43377</td>
+<td align="right">6761</td>
+<td align="right">4.87</td>
+<td align="right">15.59</td>
+<td align="right">10626.39</td>
+</tr>
+<tr class="odd">
+<td align="left">BK0201</td>
+<td align="right">24936</td>
+<td align="right">20962</td>
+<td align="right">4407</td>
+<td align="right">0.93</td>
+<td align="right">21.02</td>
+<td align="right">26825.02</td>
+</tr>
+<tr class="even">
+<td align="left">BK0202</td>
+<td align="right">40031</td>
+<td align="right">33388</td>
+<td align="right">3427</td>
+<td align="right">2.21</td>
+<td align="right">10.26</td>
+<td align="right">18151.13</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="create-the-updated-analytical-dataset" class="section level2">
+<h2>Create the Updated Analytical Dataset</h2>
+<p>The newly calculated age composition and population density variables
+are joined to the original NTA-level analytical dataset. A separate
+dataset is created to preserve the original dataset used in the
+preliminary exploratory analysis.</p>
+<p><strong>Table 27. Expanded analytical dataset
+completeness.</strong></p>
+<pre class="r"><code># Add age composition and population density to the original dataset.
+nta_regression_df =
+  nta_df |&gt;
+  left_join(
+    nta_demographic_df |&gt;
+      select(
+        nta_id,
+        pct_age65plus,
+        population_density
+      ),
+    by = &quot;nta_id&quot;
+  )
+
+# Verify that the join did not duplicate or remove NTAs.
+if (nrow(nta_regression_df) != nrow(nta_df) |
+    nrow(nta_regression_df) != n_distinct(nta_regression_df$nta_id)) {
+  stop(&quot;Check NTA identifiers and joins.&quot;)
+}
+
+# Check the dimensions and completeness of the updated dataset.
+nta_regression_df |&gt;
+  summarize(
+    n_nta = n(),
+    n_variables = ncol(nta_regression_df),
+    missing_age = sum(is.na(pct_age65plus)),
+    missing_density = sum(is.na(population_density))
+  ) |&gt;
+  knitr::kable()</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th align="right">n_nta</th>
+<th align="right">n_variables</th>
+<th align="right">missing_age</th>
+<th align="right">missing_density</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">197</td>
+<td align="right">16</td>
+<td align="right">0</td>
+<td align="right">0</td>
+</tr>
+</tbody>
+</table>
+<p>The updated analytical dataset contains 197 NTAs and 16 variables.
+Age composition and population density were available for all 197
+NTAs.</p>
+</div>
+<div id="export-updated-analytical-dataset" class="section level2">
+<h2>Export Updated Analytical Dataset</h2>
+<pre class="r"><code># Export the updated analytical dataset for the regression analysis.
+write_csv(
+  nta_regression_df,
+  &quot;data/clean/nta_regression.csv&quot;
+)</code></pre>
+</div>
+<div id="exploratory-analysis-of-additional-covariates"
+class="section level2">
+<h2>Exploratory analysis of additional covariates</h2>
+<p><strong>Table 28. Distribution of additional neighborhood
+characteristics.</strong></p>
+<pre class="r"><code>demographic_long_df =
+  nta_regression_df |&gt;
+  select(pct_age65plus, population_density) |&gt;
+  pivot_longer(everything(), names_to = &quot;variable&quot;, values_to = &quot;value&quot;) |&gt;
+  mutate(variable = fct_recode(factor(variable),
+         &quot;Adults aged 65+ (%)&quot; = &quot;pct_age65plus&quot;,
+         &quot;Population density (people/km²)&quot; = &quot;population_density&quot;)) |&gt;
+  drop_na(value)
+
+demographic_long_df |&gt;
+  group_by(variable) |&gt;
+  summarize(n = n(), mean = mean(value), sd = sd(value),
+            median = median(value), min = min(value), max = max(value)) |&gt;
+  rename(Measure = variable, `Number of NTAs` = n, Mean = mean,
+         SD = sd, Median = median, Minimum = min, Maximum = max) |&gt;
+  knitr::kable(digits = 1)</code></pre>
+<table>
+<colgroup>
+<col width="36%" />
+<col width="17%" />
+<col width="9%" />
+<col width="9%" />
+<col width="9%" />
+<col width="9%" />
+<col width="9%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Measure</th>
+<th align="right">Number of NTAs</th>
+<th align="right">Mean</th>
+<th align="right">SD</th>
+<th align="right">Median</th>
+<th align="right">Minimum</th>
+<th align="right">Maximum</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Adults aged 65+ (%)</td>
+<td align="right">197</td>
+<td align="right">20.4</td>
+<td align="right">5.8</td>
+<td align="right">19.6</td>
+<td align="right">6.0</td>
+<td align="right">39.3</td>
+</tr>
+<tr class="even">
+<td align="left">Population density (people/km²)</td>
+<td align="right">197</td>
+<td align="right">18244.2</td>
+<td align="right">10969.1</td>
+<td align="right">15901.4</td>
+<td align="right">1421.1</td>
+<td align="right">61844.2</td>
+</tr>
+</tbody>
+</table>
+<p>The median proportion of adults aged 65 or older was 19.6%, ranging
+from 6.0% to 39.3%. Median population density was 15,901 people per km²,
+ranging from 1,421 to 61,844 people per km². These are unweighted
+neighborhood summaries.</p>
+<pre class="r"><code>demographic_long_df |&gt;
+  ggplot(aes(x = value)) +
+  geom_histogram(bins = 25, fill = &quot;steelblue&quot;, color = &quot;white&quot;) +
+  facet_wrap(~ variable, scales = &quot;free_x&quot;) +
+  labs(title = &quot;Distribution of additional neighborhood characteristics&quot;,
+       x = NULL, y = &quot;Number of NTAs&quot;)</code></pre>
+<p><img src="report_files/figure-html/additional_distribution_plot-1.png" alt="" width="100%" /></p>
+<p>Population density has a wide range, and its mean (18,244 people per
+km²) exceeds its median (15,901), suggesting right skew. The mean and
+median for age composition are closer (20.4% and 19.6%,
+respectively).</p>
+<pre class="r"><code>nta_regression_df |&gt;
+  pivot_longer(c(pct_age65plus, population_density),
+               names_to = &quot;variable&quot;, values_to = &quot;value&quot;) |&gt;
+  mutate(variable = fct_recode(factor(variable),
+         &quot;Adults aged 65+ (%)&quot; = &quot;pct_age65plus&quot;,
+         &quot;Population density (people/km²)&quot; = &quot;population_density&quot;)) |&gt;
+  ggplot(aes(x = value, y = park_access_pct)) +
+  geom_point(aes(color = borough), alpha = .5) +
+  geom_smooth(method = &quot;lm&quot;, se = FALSE, color = &quot;black&quot;) +
+  facet_wrap(~ variable, scales = &quot;free_x&quot;) +
+  viridis::scale_color_viridis(discrete = TRUE) +
+  labs(title = &quot;Additional covariates and park accessibility&quot;,
+       x = NULL, y = &quot;Park access (%)&quot;, color = &quot;Borough&quot;)</code></pre>
+<p><img src="report_files/figure-html/demographic_park_scatter-1.png" alt="" width="100%" /></p>
+<p>The scatterplots examine how the additional neighborhood
+characteristics relate to park accessibility. We also calculate Pearson
+correlations with park accessibility and the three health outcomes to
+address the fourth research question.</p>
+<p><strong>Table 29. Pearson correlations of age composition and
+population density with park access and health outcomes.</strong></p>
+<pre class="r"><code>nta_regression_df |&gt;
+  pivot_longer(c(pct_age65plus, population_density),
+               names_to = &quot;variable&quot;, values_to = &quot;value&quot;) |&gt;
+  group_by(variable) |&gt;
+  summarize(
+    park = cor(value, park_access_pct),
+    depression = cor(value, depression_pct),
+    asthma = cor(value, asthma_pct),
+    hypertension = cor(value, hypertension_pct)) |&gt;
+  mutate(variable = fct_recode(factor(variable),
+    &quot;Adults aged 65+&quot; = &quot;pct_age65plus&quot;,
+    &quot;Population density&quot; = &quot;population_density&quot;)) |&gt;
+  rename(Characteristic = variable, `Park access` = park,
+         Depression = depression, `Current asthma` = asthma,
+         `High blood pressure` = hypertension) |&gt;
+  knitr::kable(digits = 2)</code></pre>
+<table style="width:100%;">
+<colgroup>
+<col width="24%" />
+<col width="15%" />
+<col width="14%" />
+<col width="19%" />
+<col width="25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Characteristic</th>
+<th align="right">Park access</th>
+<th align="right">Depression</th>
+<th align="right">Current asthma</th>
+<th align="right">High blood pressure</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Adults aged 65+</td>
+<td align="right">-0.30</td>
+<td align="right">-0.33</td>
+<td align="right">-0.23</td>
+<td align="right">0.33</td>
+</tr>
+<tr class="even">
+<td align="left">Population density</td>
+<td align="right">0.48</td>
+<td align="right">0.54</td>
+<td align="right">0.09</td>
+<td align="right">-0.32</td>
+</tr>
+</tbody>
+</table>
+<p>These correlations describe unadjusted linear relationships.
+Associations with exposure and outcome can motivate adjustment, but
+cannot establish confounding. In the regression results below, we
+examine how the park accessibility coefficients change when these
+characteristics are included.</p>
+</div>
+<div id="sequential-regression-models" class="section level2">
+<h2>Sequential regression models</h2>
+<p>These models are exploratory; age and density were added after the
+initial EDA. Each NTA is weighted equally. We use the same complete-case
+sample across all models and outcomes to avoid changes in sample
+composition when comparing coefficients. Park accessibility is expressed
+per 10 percentage points, as in the EDA. Density is expressed per 1,000
+people/km² for interpretability; this rescaling does not change model
+fit.</p>
+<p><strong>Table 30. Sequential regression model
+specifications.</strong></p>
+<table>
+<thead>
+<tr class="header">
+<th>Model</th>
+<th>Predictors</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Model 1</td>
+<td>Park access</td>
+</tr>
+<tr class="even">
+<td>Model 2</td>
+<td>Model 1 + poverty</td>
+</tr>
+<tr class="odd">
+<td>Model 3</td>
+<td>Model 2 + age composition</td>
+</tr>
+<tr class="even">
+<td>Model 4</td>
+<td>Model 3 + population density</td>
+</tr>
+<tr class="odd">
+<td>Model 5 (sensitivity)</td>
+<td>Model 4 + borough</td>
+</tr>
+</tbody>
+</table>
+<pre class="r"><code>regression_df =
+  nta_regression_df |&gt;
+  drop_na(depression_pct, asthma_pct, hypertension_pct,
+          park_access_pct, poverty_pct, pct_age65plus,
+          population_density, borough) |&gt;
+  mutate(park_access_10 = park_access_pct / 10,
+         density_1000 = population_density / 1000,
+         borough = factor(borough))</code></pre>
+<p>All 197 NTAs were retained in the regression analysis. Using the same
+sample across models allows us to compare changes in the park
+accessibility coefficient without changes in sample composition.</p>
+<pre class="r"><code>models_df =
+  regression_df |&gt;
+  pivot_longer(c(depression_pct, asthma_pct, hypertension_pct),
+               names_to = &quot;outcome&quot;, values_to = &quot;prevalence&quot;) |&gt;
+  mutate(outcome = fct_recode(fct_inorder(outcome),
+         &quot;Depression&quot; = &quot;depression_pct&quot;,
+         &quot;Current asthma&quot; = &quot;asthma_pct&quot;,
+         &quot;High blood pressure&quot; = &quot;hypertension_pct&quot;)) |&gt;
+  nest(data = -outcome) |&gt;
+  mutate(
+    model_1 = map(data, \(df) lm(prevalence ~ park_access_10, data = df)),
+    model_2 = map(data, \(df) lm(prevalence ~ park_access_10 + poverty_pct, data = df)),
+    model_3 = map(data, \(df) lm(prevalence ~ park_access_10 + poverty_pct + pct_age65plus, data = df)),
+    model_4 = map(data, \(df) lm(prevalence ~ park_access_10 + poverty_pct + pct_age65plus + density_1000, data = df)),
+    model_5 = map(data, \(df) lm(prevalence ~ park_access_10 + poverty_pct + pct_age65plus + density_1000 + borough, data = df))) |&gt;
+  pivot_longer(model_1:model_5, names_to = &quot;model&quot;, values_to = &quot;fit&quot;) |&gt;
+  mutate(model = fct_recode(fct_inorder(model),
+         &quot;Model 1&quot; = &quot;model_1&quot;, &quot;Model 2&quot; = &quot;model_2&quot;,
+         &quot;Model 3&quot; = &quot;model_3&quot;, &quot;Model 4&quot; = &quot;model_4&quot;,
+         &quot;Model 5&quot; = &quot;model_5&quot;))
+
+regression_results_df =
+  models_df |&gt;
+  mutate(results = map(fit, broom::tidy)) |&gt;
+  select(outcome, model, results) |&gt;
+  unnest(results)
+
+park_results_df =
+  regression_results_df |&gt;
+  filter(term == &quot;park_access_10&quot;)</code></pre>
+<div id="regression-results" class="section level3">
+<h3>Regression results</h3>
+<p><strong>Table 31. Estimated prevalence difference per
+10-percentage-point higher park access.</strong></p>
+<pre class="r"><code>park_results_df |&gt;
+  select(outcome, model, estimate, std.error, p.value) |&gt;
+  mutate(p.value = case_when(p.value &lt; .001 ~ &quot;&lt;0.001&quot;,
+                             TRUE ~ as.character(round(p.value, 4)))) |&gt;
+  rename(`Health outcome` = outcome, Model = model,
+         `Difference in prevalence (percentage points)` = estimate,
+         `Standard error (percentage points)` = std.error, `p-value` = p.value) |&gt;
+  knitr::kable(digits = 4)</code></pre>
+<table>
+<colgroup>
+<col width="17%" />
+<col width="6%" />
+<col width="38%" />
+<col width="30%" />
+<col width="6%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Health outcome</th>
+<th align="left">Model</th>
+<th align="right">Difference in prevalence (percentage points)</th>
+<th align="right">Standard error (percentage points)</th>
+<th align="left">p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Depression</td>
+<td align="left">Model 1</td>
+<td align="right">0.6472</td>
+<td align="right">0.0774</td>
+<td align="left">&lt;0.001</td>
+</tr>
+<tr class="even">
+<td align="left">Depression</td>
+<td align="left">Model 2</td>
+<td align="right">0.6122</td>
+<td align="right">0.0839</td>
+<td align="left">&lt;0.001</td>
+</tr>
+<tr class="odd">
+<td align="left">Depression</td>
+<td align="left">Model 3</td>
+<td align="right">0.5644</td>
+<td align="right">0.0840</td>
+<td align="left">&lt;0.001</td>
+</tr>
+<tr class="even">
+<td align="left">Depression</td>
+<td align="left">Model 4</td>
+<td align="right">0.3914</td>
+<td align="right">0.0847</td>
+<td align="left">&lt;0.001</td>
+</tr>
+<tr class="odd">
+<td align="left">Depression</td>
+<td align="left">Model 5</td>
+<td align="right">0.1291</td>
+<td align="right">0.0740</td>
+<td align="left">0.0826</td>
+</tr>
+<tr class="even">
+<td align="left">Current asthma</td>
+<td align="left">Model 1</td>
+<td align="right">0.0900</td>
+<td align="right">0.0625</td>
+<td align="left">0.1511</td>
+</tr>
+<tr class="odd">
+<td align="left">Current asthma</td>
+<td align="left">Model 2</td>
+<td align="right">-0.1301</td>
+<td align="right">0.0545</td>
+<td align="left">0.018</td>
+</tr>
+<tr class="even">
+<td align="left">Current asthma</td>
+<td align="left">Model 3</td>
+<td align="right">-0.1437</td>
+<td align="right">0.0555</td>
+<td align="left">0.0104</td>
+</tr>
+<tr class="odd">
+<td align="left">Current asthma</td>
+<td align="left">Model 4</td>
+<td align="right">-0.1172</td>
+<td align="right">0.0599</td>
+<td align="left">0.0517</td>
+</tr>
+<tr class="even">
+<td align="left">Current asthma</td>
+<td align="left">Model 5</td>
+<td align="right">-0.1969</td>
+<td align="right">0.0564</td>
+<td align="left">&lt;0.001</td>
+</tr>
+<tr class="odd">
+<td align="left">High blood pressure</td>
+<td align="left">Model 1</td>
+<td align="right">-0.9618</td>
+<td align="right">0.2301</td>
+<td align="left">&lt;0.001</td>
+</tr>
+<tr class="even">
+<td align="left">High blood pressure</td>
+<td align="left">Model 2</td>
+<td align="right">-1.7122</td>
+<td align="right">0.2087</td>
+<td align="left">&lt;0.001</td>
+</tr>
+<tr class="odd">
+<td align="left">High blood pressure</td>
+<td align="left">Model 3</td>
+<td align="right">-1.4246</td>
+<td align="right">0.1856</td>
+<td align="left">&lt;0.001</td>
+</tr>
+<tr class="even">
+<td align="left">High blood pressure</td>
+<td align="left">Model 4</td>
+<td align="right">-1.0504</td>
+<td align="right">0.1877</td>
+<td align="left">&lt;0.001</td>
+</tr>
+<tr class="odd">
+<td align="left">High blood pressure</td>
+<td align="left">Model 5</td>
+<td align="right">-0.7501</td>
+<td align="right">0.1792</td>
+<td align="left">&lt;0.001</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Depression.</strong> In Model 1, a 10-percentage-point higher
+park accessibility was associated with a 0.65-percentage-point higher
+depression prevalence (p &lt; 0.001). Adjusting for poverty and age
+produced relatively small changes (0.61 and 0.56, respectively). Adding
+population density reduced the coefficient to 0.39, and adding borough
+reduced it further to 0.13 (p = 0.083). Density and borough may partly
+explain the unexpected positive association in the unadjusted analysis.
+The Model 5 estimate is not statistically significant at the nominal
+0.05 level.</p>
+<p><strong>Current asthma.</strong> The unadjusted association was weak
+and positive (0.09, p = 0.151). After adjusting for poverty, the
+coefficient became negative (−0.13, p = 0.018), suggesting potential
+confounding by poverty. Adjustment for age and density resulted in
+smaller changes. The coefficient was −0.12 in Model 4 (p = 0.052) and
+−0.20 after adding borough (p &lt; 0.001). Thus, the evidence for an
+inverse association depends on the adjustment set.</p>
+<p><strong>High blood pressure.</strong> Adjustment for poverty
+strengthened the negative association from −0.96 to −1.71 percentage
+points. Adding age composition and density attenuated the coefficient to
+−1.42 and −1.05, respectively. In Model 5, a 10-percentage-point higher
+park accessibility was associated with a 0.75-percentage-point lower
+high blood pressure prevalence (p &lt; 0.001). This was the most
+consistent association across the five models.</p>
+</div>
+<div id="changes-after-adjustment-and-potential-confounding"
+class="section level3">
+<h3>Changes after adjustment and potential confounding</h3>
+<p><strong>Table 32. Absolute relative change in the park accessibility
+coefficient compared with the preceding model.</strong></p>
+<pre class="r"><code>park_results_df |&gt;
+  select(outcome, model, estimate) |&gt;
+  pivot_wider(names_from = model, values_from = estimate) |&gt;
+  mutate(
+    poverty_change = 100 * abs((`Model 2` - `Model 1`) / `Model 1`),
+    age_change = 100 * abs((`Model 3` - `Model 2`) / `Model 2`),
+    density_change = 100 * abs((`Model 4` - `Model 3`) / `Model 3`),
+    borough_change = 100 * abs((`Model 5` - `Model 4`) / `Model 4`)) |&gt;
+  select(outcome, poverty_change, age_change, density_change, borough_change) |&gt;
+  rename(
+    `Health outcome` = outcome,
+    `After adding poverty (%)` = poverty_change,
+    `After adding age (%)` = age_change,
+    `After adding density (%)` = density_change,
+    `After adding borough (%)` = borough_change) |&gt;
+  knitr::kable(digits = 1)</code></pre>
+<table>
+<colgroup>
+<col width="17%" />
+<col width="21%" />
+<col width="18%" />
+<col width="21%" />
+<col width="21%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Health outcome</th>
+<th align="right">After adding poverty (%)</th>
+<th align="right">After adding age (%)</th>
+<th align="right">After adding density (%)</th>
+<th align="right">After adding borough (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Depression</td>
+<td align="right">5.4</td>
+<td align="right">7.8</td>
+<td align="right">30.7</td>
+<td align="right">67.0</td>
+</tr>
+<tr class="even">
+<td align="left">Current asthma</td>
+<td align="right">244.5</td>
+<td align="right">10.5</td>
+<td align="right">18.4</td>
+<td align="right">68.0</td>
+</tr>
+<tr class="odd">
+<td align="left">High blood pressure</td>
+<td align="right">78.0</td>
+<td align="right">16.8</td>
+<td align="right">26.3</td>
+<td align="right">28.6</td>
+</tr>
+</tbody>
+</table>
+<p>Using a 10% change in estimate as a descriptive heuristic (not a
+formal test), poverty appears particularly relevant for asthma and high
+blood pressure, while age composition is more relevant for high blood
+pressure than depression. Density and borough substantially change the
+estimates for all three outcomes. For asthma, the initial coefficient is
+close to zero and reverses direction after poverty adjustment, so its
+relative percentage change should be interpreted cautiously.</p>
+<p>These changes suggest potential confounding, but they do not
+establish it. They depend on the order of adjustment and the assumed
+relationships among the variables. In particular, the added covariates
+cannot be confirmed as confounders using this cross-sectional analysis
+alone.</p>
+<pre class="r"><code>park_results_df |&gt;
+  ggplot(aes(x = model, y = estimate, group = outcome)) +
+  geom_hline(yintercept = 0, linetype = &quot;dashed&quot;) +
+  geom_point(size = 2.5, color = &quot;steelblue&quot;) +
+  geom_line(color = &quot;steelblue&quot;) +
+  facet_wrap(~ outcome) +
+  labs(title = &quot;Park access coefficients across sequential models&quot;,
+       x = NULL, y = &quot;Difference in prevalence (percentage points)&quot;,
+       caption = &quot;Estimates per 10-percentage-point higher park access.&quot;) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))</code></pre>
+<p><img src="report_files/figure-html/regression_plot-1.png" alt="" width="100%" /></p>
+<p>The coefficient plots show three different patterns: the positive
+depression association gradually weakens, the asthma association
+reverses after poverty adjustment, and the high blood pressure
+association remains negative throughout. The dashed line represents no
+association. Standard errors are reported in the table; the figure
+displays point estimates only.</p>
+</div>
+<div id="expanded-model-results" class="section level3">
+<h3>Expanded-model results</h3>
+<p><strong>Table 33. Conditional associations in Model 4.</strong></p>
+<pre class="r"><code>regression_results_df |&gt;
+  filter(model == &quot;Model 4&quot;, term != &quot;(Intercept)&quot;) |&gt;
+  mutate(term = fct_recode(factor(term),
+    &quot;Park access (per 10 percentage points)&quot; = &quot;park_access_10&quot;,
+    &quot;Poverty (per percentage point)&quot; = &quot;poverty_pct&quot;,
+    &quot;Adults aged 65+ (per percentage point)&quot; = &quot;pct_age65plus&quot;,
+    &quot;Density (per 1,000 people/km²)&quot; = &quot;density_1000&quot;)) |&gt;
+  select(outcome, term, estimate, std.error, p.value) |&gt;
+  mutate(p.value = case_when(p.value &lt; .001 ~ &quot;&lt;0.001&quot;,
+                             TRUE ~ as.character(round(p.value, 4)))) |&gt;
+  rename(`Health outcome` = outcome, Predictor = term,
+         `Difference in prevalence (percentage points)` = estimate,
+         `Standard error (percentage points)` = std.error,
+         `p-value` = p.value) |&gt;
+  knitr::kable(digits = 4)</code></pre>
+<table style="width:100%;">
+<colgroup>
+<col width="13%" />
+<col width="26%" />
+<col width="30%" />
+<col width="23%" />
+<col width="5%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Health outcome</th>
+<th align="left">Predictor</th>
+<th align="right">Difference in prevalence (percentage points)</th>
+<th align="right">Standard error (percentage points)</th>
+<th align="left">p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Depression</td>
+<td align="left">Park access (per 10 percentage points)</td>
+<td align="right">0.3914</td>
+<td align="right">0.0847</td>
+<td align="left">&lt;0.001</td>
+</tr>
+<tr class="even">
+<td align="left">Depression</td>
+<td align="left">Poverty (per percentage point)</td>
+<td align="right">-0.0045</td>
+<td align="right">0.0146</td>
+<td align="left">0.7577</td>
+</tr>
+<tr class="odd">
+<td align="left">Depression</td>
+<td align="left">Adults aged 65+ (per percentage point)</td>
+<td align="right">-0.0488</td>
+<td align="right">0.0221</td>
+<td align="left">0.0285</td>
+</tr>
+<tr class="even">
+<td align="left">Depression</td>
+<td align="left">Density (per 1,000 people/km²)</td>
+<td align="right">0.0685</td>
+<td align="right">0.0126</td>
+<td align="left">&lt;0.001</td>
+</tr>
+<tr class="odd">
+<td align="left">Current asthma</td>
+<td align="left">Park access (per 10 percentage points)</td>
+<td align="right">-0.1172</td>
+<td align="right">0.0599</td>
+<td align="left">0.0517</td>
+</tr>
+<tr class="even">
+<td align="left">Current asthma</td>
+<td align="left">Poverty (per percentage point)</td>
+<td align="right">0.1018</td>
+<td align="right">0.0103</td>
+<td align="left">&lt;0.001</td>
+</tr>
+<tr class="odd">
+<td align="left">Current asthma</td>
+<td align="left">Adults aged 65+ (per percentage point)</td>
+<td align="right">-0.0222</td>
+<td align="right">0.0156</td>
+<td align="left">0.1566</td>
+</tr>
+<tr class="even">
+<td align="left">Current asthma</td>
+<td align="left">Density (per 1,000 people/km²)</td>
+<td align="right">-0.0105</td>
+<td align="right">0.0089</td>
+<td align="left">0.2416</td>
+</tr>
+<tr class="odd">
+<td align="left">High blood pressure</td>
+<td align="left">Park access (per 10 percentage points)</td>
+<td align="right">-1.0504</td>
+<td align="right">0.1877</td>
+<td align="left">&lt;0.001</td>
+</tr>
+<tr class="even">
+<td align="left">High blood pressure</td>
+<td align="left">Poverty (per percentage point)</td>
+<td align="right">0.4368</td>
+<td align="right">0.0322</td>
+<td align="left">&lt;0.001</td>
+</tr>
+<tr class="odd">
+<td align="left">High blood pressure</td>
+<td align="left">Adults aged 65+ (per percentage point)</td>
+<td align="right">0.3661</td>
+<td align="right">0.0490</td>
+<td align="left">&lt;0.001</td>
+</tr>
+<tr class="even">
+<td align="left">High blood pressure</td>
+<td align="left">Density (per 1,000 people/km²)</td>
+<td align="right">-0.1482</td>
+<td align="right">0.0280</td>
+<td align="left">&lt;0.001</td>
+</tr>
+</tbody>
+</table>
+<p>In Model 4, an additional 1,000 people per km² was associated with a
+0.07-percentage-point higher depression prevalence. Poverty was
+positively associated with asthma and high blood pressure prevalence
+(0.10 and 0.44 percentage points per percentage point of poverty,
+respectively). A one-percentage-point higher proportion of adults aged
+65 or older was associated with a 0.37-percentage-point higher high
+blood pressure prevalence. Each estimate holds the other model
+predictors constant.</p>
+</div>
+<div id="model-fit" class="section level3">
+<h3>Model fit</h3>
+<p><strong>Table 34. Model fit across health outcomes and adjustment
+levels.</strong></p>
+<pre class="r"><code>model_fit_df =
+  models_df |&gt;
+  mutate(model_fit = map(fit, broom::glance)) |&gt;
+  select(outcome, model, model_fit) |&gt;
+  unnest(model_fit) |&gt;
+  select(outcome, model, nobs, r.squared, adj.r.squared)
+
+model_fit_df |&gt;
+  rename(`Health outcome` = outcome, Model = model,
+         `Number of NTAs` = nobs, `R-squared` = r.squared,
+         `Adjusted R-squared` = adj.r.squared) |&gt;
+  knitr::kable(digits = 3)</code></pre>
+<table>
+<colgroup>
+<col width="27%" />
+<col width="11%" />
+<col width="20%" />
+<col width="13%" />
+<col width="26%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Health outcome</th>
+<th align="left">Model</th>
+<th align="right">Number of NTAs</th>
+<th align="right">R-squared</th>
+<th align="right">Adjusted R-squared</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Depression</td>
+<td align="left">Model 1</td>
+<td align="right">197</td>
+<td align="right">0.264</td>
+<td align="right">0.260</td>
+</tr>
+<tr class="even">
+<td align="left">Depression</td>
+<td align="left">Model 2</td>
+<td align="right">197</td>
+<td align="right">0.268</td>
+<td align="right">0.261</td>
+</tr>
+<tr class="odd">
+<td align="left">Depression</td>
+<td align="left">Model 3</td>
+<td align="right">197</td>
+<td align="right">0.299</td>
+<td align="right">0.288</td>
+</tr>
+<tr class="even">
+<td align="left">Depression</td>
+<td align="left">Model 4</td>
+<td align="right">197</td>
+<td align="right">0.392</td>
+<td align="right">0.379</td>
+</tr>
+<tr class="odd">
+<td align="left">Depression</td>
+<td align="left">Model 5</td>
+<td align="right">197</td>
+<td align="right">0.615</td>
+<td align="right">0.598</td>
+</tr>
+<tr class="even">
+<td align="left">Current asthma</td>
+<td align="left">Model 1</td>
+<td align="right">197</td>
+<td align="right">0.011</td>
+<td align="right">0.005</td>
+</tr>
+<tr class="odd">
+<td align="left">Current asthma</td>
+<td align="left">Model 2</td>
+<td align="right">197</td>
+<td align="right">0.364</td>
+<td align="right">0.357</td>
+</tr>
+<tr class="even">
+<td align="left">Current asthma</td>
+<td align="left">Model 3</td>
+<td align="right">197</td>
+<td align="right">0.369</td>
+<td align="right">0.359</td>
+</tr>
+<tr class="odd">
+<td align="left">Current asthma</td>
+<td align="left">Model 4</td>
+<td align="right">197</td>
+<td align="right">0.373</td>
+<td align="right">0.360</td>
+</tr>
+<tr class="even">
+<td align="left">Current asthma</td>
+<td align="left">Model 5</td>
+<td align="right">197</td>
+<td align="right">0.539</td>
+<td align="right">0.519</td>
+</tr>
+<tr class="odd">
+<td align="left">High blood pressure</td>
+<td align="left">Model 1</td>
+<td align="right">197</td>
+<td align="right">0.082</td>
+<td align="right">0.078</td>
+</tr>
+<tr class="even">
+<td align="left">High blood pressure</td>
+<td align="left">Model 2</td>
+<td align="right">197</td>
+<td align="right">0.363</td>
+<td align="right">0.356</td>
+</tr>
+<tr class="odd">
+<td align="left">High blood pressure</td>
+<td align="left">Model 3</td>
+<td align="right">197</td>
+<td align="right">0.518</td>
+<td align="right">0.510</td>
+</tr>
+<tr class="even">
+<td align="left">High blood pressure</td>
+<td align="left">Model 4</td>
+<td align="right">197</td>
+<td align="right">0.579</td>
+<td align="right">0.570</td>
+</tr>
+<tr class="odd">
+<td align="left">High blood pressure</td>
+<td align="left">Model 5</td>
+<td align="right">197</td>
+<td align="right">0.681</td>
+<td align="right">0.668</td>
+</tr>
+</tbody>
+</table>
+<p>For asthma, the largest improvement in adjusted R-squared occurred
+after adding poverty (0.005 to 0.357). For high blood pressure, adding
+age composition further improved adjusted R-squared from 0.356 to 0.510.
+Model 5 had the highest adjusted R-squared for all three outcomes (0.598
+for depression, 0.519 for asthma, and 0.668 for high blood pressure),
+suggesting that borough captures additional geographic variation. Better
+model fit does not necessarily imply better control of confounding.</p>
+</div>
+<div id="regression-diagnostics" class="section level3">
+<h3>Regression diagnostics</h3>
+<pre class="r"><code>diagnostic_df =
+  models_df |&gt;
+  filter(model %in% c(&quot;Model 4&quot;, &quot;Model 5&quot;)) |&gt;
+  mutate(diagnostics = map2(data, fit, \(df, mod)
+    df |&gt;
+      modelr::add_predictions(mod) |&gt;
+      modelr::add_residuals(mod))) |&gt;
+  select(outcome, model, diagnostics) |&gt;
+  unnest(diagnostics)
+
+diagnostic_df |&gt;
+  ggplot(aes(x = pred, y = resid)) +
+  geom_hline(yintercept = 0, linetype = &quot;dashed&quot;) +
+  geom_point(alpha = .5) +
+  geom_smooth(se = FALSE, color = &quot;steelblue&quot;) +
+  facet_grid(model ~ outcome, scales = &quot;free&quot;) +
+  labs(title = &quot;Residuals versus fitted values&quot;,
+       x = &quot;Fitted prevalence (%)&quot;, y = &quot;Residual (percentage points)&quot;)</code></pre>
+<p><img src="report_files/figure-html/regression_diagnostics-1.png" alt="" width="100%" /></p>
+<pre class="r"><code>diagnostic_df |&gt;
+  ggplot(aes(x = resid)) +
+  geom_histogram(bins = 20, fill = &quot;steelblue&quot;, color = &quot;white&quot;) +
+  facet_grid(model ~ outcome, scales = &quot;free&quot;) +
+  labs(title = &quot;Distribution of regression residuals&quot;,
+       x = &quot;Residual (percentage points)&quot;, y = &quot;Number of NTAs&quot;)</code></pre>
+<p><img src="report_files/figure-html/regression_diagnostics-2.png" alt="" width="100%" /></p>
+<p><strong>Residuals versus fitted values.</strong> These plots are used
+to check for curvature and changes in residual spread across fitted
+prevalence values.</p>
+<p><strong>Residual histograms.</strong> These plots are used to assess
+approximate symmetry and identify unusually large residuals.</p>
+<p>Neither plot assesses spatial independence or rules out influential
+observations. Conventional standard errors and p-values should be
+interpreted cautiously because spatial dependence and uncertainty in the
+PLACES estimates are not incorporated.</p>
+<p>P-values smaller than 0.001 are displayed as &lt;0.001.</p>
+</div>
+</div>
+<div id="export-results" class="section level2">
+<h2>Export results</h2>
+<pre class="r"><code>write_csv(regression_results_df, &quot;data/clean/regression_results.csv&quot;)
+write_csv(model_fit_df, &quot;data/clean/model_fit.csv&quot;)</code></pre>
+</div>
+</div>
+<div id="discussion" class="section level1">
+<h1>Discussion</h1>
+<div id="answers-to-our-research-questions" class="section level2">
+<h2>Answers to our research questions</h2>
+<p><strong>Q1 — Equity in park access.</strong> Median park
+accessibility was highest in Manhattan (100.0%) and lowest in Staten
+Island (74.6%). Poverty was positively correlated with park proximity (r
+= 0.39), contrary to our initial expectation. This does not establish
+equity in park size, quality or actual use.</p>
+<p><strong>Q2 — Park access and health.</strong> The unadjusted
+associations differed by outcome: depression was positively associated
+with park access, asthma showed a weak association, and high blood
+pressure was negatively associated. Only the high blood pressure result
+consistently supported our initial expectation across all models.</p>
+<p><strong>Q3 — Role of poverty.</strong> Adjustment for poverty
+reversed the asthma coefficient (0.09 to −0.13 percentage points) and
+strengthened the negative high blood pressure coefficient (−0.96 to
+−1.71). The depression coefficient changed relatively little. These
+patterns suggest potential confounding by poverty, especially for asthma
+and high blood pressure.</p>
+<p><strong>Q4 — Additional neighborhood characteristics.</strong> The
+additional correlation table and scatterplots describe associations with
+age composition and density. In Model 4, higher density was associated
+with higher depression prevalence, while a greater proportion of older
+adults was associated with higher high blood pressure prevalence. These
+characteristics help contextualize the initial findings.</p>
+<p><strong>Q5 — Associations after expanded adjustment.</strong> In
+Model 4, the depression coefficient remained positive (0.39), asthma was
+weakly negative (−0.12, p = 0.052), and high blood pressure remained
+negative (−1.05). After adding borough in Model 5, the depression
+estimate weakened to 0.13 (p = 0.083), while asthma and high blood
+pressure were negatively associated with park access. All estimates
+refer to 10-percentage-point higher park accessibility. The findings are
+sensitive to adjustment for neighborhood characteristics, but do not
+establish causal effects.</p>
+</div>
+<div id="explanation-of-unexpected-findings" class="section level2">
+<h2>Explanation of unexpected findings</h2>
+<p>Higher-poverty neighborhoods may have greater proximity to parks
+because of differences in urban development and density. However, a
+nearby park may be small, overcrowded, poorly maintained, or otherwise
+difficult to use. We did not measure those characteristics.</p>
+<p>The positive depression association weakened substantially after
+adding population density and borough. Other urban characteristics, such
+as housing stress, noise and crowding, could contribute to this pattern,
+but were not directly measured. High blood pressure showed the most
+consistent inverse association, even after adjustment, although residual
+confounding remains possible.</p>
+</div>
+<div id="strengths" class="section level2">
+<h2>Strengths</h2>
+<p>A major strength of this project was the integration of multiple
+publicly available datasets to examine neighborhood-level relationships
+between the built environment, socioeconomic conditions, and population
+health.</p>
+<p>The use of a consistent geographic unit enabled comparisons across
+residential neighborhoods throughout NYC. The sequential modeling
+approach also allowed us to examine how associations changed after
+accounting for additional covariates.</p>
+<p>Furthermore, our analytical approach evolved in response to
+exploratory findings. Rather than assuming that the initial hypotheses
+were correct, we collected additional data and investigated alternative
+explanations for the observed relationships.</p>
+<p>All data cleaning, integration, and statistical analyses were
+documented using R Markdown and version-controlled through GitHub to
+support transparency and reproducibility.</p>
+</div>
+<div id="limitations" class="section level2">
+<h2>Limitations</h2>
+<p>Several limitations should be considered when interpreting our
+findings.</p>
+<p>First, this study used a cross-sectional ecological design.
+Associations observed at the neighborhood level cannot be directly
+translated into individual-level associations, and the temporal
+relationship between park accessibility and health outcomes cannot be
+established.</p>
+<p>Second, our exposure measure captures proximity to parks rather than
+park quality, size, safety, tree canopy, accessibility for individuals
+with disabilities, or actual park utilization. Consequently, the
+analysis may not capture the dimensions of green space most relevant to
+health.</p>
+<p>Third, the CDC PLACES health outcomes are model-based small-area
+estimates rather than direct observations. Differences across
+neighborhoods may partially reflect the demographic and socioeconomic
+inputs used to construct these estimates. Our regression analysis
+treated the estimated prevalence values as observed outcomes and did not
+propagate uncertainty from the original PLACES estimates.</p>
+<p>Fourth, although our regression models accounted for poverty, age
+composition, population density, and (in sensitivity analysis) borough,
+other potentially important characteristics were unavailable, including
+air pollution, traffic exposure, housing conditions, healthcare access,
+physical activity, and other socioeconomic factors. Residual confounding
+remains possible.</p>
+<p>Fifth, some census tracts were not represented in the CDC PLACES
+dataset. The population coverage of these omissions has not yet been
+verified, and incomplete coverage could introduce differences between
+aggregated estimates and the true NTA-level prevalence.</p>
+<p>The percentage aged 65 or older is a limited summary of age
+structure, not age standardization. Park access also clusters near 100%,
+and its 2023 metadata references 2017 population estimates, creating
+potential temporal mismatch.</p>
+<p>Finally, nearby neighborhoods may share environmental, socioeconomic,
+and demographic characteristics. Our conventional linear regression
+models did not explicitly account for spatial autocorrelation. Multiple
+associations were also examined, and the additional models were
+developed after observing the exploratory results. Therefore,
+statistical significance should be interpreted cautiously.</p>
+</div>
+<div id="implications-and-future-research" class="section level2">
+<h2>Implications and Future Research</h2>
+<p>Our findings highlight the importance of considering multiple
+dimensions of park accessibility when evaluating urban health equity.
+Geographic proximity alone may not adequately characterize residents’
+opportunities to experience the potential health benefits of urban green
+spaces.</p>
+<p>Future research could incorporate additional measures of park
+acreage, park quality, tree canopy, environmental exposures, and actual
+park utilization. Individual-level or longitudinal data could also help
+distinguish neighborhood-level associations from individual health
+effects.</p>
+<p>Additional statistical analyses could account for spatial
+autocorrelation, investigate effect modification across boroughs, and
+examine whether the association between park accessibility and health
+differs by socioeconomic conditions. We also need to verify the 2020
+Census populations of the tracts missing from PLACES and estimate the
+proportion of adults not covered by the health estimates.</p>
+</div>
+<div id="conclusion" class="section level2">
+<h2>Conclusion</h2>
+<p>Park proximity varies across NYC neighborhoods, and its associations
+with health depend on the outcome and adjustment set. High blood
+pressure showed the most consistent inverse association. Poverty, age
+composition, density and borough helped contextualize the other
+patterns, but our ecological cross-sectional study cannot establish
+whether park access improves individual health.</p>
+</div>
+</div>
 
 
 
