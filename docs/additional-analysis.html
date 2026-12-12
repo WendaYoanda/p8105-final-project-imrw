@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+
+
+
+<title>Additional Analysis</title>
+
+<script src="site_libs/header-attrs-2.32/header-attrs.js"></script>
+<script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link href="site_libs/bootstrap-3.3.5/css/bootstrap.min.css" rel="stylesheet" />
+<script src="site_libs/bootstrap-3.3.5/js/bootstrap.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/html5shiv.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/respond.min.js"></script>
+<style>h1 {font-size: 34px;}
+       h1.title {font-size: 38px;}
+       h2 {font-size: 30px;}
+       h3 {font-size: 24px;}
+       h4 {font-size: 18px;}
+       h5 {font-size: 16px;}
+       h6 {font-size: 12px;}
+       code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
+       pre:not([class]) { background-color: white }</style>
+<script src="site_libs/navigation-1.1/tabsets.js"></script>
+<link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
+<script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
+
+<style type="text/css">
+  code{white-space: pre-wrap;}
+  span.smallcaps{font-variant: small-caps;}
+  span.underline{text-decoration: underline;}
+  div.column{display: inline-block; vertical-align: top; width: 50%;}
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  ul.task-list{list-style: none;}
+      .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+
+<style type="text/css">code{white-space: pre;}</style>
+<script type="text/javascript">
+if (window.hljs) {
+  hljs.configure({languages: []});
+  hljs.initHighlightingOnLoad();
+  if (document.readyState && document.readyState === "complete") {
+    window.setTimeout(function() { hljs.initHighlighting(); }, 0);
+  }
+}
+</script>
+
+
+
+
+
+
+<link rel="stylesheet" href="site.css" type="text/css" />
+
+
+
+<style type = "text/css">
+.main-container {
+  max-width: 940px;
+  margin-left: auto;
+  margin-right: auto;
+}
+img {
+  max-width:100%;
+}
+.tabbed-pane {
+  padding-top: 12px;
+}
+.html-widget {
+  margin-bottom: 20px;
+}
+button.code-folding-btn:focus {
+  outline: none;
+}
+summary {
+  display: list-item;
+}
+details > summary > p:only-child {
+  display: inline;
+}
+pre code {
+  padding: 0;
+}
+</style>
+
+
+<style type="text/css">
+.dropdown-submenu {
+  position: relative;
+}
+.dropdown-submenu>.dropdown-menu {
+  top: 0;
+  left: 100%;
+  margin-top: -6px;
+  margin-left: -1px;
+  border-radius: 0 6px 6px 6px;
+}
+.dropdown-submenu:hover>.dropdown-menu {
+  display: block;
+}
+.dropdown-submenu>a:after {
+  display: block;
+  content: " ";
+  float: right;
+  width: 0;
+  height: 0;
+  border-color: transparent;
+  border-style: solid;
+  border-width: 5px 0 5px 5px;
+  border-left-color: #cccccc;
+  margin-top: 5px;
+  margin-right: -10px;
+}
+.dropdown-submenu:hover>a:after {
+  border-left-color: #adb5bd;
+}
+.dropdown-submenu.pull-left {
+  float: none;
+}
+.dropdown-submenu.pull-left>.dropdown-menu {
+  left: -100%;
+  margin-left: 10px;
+  border-radius: 6px 0 6px 6px;
+}
+</style>
+
+<script type="text/javascript">
+// manage active state of menu based on current page
+$(document).ready(function () {
+  // active menu anchor
+  href = window.location.pathname
+  href = href.substr(href.lastIndexOf('/') + 1)
+  if (href === "")
+    href = "index.html";
+  var menuAnchor = $('a[href="' + href + '"]');
+
+  // mark the anchor link active (and if it's in a dropdown, also mark that active)
+  var dropdown = menuAnchor.closest('li.dropdown');
+  if (window.bootstrap) { // Bootstrap 4+
+    menuAnchor.addClass('active');
+    dropdown.find('> .dropdown-toggle').addClass('active');
+  } else { // Bootstrap 3
+    menuAnchor.parent().addClass('active');
+    dropdown.addClass('active');
+  }
+
+  // Navbar adjustments
+  var navHeight = $(".navbar").first().height() + 15;
+  var style = document.createElement('style');
+  var pt = "padding-top: " + navHeight + "px; ";
+  var mt = "margin-top: -" + navHeight + "px; ";
+  var css = "";
+  // offset scroll position for anchor links (for fixed navbar)
+  for (var i = 1; i <= 6; i++) {
+    css += ".section h" + i + "{ " + pt + mt + "}\n";
+  }
+  style.innerHTML = "body {" + pt + "padding-bottom: 40px; }\n" + css;
+  document.head.appendChild(style);
+});
+</script>
+
+<!-- tabsets -->
+
+<style type="text/css">
+.tabset-dropdown > .nav-tabs {
+  display: inline-table;
+  max-height: 500px;
+  min-height: 44px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.tabset-dropdown > .nav-tabs > li.active:before, .tabset-dropdown > .nav-tabs.nav-tabs-open:before {
+  content: "\e259";
+  font-family: 'Glyphicons Halflings';
+  display: inline-block;
+  padding: 10px;
+  border-right: 1px solid #ddd;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li.active:before {
+  content: "\e258";
+  font-family: 'Glyphicons Halflings';
+  border: none;
+}
+
+.tabset-dropdown > .nav-tabs > li.active {
+  display: block;
+}
+
+.tabset-dropdown > .nav-tabs > li > a,
+.tabset-dropdown > .nav-tabs > li > a:focus,
+.tabset-dropdown > .nav-tabs > li > a:hover {
+  border: none;
+  display: inline-block;
+  border-radius: 4px;
+  background-color: transparent;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li {
+  display: block;
+  float: none;
+}
+
+.tabset-dropdown > .nav-tabs > li {
+  display: none;
+}
+</style>
+
+<!-- code folding -->
+
+
+
+
+</head>
+
+<body>
+
+
+<div class="container-fluid main-container">
+
+
+
+
+<div class="navbar navbar-default  navbar-fixed-top" role="navigation">
+  <div class="container">
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-bs-toggle="collapse" data-target="#navbar" data-bs-target="#navbar">
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+      <a class="navbar-brand" href="index.html">NYC Park Access and Health</a>
+    </div>
+    <div id="navbar" class="navbar-collapse collapse">
+      <ul class="nav navbar-nav">
+        <li>
+  <a href="index.html">Home</a>
+</li>
+<li>
+  <a href="data-methods.html">Data &amp; Methods</a>
+</li>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Exploratory Analysis
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="analysis.html#descriptive-summary">Descriptive Overview</a>
+    </li>
+    <li>
+      <a href="analysis.html#equity-in-park-access">Q1: Equity in Park Access</a>
+    </li>
+    <li>
+      <a href="analysis.html#park-access-and-health">Q2: Park Access and Health</a>
+    </li>
+    <li>
+      <a href="analysis.html#role-of-poverty">Q3: Role of Poverty</a>
+    </li>
+  </ul>
+</li>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Additional Analysis
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="additional-analysis.html#additional-characteristics">Q4: Age Composition and Population Density</a>
+    </li>
+    <li>
+      <a href="additional-analysis.html#regression-results">Q5: Regression Analysis</a>
+    </li>
+    <li>
+      <a href="additional-analysis.html#potential-confounding">Potential Confounding</a>
+    </li>
+  </ul>
+</li>
+<li>
+  <a href="summary.html">The Bigger Picture</a>
+</li>
+<li>
+  <a href="report.html">Full Report</a>
+</li>
+      </ul>
+      <ul class="nav navbar-nav navbar-right">
+        <li>
+  <a href="https://github.com/WendaYoanda/p8105-final-project-imrw">GitHub</a>
+</li>
+      </ul>
+    </div><!--/.nav-collapse -->
+  </div><!--/.container -->
+</div><!--/.navbar -->
+
+<div id="header">
+
+
+
+<h1 class="title toc-ignore">Additional Analysis</h1>
+
+</div>
+
+
+<p>Following our <a href="analysis.html">exploratory analysis</a>, we
+examine age composition, population density, and five sequential
+regression models.</p>
+<div id="additional-analysis" class="section level1">
+<h1>Additional Analysis</h1>
+<div id="additional-characteristics" class="section level2">
+<h2>Q4: Age Composition and Population Density</h2>
+<p><strong>Table 9. Distribution of additional neighborhood
+characteristics.</strong></p>
+<table>
+<colgroup>
+<col width="36%" />
+<col width="17%" />
+<col width="9%" />
+<col width="9%" />
+<col width="9%" />
+<col width="9%" />
+<col width="9%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Measure</th>
+<th align="right">Number of NTAs</th>
+<th align="right">Mean</th>
+<th align="right">SD</th>
+<th align="right">Median</th>
+<th align="right">Minimum</th>
+<th align="right">Maximum</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Adults aged 65+ (%)</td>
+<td align="right">197</td>
+<td align="right">20.4</td>
+<td align="right">5.8</td>
+<td align="right">19.6</td>
+<td align="right">6.0</td>
+<td align="right">39.3</td>
+</tr>
+<tr class="even">
+<td align="left">Population density (people/km²)</td>
+<td align="right">197</td>
+<td align="right">18244.2</td>
+<td align="right">10969.1</td>
+<td align="right">15901.4</td>
+<td align="right">1421.1</td>
+<td align="right">61844.2</td>
+</tr>
+</tbody>
+</table>
+<p>The median proportion of adults aged 65 or older was 19.6%, ranging
+from 6.0% to 39.3%. Median population density was 15,901 people per km²,
+ranging from 1,421 to 61,844 people per km². These are unweighted
+neighborhood summaries.</p>
+<p><img src="additional-analysis_files/figure-html/additional_distribution_plot-1.png" alt="" width="100%" /></p>
+<p>Population density has a wide range, and its mean (18,244 people per
+km²) exceeds its median (15,901), suggesting right skew. The mean and
+median for age composition are closer (20.4% and 19.6%,
+respectively).</p>
+<p><img src="additional-analysis_files/figure-html/demographic_park_scatter-1.png" alt="" width="100%" /></p>
+<p>The scatterplots examine how the additional neighborhood
+characteristics relate to park accessibility. We also calculate Pearson
+correlations with park accessibility and the three health outcomes to
+address the fourth research question.</p>
+<p><strong>Table 10. Pearson correlations of age composition and
+population density with park access and health outcomes.</strong></p>
+<table style="width:100%;">
+<colgroup>
+<col width="24%" />
+<col width="15%" />
+<col width="14%" />
+<col width="19%" />
+<col width="25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Characteristic</th>
+<th align="right">Park access</th>
+<th align="right">Depression</th>
+<th align="right">Current asthma</th>
+<th align="right">High blood pressure</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Adults aged 65+</td>
+<td align="right">-0.30</td>
+<td align="right">-0.33</td>
+<td align="right">-0.23</td>
+<td align="right">0.33</td>
+</tr>
+<tr class="even">
+<td align="left">Population density</td>
+<td align="right">0.48</td>
+<td align="right">0.54</td>
+<td align="right">0.09</td>
+<td align="right">-0.32</td>
+</tr>
+</tbody>
+</table>
+<p>These correlations describe unadjusted linear relationships.
+Associations with exposure and outcome can motivate adjustment, but
+cannot establish confounding. In the regression results below, we
+examine how the park accessibility coefficients change when these
+characteristics are included.</p>
+</div>
+<div id="regression-results" class="section level2">
+<h2>Q5: Regression Analysis</h2>
+<p>These models are exploratory; age and density were added after the
+initial EDA. Each NTA is weighted equally. We use the same complete-case
+sample across all models and outcomes to avoid changes in sample
+composition when comparing coefficients. Park accessibility is expressed
+per 10 percentage points, as in the EDA. Density is expressed per 1,000
+people/km² for interpretability; this rescaling does not change model
+fit.</p>
+<p><strong>Table 11. Sequential regression model
+specifications.</strong></p>
+<table>
+<thead>
+<tr class="header">
+<th>Model</th>
+<th>Predictors</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Model 1</td>
+<td>Park access</td>
+</tr>
+<tr class="even">
+<td>Model 2</td>
+<td>Model 1 + poverty</td>
+</tr>
+<tr class="odd">
+<td>Model 3</td>
+<td>Model 2 + age composition</td>
+</tr>
+<tr class="even">
+<td>Model 4</td>
+<td>Model 3 + population density</td>
+</tr>
+<tr class="odd">
+<td>Model 5 (sensitivity)</td>
+<td>Model 4 + borough</td>
+</tr>
+</tbody>
+</table>
+<p>All 197 NTAs were retained in the regression analysis. Using the same
+sample across models allows us to compare changes in the park
+accessibility coefficient without changes in sample composition.</p>
+<div id="regression-results-1" class="section level3">
+<h3>Regression results</h3>
+<p><strong>Table 12. Estimated prevalence difference per
+10-percentage-point higher park access.</strong></p>
+<table>
+<colgroup>
+<col width="17%" />
+<col width="6%" />
+<col width="38%" />
+<col width="30%" />
+<col width="6%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Health outcome</th>
+<th align="left">Model</th>
+<th align="right">Difference in prevalence (percentage points)</th>
+<th align="right">Standard error (percentage points)</th>
+<th align="left">p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Depression</td>
+<td align="left">Model 1</td>
+<td align="right">0.6472</td>
+<td align="right">0.0774</td>
+<td align="left">&lt;0.001</td>
+</tr>
+<tr class="even">
+<td align="left">Depression</td>
+<td align="left">Model 2</td>
+<td align="right">0.6122</td>
+<td align="right">0.0839</td>
+<td align="left">&lt;0.001</td>
+</tr>
+<tr class="odd">
+<td align="left">Depression</td>
+<td align="left">Model 3</td>
+<td align="right">0.5644</td>
+<td align="right">0.0840</td>
+<td align="left">&lt;0.001</td>
+</tr>
+<tr class="even">
+<td align="left">Depression</td>
+<td align="left">Model 4</td>
+<td align="right">0.3914</td>
+<td align="right">0.0847</td>
+<td align="left">&lt;0.001</td>
+</tr>
+<tr class="odd">
+<td align="left">Depression</td>
+<td align="left">Model 5</td>
+<td align="right">0.1291</td>
+<td align="right">0.0740</td>
+<td align="left">0.0826</td>
+</tr>
+<tr class="even">
+<td align="left">Current asthma</td>
+<td align="left">Model 1</td>
+<td align="right">0.0900</td>
+<td align="right">0.0625</td>
+<td align="left">0.1511</td>
+</tr>
+<tr class="odd">
+<td align="left">Current asthma</td>
+<td align="left">Model 2</td>
+<td align="right">-0.1301</td>
+<td align="right">0.0545</td>
+<td align="left">0.018</td>
+</tr>
+<tr class="even">
+<td align="left">Current asthma</td>
+<td align="left">Model 3</td>
+<td align="right">-0.1437</td>
+<td align="right">0.0555</td>
+<td align="left">0.0104</td>
+</tr>
+<tr class="odd">
+<td align="left">Current asthma</td>
+<td align="left">Model 4</td>
+<td align="right">-0.1172</td>
+<td align="right">0.0599</td>
+<td align="left">0.0517</td>
+</tr>
+<tr class="even">
+<td align="left">Current asthma</td>
+<td align="left">Model 5</td>
+<td align="right">-0.1969</td>
+<td align="right">0.0564</td>
+<td align="left">&lt;0.001</td>
+</tr>
+<tr class="odd">
+<td align="left">High blood pressure</td>
+<td align="left">Model 1</td>
+<td align="right">-0.9618</td>
+<td align="right">0.2301</td>
+<td align="left">&lt;0.001</td>
+</tr>
+<tr class="even">
+<td align="left">High blood pressure</td>
+<td align="left">Model 2</td>
+<td align="right">-1.7122</td>
+<td align="right">0.2087</td>
+<td align="left">&lt;0.001</td>
+</tr>
+<tr class="odd">
+<td align="left">High blood pressure</td>
+<td align="left">Model 3</td>
+<td align="right">-1.4246</td>
+<td align="right">0.1856</td>
+<td align="left">&lt;0.001</td>
+</tr>
+<tr class="even">
+<td align="left">High blood pressure</td>
+<td align="left">Model 4</td>
+<td align="right">-1.0504</td>
+<td align="right">0.1877</td>
+<td align="left">&lt;0.001</td>
+</tr>
+<tr class="odd">
+<td align="left">High blood pressure</td>
+<td align="left">Model 5</td>
+<td align="right">-0.7501</td>
+<td align="right">0.1792</td>
+<td align="left">&lt;0.001</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Depression.</strong> In Model 1, a 10-percentage-point higher
+park accessibility was associated with a 0.65-percentage-point higher
+depression prevalence (p &lt; 0.001). Adjusting for poverty and age
+produced relatively small changes (0.61 and 0.56, respectively). Adding
+population density reduced the coefficient to 0.39, and adding borough
+reduced it further to 0.13 (p = 0.083). Density and borough may partly
+explain the unexpected positive association in the unadjusted analysis.
+The Model 5 estimate is not statistically significant at the nominal
+0.05 level.</p>
+<p><strong>Current asthma.</strong> The unadjusted association was weak
+and positive (0.09, p = 0.151). After adjusting for poverty, the
+coefficient became negative (−0.13, p = 0.018), suggesting potential
+confounding by poverty. Adjustment for age and density resulted in
+smaller changes. The coefficient was −0.12 in Model 4 (p = 0.052) and
+−0.20 after adding borough (p &lt; 0.001). Thus, the evidence for an
+inverse association depends on the adjustment set.</p>
+<p><strong>High blood pressure.</strong> Adjustment for poverty
+strengthened the negative association from −0.96 to −1.71 percentage
+points. Adding age composition and density attenuated the coefficient to
+−1.42 and −1.05, respectively. In Model 5, a 10-percentage-point higher
+park accessibility was associated with a 0.75-percentage-point lower
+high blood pressure prevalence (p &lt; 0.001). This was the most
+consistent association across the five models.</p>
+</div>
+</div>
+<div id="potential-confounding" class="section level2">
+<h2>Potential Confounding</h2>
+<p><strong>Table 13. Absolute relative change in the park accessibility
+coefficient compared with the preceding model.</strong></p>
+<table>
+<colgroup>
+<col width="17%" />
+<col width="21%" />
+<col width="18%" />
+<col width="21%" />
+<col width="21%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Health outcome</th>
+<th align="right">After adding poverty (%)</th>
+<th align="right">After adding age (%)</th>
+<th align="right">After adding density (%)</th>
+<th align="right">After adding borough (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Depression</td>
+<td align="right">5.4</td>
+<td align="right">7.8</td>
+<td align="right">30.7</td>
+<td align="right">67.0</td>
+</tr>
+<tr class="even">
+<td align="left">Current asthma</td>
+<td align="right">244.5</td>
+<td align="right">10.5</td>
+<td align="right">18.4</td>
+<td align="right">68.0</td>
+</tr>
+<tr class="odd">
+<td align="left">High blood pressure</td>
+<td align="right">78.0</td>
+<td align="right">16.8</td>
+<td align="right">26.3</td>
+<td align="right">28.6</td>
+</tr>
+</tbody>
+</table>
+<p>Using a 10% change in estimate as a descriptive heuristic (not a
+formal test), poverty appears particularly relevant for asthma and high
+blood pressure, while age composition is more relevant for high blood
+pressure than depression. Density and borough substantially change the
+estimates for all three outcomes. For asthma, the initial coefficient is
+close to zero and reverses direction after poverty adjustment, so its
+relative percentage change should be interpreted cautiously.</p>
+<p>These changes suggest potential confounding, but they do not
+establish it. They depend on the order of adjustment and the assumed
+relationships among the variables. In particular, the added covariates
+cannot be confirmed as confounders using this cross-sectional analysis
+alone.</p>
+<p><img src="additional-analysis_files/figure-html/regression_plot-1.png" alt="" width="100%" /></p>
+<p>The coefficient plots show three different patterns: the positive
+depression association gradually weakens, the asthma association
+reverses after poverty adjustment, and the high blood pressure
+association remains negative throughout. The dashed line represents no
+association. Standard errors are reported in the table; the figure
+displays point estimates only.</p>
+<p>For expanded model coefficients, model fit, regression diagnostics,
+and limitations, see the <a href="report.html">Full Report</a>.</p>
+</div>
+</div>
+
+
+
+
+</div>
+
+<script>
+
+// add bootstrap table styles to pandoc tables
+function bootstrapStylePandocTables() {
+  $('tr.odd').parent('tbody').parent('table').addClass('table table-condensed');
+}
+$(document).ready(function () {
+  bootstrapStylePandocTables();
+});
+
+
+</script>
+
+<!-- tabsets -->
+
+<script>
+$(document).ready(function () {
+  window.buildTabsets("TOC");
+});
+
+$(document).ready(function () {
+  $('.tabset-dropdown > .nav-tabs > li').click(function () {
+    $(this).parent().toggleClass('nav-tabs-open');
+  });
+});
+</script>
+
+<!-- code folding -->
+
+
+
+</body>
+</html>
