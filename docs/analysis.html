@@ -11,7 +11,7 @@
 
 
 
-<title>Analysis</title>
+<title>Exploratory Analysis</title>
 
 <script src="site_libs/header-attrs-2.32/header-attrs.js"></script>
 <script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
@@ -315,7 +315,7 @@ $(document).ready(function () {
 
 
 
-<h1 class="title toc-ignore">Analysis</h1>
+<h1 class="title toc-ignore">Exploratory Analysis</h1>
 
 </div>
 
@@ -325,8 +325,6 @@ $(document).ready(function () {
 equally. See <a href="data-methods.html">Data &amp; Methods</a> for the
 data sources and <a href="report.html">Full Report</a> for the complete
 reproducible analysis, code, model fit, and diagnostics.</p>
-<div id="exploratory-analysis" class="section level1">
-<h1>Exploratory Analysis</h1>
 <div id="descriptive-summary" class="section level2">
 <h2>Descriptive Overview</h2>
 <p>In these summaries each NTA counts equally (they are not weighted by
@@ -605,10 +603,11 @@ poverty and park accessibility. Contrary to our initial hypothesis, NTAs
 with higher poverty rates tend to have greater measured park
 proximity.</p>
 <p>Differences in population density and urban development may partly
-explain this pattern. This possibility motivated the additional analysis
-below. Furthermore, greater proximity to parks does not necessarily
-indicate equitable access to high-quality, safe, or usable green
-spaces.</p>
+explain this pattern. This possibility motivated our <a
+href="additional-analysis.html#additional-characteristics">additional
+analysis</a>. Furthermore, greater proximity to parks does not
+necessarily indicate equitable access to high-quality, safe, or usable
+green spaces.</p>
 </div>
 <div id="summary-of-findings" class="section level3">
 <h3>Summary of findings</h3>
@@ -879,379 +878,10 @@ accessibility and health outcomes. After adjusting for poverty (Model
 and the high blood pressure coefficient changed from −0.96 to −1.71. The
 depression coefficient changed only slightly, from 0.65 to 0.61. These
 estimates are per 10-percentage-point higher park access. See <a
-href="#regression-results">Regression Analysis</a> for the full model
-comparison.</p>
-</div>
-</div>
-</div>
-<div id="additional-analysis" class="section level1">
-<h1>Additional Analysis</h1>
-<div id="additional-characteristics" class="section level2">
-<h2>Q4: Additional Neighborhood Characteristics</h2>
-<p><strong>Table 9. Distribution of additional neighborhood
-characteristics.</strong></p>
-<table>
-<colgroup>
-<col width="36%" />
-<col width="17%" />
-<col width="9%" />
-<col width="9%" />
-<col width="9%" />
-<col width="9%" />
-<col width="9%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th align="left">Measure</th>
-<th align="right">Number of NTAs</th>
-<th align="right">Mean</th>
-<th align="right">SD</th>
-<th align="right">Median</th>
-<th align="right">Minimum</th>
-<th align="right">Maximum</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td align="left">Adults aged 65+ (%)</td>
-<td align="right">197</td>
-<td align="right">20.4</td>
-<td align="right">5.8</td>
-<td align="right">19.6</td>
-<td align="right">6.0</td>
-<td align="right">39.3</td>
-</tr>
-<tr class="even">
-<td align="left">Population density (people/km²)</td>
-<td align="right">197</td>
-<td align="right">18244.2</td>
-<td align="right">10969.1</td>
-<td align="right">15901.4</td>
-<td align="right">1421.1</td>
-<td align="right">61844.2</td>
-</tr>
-</tbody>
-</table>
-<p>The median proportion of adults aged 65 or older was 19.6%, ranging
-from 6.0% to 39.3%. Median population density was 15,901 people per km²,
-ranging from 1,421 to 61,844 people per km². These are unweighted
-neighborhood summaries.</p>
-<p><img src="analysis_files/figure-html/additional_distribution_plot-1.png" alt="" width="100%" /></p>
-<p>Population density has a wide range, and its mean (18,244 people per
-km²) exceeds its median (15,901), suggesting right skew. The mean and
-median for age composition are closer (20.4% and 19.6%,
-respectively).</p>
-<p><img src="analysis_files/figure-html/demographic_park_scatter-1.png" alt="" width="100%" /></p>
-<p>The scatterplots examine how the additional neighborhood
-characteristics relate to park accessibility. We also calculate Pearson
-correlations with park accessibility and the three health outcomes to
-address the fourth research question.</p>
-<p><strong>Table 10. Pearson correlations of age composition and
-population density with park access and health outcomes.</strong></p>
-<table style="width:100%;">
-<colgroup>
-<col width="24%" />
-<col width="15%" />
-<col width="14%" />
-<col width="19%" />
-<col width="25%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th align="left">Characteristic</th>
-<th align="right">Park access</th>
-<th align="right">Depression</th>
-<th align="right">Current asthma</th>
-<th align="right">High blood pressure</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td align="left">Adults aged 65+</td>
-<td align="right">-0.30</td>
-<td align="right">-0.33</td>
-<td align="right">-0.23</td>
-<td align="right">0.33</td>
-</tr>
-<tr class="even">
-<td align="left">Population density</td>
-<td align="right">0.48</td>
-<td align="right">0.54</td>
-<td align="right">0.09</td>
-<td align="right">-0.32</td>
-</tr>
-</tbody>
-</table>
-<p>These correlations describe unadjusted linear relationships.
-Associations with exposure and outcome can motivate adjustment, but
-cannot establish confounding. In the regression results below, we
-examine how the park accessibility coefficients change when these
-characteristics are included.</p>
-</div>
-<div id="regression-results" class="section level2">
-<h2>Q5: Regression Analysis</h2>
-<p>These models are exploratory; age and density were added after the
-initial EDA. Each NTA is weighted equally. We use the same complete-case
-sample across all models and outcomes to avoid changes in sample
-composition when comparing coefficients. Park accessibility is expressed
-per 10 percentage points, as in the EDA. Density is expressed per 1,000
-people/km² for interpretability; this rescaling does not change model
-fit.</p>
-<p><strong>Table 11. Sequential regression model
-specifications.</strong></p>
-<table>
-<thead>
-<tr class="header">
-<th>Model</th>
-<th>Predictors</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Model 1</td>
-<td>Park access</td>
-</tr>
-<tr class="even">
-<td>Model 2</td>
-<td>Model 1 + poverty</td>
-</tr>
-<tr class="odd">
-<td>Model 3</td>
-<td>Model 2 + age composition</td>
-</tr>
-<tr class="even">
-<td>Model 4</td>
-<td>Model 3 + population density</td>
-</tr>
-<tr class="odd">
-<td>Model 5 (sensitivity)</td>
-<td>Model 4 + borough</td>
-</tr>
-</tbody>
-</table>
-<p>All 197 NTAs were retained in the regression analysis. Using the same
-sample across models allows us to compare changes in the park
-accessibility coefficient without changes in sample composition.</p>
-<div id="regression-results-1" class="section level3">
-<h3>Regression results</h3>
-<p><strong>Table 12. Estimated prevalence difference per
-10-percentage-point higher park access.</strong></p>
-<table>
-<colgroup>
-<col width="17%" />
-<col width="6%" />
-<col width="38%" />
-<col width="30%" />
-<col width="6%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th align="left">Health outcome</th>
-<th align="left">Model</th>
-<th align="right">Difference in prevalence (percentage points)</th>
-<th align="right">Standard error (percentage points)</th>
-<th align="left">p-value</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td align="left">Depression</td>
-<td align="left">Model 1</td>
-<td align="right">0.6472</td>
-<td align="right">0.0774</td>
-<td align="left">&lt;0.001</td>
-</tr>
-<tr class="even">
-<td align="left">Depression</td>
-<td align="left">Model 2</td>
-<td align="right">0.6122</td>
-<td align="right">0.0839</td>
-<td align="left">&lt;0.001</td>
-</tr>
-<tr class="odd">
-<td align="left">Depression</td>
-<td align="left">Model 3</td>
-<td align="right">0.5644</td>
-<td align="right">0.0840</td>
-<td align="left">&lt;0.001</td>
-</tr>
-<tr class="even">
-<td align="left">Depression</td>
-<td align="left">Model 4</td>
-<td align="right">0.3914</td>
-<td align="right">0.0847</td>
-<td align="left">&lt;0.001</td>
-</tr>
-<tr class="odd">
-<td align="left">Depression</td>
-<td align="left">Model 5</td>
-<td align="right">0.1291</td>
-<td align="right">0.0740</td>
-<td align="left">0.0826</td>
-</tr>
-<tr class="even">
-<td align="left">Current asthma</td>
-<td align="left">Model 1</td>
-<td align="right">0.0900</td>
-<td align="right">0.0625</td>
-<td align="left">0.1511</td>
-</tr>
-<tr class="odd">
-<td align="left">Current asthma</td>
-<td align="left">Model 2</td>
-<td align="right">-0.1301</td>
-<td align="right">0.0545</td>
-<td align="left">0.018</td>
-</tr>
-<tr class="even">
-<td align="left">Current asthma</td>
-<td align="left">Model 3</td>
-<td align="right">-0.1437</td>
-<td align="right">0.0555</td>
-<td align="left">0.0104</td>
-</tr>
-<tr class="odd">
-<td align="left">Current asthma</td>
-<td align="left">Model 4</td>
-<td align="right">-0.1172</td>
-<td align="right">0.0599</td>
-<td align="left">0.0517</td>
-</tr>
-<tr class="even">
-<td align="left">Current asthma</td>
-<td align="left">Model 5</td>
-<td align="right">-0.1969</td>
-<td align="right">0.0564</td>
-<td align="left">&lt;0.001</td>
-</tr>
-<tr class="odd">
-<td align="left">High blood pressure</td>
-<td align="left">Model 1</td>
-<td align="right">-0.9618</td>
-<td align="right">0.2301</td>
-<td align="left">&lt;0.001</td>
-</tr>
-<tr class="even">
-<td align="left">High blood pressure</td>
-<td align="left">Model 2</td>
-<td align="right">-1.7122</td>
-<td align="right">0.2087</td>
-<td align="left">&lt;0.001</td>
-</tr>
-<tr class="odd">
-<td align="left">High blood pressure</td>
-<td align="left">Model 3</td>
-<td align="right">-1.4246</td>
-<td align="right">0.1856</td>
-<td align="left">&lt;0.001</td>
-</tr>
-<tr class="even">
-<td align="left">High blood pressure</td>
-<td align="left">Model 4</td>
-<td align="right">-1.0504</td>
-<td align="right">0.1877</td>
-<td align="left">&lt;0.001</td>
-</tr>
-<tr class="odd">
-<td align="left">High blood pressure</td>
-<td align="left">Model 5</td>
-<td align="right">-0.7501</td>
-<td align="right">0.1792</td>
-<td align="left">&lt;0.001</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Depression.</strong> In Model 1, a 10-percentage-point higher
-park accessibility was associated with a 0.65-percentage-point higher
-depression prevalence (p &lt; 0.001). Adjusting for poverty and age
-produced relatively small changes (0.61 and 0.56, respectively). Adding
-population density reduced the coefficient to 0.39, and adding borough
-reduced it further to 0.13 (p = 0.083). Density and borough may partly
-explain the unexpected positive association in the unadjusted analysis.
-The Model 5 estimate is not statistically significant at the nominal
-0.05 level.</p>
-<p><strong>Current asthma.</strong> The unadjusted association was weak
-and positive (0.09, p = 0.151). After adjusting for poverty, the
-coefficient became negative (−0.13, p = 0.018), suggesting potential
-confounding by poverty. Adjustment for age and density resulted in
-smaller changes. The coefficient was −0.12 in Model 4 (p = 0.052) and
-−0.20 after adding borough (p &lt; 0.001). Thus, the evidence for an
-inverse association depends on the adjustment set.</p>
-<p><strong>High blood pressure.</strong> Adjustment for poverty
-strengthened the negative association from −0.96 to −1.71 percentage
-points. Adding age composition and density attenuated the coefficient to
-−1.42 and −1.05, respectively. In Model 5, a 10-percentage-point higher
-park accessibility was associated with a 0.75-percentage-point lower
-high blood pressure prevalence (p &lt; 0.001). This was the most
-consistent association across the five models.</p>
-</div>
-</div>
-<div id="potential-confounding" class="section level2">
-<h2>Potential Confounding</h2>
-<p><strong>Table 13. Absolute relative change in the park accessibility
-coefficient compared with the preceding model.</strong></p>
-<table>
-<colgroup>
-<col width="17%" />
-<col width="21%" />
-<col width="18%" />
-<col width="21%" />
-<col width="21%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th align="left">Health outcome</th>
-<th align="right">After adding poverty (%)</th>
-<th align="right">After adding age (%)</th>
-<th align="right">After adding density (%)</th>
-<th align="right">After adding borough (%)</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td align="left">Depression</td>
-<td align="right">5.4</td>
-<td align="right">7.8</td>
-<td align="right">30.7</td>
-<td align="right">67.0</td>
-</tr>
-<tr class="even">
-<td align="left">Current asthma</td>
-<td align="right">244.5</td>
-<td align="right">10.5</td>
-<td align="right">18.4</td>
-<td align="right">68.0</td>
-</tr>
-<tr class="odd">
-<td align="left">High blood pressure</td>
-<td align="right">78.0</td>
-<td align="right">16.8</td>
-<td align="right">26.3</td>
-<td align="right">28.6</td>
-</tr>
-</tbody>
-</table>
-<p>Using a 10% change in estimate as a descriptive heuristic (not a
-formal test), poverty appears particularly relevant for asthma and high
-blood pressure, while age composition is more relevant for high blood
-pressure than depression. Density and borough substantially change the
-estimates for all three outcomes. For asthma, the initial coefficient is
-close to zero and reverses direction after poverty adjustment, so its
-relative percentage change should be interpreted cautiously.</p>
-<p>These changes suggest potential confounding, but they do not
-establish it. They depend on the order of adjustment and the assumed
-relationships among the variables. In particular, the added covariates
-cannot be confirmed as confounders using this cross-sectional analysis
-alone.</p>
-<p><img src="analysis_files/figure-html/regression_plot-1.png" alt="" width="100%" /></p>
-<p>The coefficient plots show three different patterns: the positive
-depression association gradually weakens, the asthma association
-reverses after poverty adjustment, and the high blood pressure
-association remains negative throughout. The dashed line represents no
-association. Standard errors are reported in the table; the figure
-displays point estimates only.</p>
-<p>For expanded model coefficients, model fit, regression diagnostics,
-and limitations, see the <a href="report.html">Full Report</a>.</p>
+href="additional-analysis.html#regression-results">Regression
+Analysis</a> for the full model comparison.</p>
+<p><a href="additional-analysis.html#additional-analysis">Continue to
+Additional Analysis</a></p>
 </div>
 </div>
 
