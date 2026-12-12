@@ -1,8 +1,8 @@
 ---
-pagetitle: "Park Access and Health Across NYC Neighborhoods"
+pagetitle: Park Access and Health Across NYC Neighborhoods
 lang: en
 params:
-  youtube_video_id: ""
+  youtube_video_id: ''
 ---
 
 ```{r setup, include = FALSE}
