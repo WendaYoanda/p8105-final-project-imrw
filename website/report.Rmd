@@ -30,7 +30,7 @@ scale_fill_discrete = scale_fill_viridis_d
 ```
 # Motivation
 
-Urban environments play an important role in shaping population health. Public parks provide opportunities for physical activity, social interaction, relaxation, and exposure to natural environments, all of which may contribute to physical and mental well-being. However, access to these resources may vary across neighborhoods with different socioeconomic and demographic characteristics.
+Our group was curious how urban environments such as parks impact population health and how this effect might vary across different parts of the city. Public parks provide opportunities for physical activity, social interaction, relaxation, and exposure to natural environments, all of which may contribute to physical and mental well-being. However, access to these resources may differ across neighborhoods with different socioeconomic and demographic characteristics.
 
 New York City provides an interesting setting for examining these relationships because of its diverse population, variation in neighborhood socioeconomic conditions, and differences in urban development across its five boroughs. Although parks are widely distributed throughout the city, proximity to parks may not necessarily translate into equitable access to health-promoting resources or better health outcomes.
 
@@ -70,7 +70,7 @@ These findings led us to reconsider whether park proximity alone adequately capt
 
 Since our analysis uses crude rather than age-adjusted CDC PLACES health estimates, differences in neighborhood age composition may contribute to variation in health prevalence, particularly for high blood pressure. Population density may also be associated with both park proximity and other urban environmental characteristics.
 
-Therefore, we developed two additional research questions:
+**Therefore, we developed two additional research questions:**
 
 4. How are neighborhood age composition and population density associated with park accessibility and the selected health outcomes?
 
@@ -126,7 +126,7 @@ We restricted our analysis to 197 residential NTAs, excluding special-purpose NT
 
 Raw files live in `data/raw/` and are **never modified** by this document. They were downloaded on November 30, 2026 from each provider's public API or GitHub repository. The download code is set to eval = FALSE, so knitting never re-downloads or changes data/raw/.
 
-The Health Data Portal files are pinned to a fixed commit of its GitHub repository. We automated data collection to improve reproducibility, preserve raw data, and ensure consistent data versions.
+The Health Data Portal files are pinned to a fixed commit of its GitHub repository. We automated data collection to improve reproducibility, preserve raw data, and ensure consistent data versions. AI assistance is documented at the end of this report.
 
 **Table 3. Original data files and sources**
 
@@ -1647,31 +1647,28 @@ The positive depression association weakened substantially after adding populati
 
 ## Strengths
 
-A major strength of this project was the integration of multiple publicly available datasets to examine neighborhood-level relationships between the built environment, socioeconomic conditions, and population health.
+We were able to integrate multiple publicly available datasets to examine neighborhood-level relationships between the built environment, socioeconomic conditions, and population health. In addition, the use of a consistent geographic unit enabled comparisons across residential neighborhoods throughout NYC. The sequential modeling approach also allowed us to examine how associations changed after accounting for additional covariates.
 
-The use of a consistent geographic unit enabled comparisons across residential neighborhoods throughout NYC. The sequential modeling approach also allowed us to examine how associations changed after accounting for additional covariates.
+Furthermore, our analytical approach evolved in response to exploratory findings. We were able to collect data and investigate alternative explanations for the observed relationships.
 
-Furthermore, our analytical approach evolved in response to exploratory findings. Rather than assuming that the initial hypotheses were correct, we collected additional data and investigated alternative explanations for the observed relationships.
+Over the course of our project, we able to perform data cleaning, integration, and statistical analyses using R Markdown and version-controlled through GitHub to support transparency and reproducibility.
 
-All data cleaning, integration, and statistical analyses were documented using R Markdown and version-controlled through GitHub to support transparency and reproducibility.
+## Some Limitations
 
-## Limitations
+**1.** Our study used a cross-sectional ecological design, meaning that associations observed at the neighborhood level can't be applied at an individual level. Additionally, there is no temporality established between park accessibility and health outcomes.  
 
-Several limitations should be considered when interpreting our findings.
+**2.** Another consideration is that there is no analysis done on park quality, size, and safety, among other factors that could influence park usage. 
 
-First, this study used a cross-sectional ecological design. Associations observed at the neighborhood level cannot be directly translated into individual-level associations, and the temporal relationship between park accessibility and health outcomes cannot be established.
+**3.** We also did not analyze how different regions of New York might have more households with access to private green spaces. Our group thought that this factor might be a potential confounder in our relationship of park access and health outcomes, but the data weren't available.
 
-Second, our exposure measure captures proximity to parks rather than park quality, size, safety, tree canopy, accessibility for individuals with disabilities, or actual park utilization. Consequently, the analysis may not capture the dimensions of green space most relevant to health.
+**4.** An important point to notice is that the CDC PLACES health outcomes are estimates from a model and not individual count data. Our regression analysis treated the estimated prevalence values as observed outcomes and did not propagate uncertainty from the original PLACES estimates.
 
-Third, the CDC PLACES health outcomes are model-based small-area estimates rather than direct observations. Differences across neighborhoods may partially reflect the demographic and socioeconomic inputs used to construct these estimates. Our regression analysis treated the estimated prevalence values as observed outcomes and did not propagate uncertainty from the original PLACES estimates.
+**5.** We adjusted for poverty, age composition, population density and (in sensitivity analysis) borough, but not for other factors such as air pollution, traffic, housing conditions, healthcare access and physical activity, so residual confounding is possible.
 
-Fourth, although our regression models accounted for poverty, age composition, population density, and (in sensitivity analysis) borough, other potentially important characteristics were unavailable, including air pollution, traffic exposure, housing conditions, healthcare access, physical activity, and other socioeconomic factors. Residual confounding remains possible.
+**6.** Because the CDC health rates are not age-adjusted, we included the percentage of adults aged 65 or older in our models. This only partly accounts for age differences between neighborhoods. In addition, although the park access measure is labeled 2023, its metadata references 2017 population estimates, creating a possible timing mismatch with the 2019–2023 health and poverty data.
 
-Fifth, some census tracts were not represented in the CDC PLACES dataset. The population coverage of these omissions has not yet been verified, and incomplete coverage could introduce differences between aggregated estimates and the true NTA-level prevalence.
+**7.** Lastly, our models did not account for spatial autocorrelation between nearby neighborhoods. We also examined many associations, and the additional models were chosen after seeing the exploratory results. For these reasons, p-values should be interpreted cautiously.
 
-The percentage aged 65 or older is a limited summary of age structure, not age standardization. Park access also clusters near 100%, and its 2023 metadata references 2017 population estimates, creating potential temporal mismatch.
-
-Finally, nearby neighborhoods may share environmental, socioeconomic, and demographic characteristics. Our conventional linear regression models did not explicitly account for spatial autocorrelation. Multiple associations were also examined, and the additional models were developed after observing the exploratory results. Therefore, statistical significance should be interpreted cautiously.
 
 ## Implications and Future Research
 
