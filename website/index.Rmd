@@ -708,7 +708,7 @@ if (is.null(video_id) || identical(video_id, "")) {
 
     tags$a(
       href = paste0(
-        "https://www.youtube.com/watch?v=",
+        "https://youtu.be/F9pTR4klkW0",
         video_id
       ),
       "Watch on YouTube"
