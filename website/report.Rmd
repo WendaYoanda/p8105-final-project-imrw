@@ -1,7 +1,6 @@
 ---
 title: "Park Access and Health Across NYC Neighborhoods"
 author: "By Irene Wen, Maxwell J Dooley, Ryan Kao, and Wenda Yoanda"
-output: github_document
 ---
 
 ```{r setup, include = FALSE}
@@ -156,7 +155,7 @@ source_df =
       "https://data.cityofnewyork.us/resource/9nt8-h7nd.geojson?$limit=1000&$order=nta2020"
     )
   ) |>
-  mutate(path = str_c("data/raw/", file))
+  mutate(path = str_c("../data/raw/", file))
 
 source_df |>
   select(file, url) |>
@@ -183,7 +182,7 @@ These definitions are read directly from the portal's metadata file.
 **Table 4. EHDP measure definitions.**
 
 ```{r definitions}
-jsonlite::fromJSON("data/raw/ehdp_metadata.json") |>
+jsonlite::fromJSON("../data/raw/ehdp_metadata.json") |>
   as_tibble() |>
   janitor::clean_names() |>
   filter(indicator_id %in% c(2388, 103)) |>
@@ -209,7 +208,7 @@ check = function(condition, message) {
 **Table 5. NTAs by geographic type.**
 
 ```{r nta}
-nta_geojson = jsonlite::fromJSON("data/raw/dcp_nta_2020.geojson")
+nta_geojson = jsonlite::fromJSON("../data/raw/dcp_nta_2020.geojson")
 
 nta_ref_df =
   nta_geojson[["features"]][["properties"]] |>
@@ -248,7 +247,7 @@ nta_to_ehdp_id = function(nta_id) {
 }
 
 time_period_df =
-  jsonlite::fromJSON("data/raw/ehdp_time_periods.json") |>
+  jsonlite::fromJSON("../data/raw/ehdp_time_periods.json") |>
   as_tibble() |>
   janitor::clean_names() |>
   select(time_period_id, time_period)
@@ -274,11 +273,11 @@ get_ehdp_measure = function(path, measure, period) {
 
 ```{r ehdp_values}
 park_df =
-  get_ehdp_measure("data/raw/ehdp_park_access_2388.json", measure = 1224, period = "2023") |>
+  get_ehdp_measure("../data/raw/ehdp_park_access_2388.json", measure = 1224, period = "2023") |>
   rename(park_access_pct = value)
 
 poverty_df =
-  get_ehdp_measure("data/raw/ehdp_poverty_103.json", measure = 221, period = "2019-23") |>
+  get_ehdp_measure("../data/raw/ehdp_poverty_103.json", measure = 221, period = "2019-23") |>
   rename(poverty_pct = value)
 
 residential_ehdp_id = nta_to_ehdp_id(residential_df$nta_id)
@@ -302,7 +301,7 @@ As a cross-check on the ID conversion, the portal's neighborhood names should ag
 
 ```{r name_check}
 ehdp_name_df =
-  read_csv("data/raw/ehdp_geo_lookup.csv", col_types = cols(.default = "c")) |>
+  read_csv("../data/raw/ehdp_geo_lookup.csv", col_types = cols(.default = "c")) |>
   filter(GeoType == "NTA2020") |>
   select(ehdp_geo_id = GeoID, ehdp_name = Name, ehdp_borough = Borough)
 
@@ -333,12 +332,12 @@ Tract GEOIDs are read as text so that leading digits are never lost.
 
 ```{r places}
 crosswalk_df =
-  read_csv("data/raw/dcp_tract_to_nta_2020.csv", col_types = cols(.default = "c")) |>
+  read_csv("../data/raw/dcp_tract_to_nta_2020.csv", col_types = cols(.default = "c")) |>
   rename_with(tolower) |>
   select(tract_geoid = geoid, nta_id = ntacode)
 
 places_df =
-  read_csv("data/raw/cdc_places_2025_nyc_tracts.csv", col_types = cols(.default = "c")) |>
+  read_csv("../data/raw/cdc_places_2025_nyc_tracts.csv", col_types = cols(.default = "c")) |>
   rename_with(tolower) |>
   transmute(
     tract_geoid = tractfips,
@@ -467,10 +466,10 @@ The cleaned dataset has `r nrow(nta_df)` rows (one per residential NTA) and `r n
 ### Export clean data
 
 ```{r export_clean}
-write_csv(nta_df, "data/clean/nta_analysis.csv")
-write_rds(nta_df, "data/clean/nta_analysis.rds")
-write_csv(tract_audit_df, "data/clean/tract_coverage_audit.csv")
-write_csv(source_df, "data/clean/source_manifest.csv")
+write_csv(nta_df, "../data/clean/nta_analysis.csv")
+write_rds(nta_df, "../data/clean/nta_analysis.rds")
+write_csv(tract_audit_df, "../data/clean/tract_coverage_audit.csv")
+write_csv(source_df, "../data/clean/source_manifest.csv")
 ```
 
 **Table 9. Exported original analytical files.**
@@ -1042,7 +1041,7 @@ additional_source_df |>
 full_source_df =
   bind_rows(select(source_df, file, url), additional_source_df)
 
-write_csv(full_source_df, "data/clean/full_source_list.csv")
+write_csv(full_source_df, "../data/clean/full_source_list.csv")
 ```
 The source table records the filenames and locations of the additional inputs. The combined list of all raw files and sources is saved as data/clean/full_source_list.csv.
 
@@ -1055,7 +1054,7 @@ The ACS dataset contains population estimates by age and sex. We retain the rele
 ```{r clean_age_data}
 acs_age_df =
   read_csv(
-    "data/raw/ACSDT5Y2023.B01001-Data.csv",
+    "../data/raw/ACSDT5Y2023.B01001-Data.csv",
     col_types = cols(GEO_ID = col_character())) |>
   filter(str_detect(GEO_ID, "^1400000US[0-9]{11}$")) |>
   mutate(tract_geoid = str_sub(GEO_ID, -11)) |>
@@ -1105,7 +1104,7 @@ The 2023 Census Gazetteer dataset contains geographic information for census tra
 # Import the Census Tracts Gazetteer File from the U.S. Census Bureau.
 tract_area_df =
   read_delim(
-    "data/raw/2023_gaz_tracts_36.txt",
+    "../data/raw/2023_gaz_tracts_36.txt",
     delim = "\t",
     col_types = cols(GEOID = col_character())
   ) |>
@@ -1330,7 +1329,7 @@ The updated analytical dataset contains `r nrow(nta_regression_df)` NTAs and `r 
 # Export the updated analytical dataset for the regression analysis.
 write_csv(
   nta_regression_df,
-  "data/clean/nta_regression.csv"
+  "../data/clean/nta_regression.csv"
 )
 
 ```
@@ -1622,8 +1621,8 @@ P-values smaller than 0.001 are displayed as <0.001.
 ## Export results
 
 ```{r export_regression_results}
-write_csv(regression_results_df, "data/clean/regression_results.csv")
-write_csv(model_fit_df, "data/clean/model_fit.csv")
+write_csv(regression_results_df, "../data/clean/regression_results.csv")
+write_csv(model_fit_df, "../data/clean/model_fit.csv")
 ```
 # Discussion
 
