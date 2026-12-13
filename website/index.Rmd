@@ -8,7 +8,7 @@ params:
 ```{r setup, include = FALSE}
 # AI disclosure: ChatGPT (OpenAI) and Claude (Anthropic) were used for
 # code troubleshooting, website organization, and styling assistance.
-# We used the sf package to read the NYC planning boundary files, and leaflet to display them on interactive map
+# We used the sf package to read the NYC Planning boundary files, and leaflet to display them on an interactive map
 
 # Load required packages.
 library(tidyverse)
