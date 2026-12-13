@@ -2,7 +2,7 @@
 pagetitle: Park Access and Health Across NYC Neighborhoods
 lang: en
 params:
-  youtube_video_id: ''
+  youtube_video_id: 'F9pTR4klkW0'
 ---
 
 ```{r setup, include = FALSE}
@@ -708,7 +708,7 @@ if (is.null(video_id) || identical(video_id, "")) {
 
     tags$a(
       href = paste0(
-        "https://youtu.be/F9pTR4klkW0",
+        "https://youtu.be/",
         video_id
       ),
       "Watch on YouTube"
