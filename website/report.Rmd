@@ -125,7 +125,7 @@ We restricted our analysis to 197 residential NTAs, excluding special-purpose NT
 
 Raw files live in `data/raw/` and are **never modified** by this document. They were downloaded on November 30, 2026 from each provider's public API or GitHub repository. The download code is set to eval = FALSE, so knitting never re-downloads or changes data/raw/.
 
-The Health Data Portal files are pinned to a fixed commit of its GitHub repository. We automated data collection to improve reproducibility, preserve raw data, and ensure consistent data versions. AI assistance was used for code troubleshooting.
+The Health Data Portal files are pinned to a fixed commit of its GitHub repository. The code downloaded is included so data collection can be observed and reproduced AI assistance was used for code troubleshooting.
 
 **Table 3. Original data files and sources**
 
@@ -1650,7 +1650,7 @@ We were able to integrate multiple publicly available datasets to examine neighb
 
 Furthermore, our analytical approach evolved in response to exploratory findings. We were able to collect data and investigate alternative explanations for the observed relationships.
 
-Over the course of our project, we able to perform data cleaning, integration, and statistical analyses using R Markdown and version-controlled through GitHub to support transparency and reproducibility.
+Over the course of our project, we were able to perform data cleaning, integration, and statistical analyses using R Markdown and version-controlled through GitHub to support transparency and reproducibility.
 
 ## Some Limitations
 
