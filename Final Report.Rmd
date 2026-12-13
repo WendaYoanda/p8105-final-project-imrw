@@ -126,7 +126,7 @@ We restricted our analysis to 197 residential NTAs, excluding special-purpose NT
 
 Raw files live in `data/raw/` and are **never modified** by this document. They were downloaded on November 30, 2026 from each provider's public API or GitHub repository. The download code is set to eval = FALSE, so knitting never re-downloads or changes data/raw/.
 
-The Health Data Portal files are pinned to a fixed commit of its GitHub repository. We automated data collection to improve reproducibility, preserve raw data, and ensure consistent data versions. AI assistance is documented at the end of this report.
+The Health Data Portal files are pinned to a fixed commit of its GitHub repository. We automated data collection to improve reproducibility, preserve raw data, and ensure consistent data versions. AI assistance was used for code troubleshooting.
 
 **Table 3. Original data files and sources**
 
@@ -1680,4 +1680,4 @@ Additional statistical analyses could account for spatial autocorrelation, inves
 
 ## Conclusion
 
-Park proximity varies across NYC neighborhoods, and its associations with health depend on the outcome and adjustment set. High blood pressure showed the most consistent inverse association. Poverty, age composition, density and borough helped contextualize the other patterns, but our ecological cross-sectional study cannot establish whether park access improves individual health.
+Overall, park proximity varies across NYC neighborhoods, and its associations with health depend on the outcome and adjustment set. High blood pressure showed the most consistent inverse association. Poverty, age composition, density and borough helped contextualize the other patterns, but our ecological cross-sectional study cannot establish whether park access improves individual health.
