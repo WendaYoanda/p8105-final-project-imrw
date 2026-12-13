@@ -33,7 +33,7 @@ The exploratory analysis and atlas use the same cleaned neighborhood dataset. Th
 
 The original datasets were downloaded on November 30, 2026. The additional ACS and Gazetteer files were manually downloaded on December 5, 2026.
 
-The source manifests in `data/clean/` document the raw files and their source locations. File sizes and MD5 checksums are recorded for the original datasets but were not calculated for the two additional datasets.
+Two files in data/clean/ list each raw data file and where it came from: source_manifest.csv for the original datasets and full_source_list.csv for all datasets, including the two additional ones.
 
 All original raw files are preserved without modification.
 
