@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 
-<html lang="en" xml:lang="en">
+<html>
 
 <head>
 
@@ -12,7 +12,7 @@
 <meta name="author" content="By Irene Wen, Maxwell J Dooley, Ryan Kao, and Wenda Yoanda" />
 
 
-<title>Full Report: Park Access and Health Across NYC Neighborhoods</title>
+<title>Park Access and Health Across NYC Neighborhoods</title>
 
 <script src="site_libs/header-attrs-2.32/header-attrs.js"></script>
 <script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
@@ -30,11 +30,7 @@
        h6 {font-size: 12px;}
        code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
        pre:not([class]) { background-color: white }</style>
-<script src="site_libs/jqueryui-1.13.2/jquery-ui.min.js"></script>
-<link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
-<script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
 <script src="site_libs/navigation-1.1/tabsets.js"></script>
-<script src="site_libs/navigation-1.1/codefolding.js"></script>
 <link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
 <script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
 
@@ -223,73 +219,7 @@ $(document).ready(function () {
 </style>
 
 <!-- code folding -->
-<style type="text/css">
-.code-folding-btn { margin-bottom: 4px; }
-</style>
 
-
-
-<style type="text/css">
-
-#TOC {
-  margin: 25px 0px 20px 0px;
-}
-@media (max-width: 768px) {
-#TOC {
-  position: relative;
-  width: 100%;
-}
-}
-
-@media print {
-.toc-content {
-  /* see https://github.com/w3c/csswg-drafts/issues/4434 */
-  float: right;
-}
-}
-
-.toc-content {
-  padding-left: 30px;
-  padding-right: 40px;
-}
-
-div.main-container {
-  max-width: 1200px;
-}
-
-div.tocify {
-  width: 20%;
-  max-width: 260px;
-  max-height: 85%;
-}
-
-@media (min-width: 768px) and (max-width: 991px) {
-  div.tocify {
-    width: 25%;
-  }
-}
-
-@media (max-width: 767px) {
-  div.tocify {
-    width: 100%;
-    max-width: none;
-  }
-}
-
-.tocify ul, .tocify li {
-  line-height: 20px;
-}
-
-.tocify-subheader .tocify-item {
-  font-size: 0.90em;
-}
-
-.tocify .list-group-item {
-  border-radius: 0px;
-}
-
-
-</style>
 
 
 
@@ -299,16 +229,6 @@ div.tocify {
 
 
 <div class="container-fluid main-container">
-
-
-<!-- setup 3col/9col grid for toc_float and main content  -->
-<div class="row">
-<div class="col-xs-12 col-sm-4 col-md-3">
-<div id="TOC" class="tocify">
-</div>
-</div>
-
-<div class="toc-content col-xs-12 col-sm-8 col-md-9">
 
 
 
@@ -388,18 +308,10 @@ div.tocify {
 
 <div id="header">
 
-<div class="btn-group pull-right float-right">
-<button type="button" class="btn btn-default btn-xs btn-secondary btn-sm dropdown-toggle" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><span>Code</span> <span class="caret"></span></button>
-<ul class="dropdown-menu dropdown-menu-right" style="min-width: 50px;">
-<li><a id="rmd-show-all-code" href="#">Show All Code</a></li>
-<li><a id="rmd-hide-all-code" href="#">Hide All Code</a></li>
-</ul>
-</div>
 
 
-
-<h1 class="title toc-ignore">Full Report: Park Access and Health Across
-NYC Neighborhoods</h1>
+<h1 class="title toc-ignore">Park Access and Health Across NYC
+Neighborhoods</h1>
 <h4 class="author">By Irene Wen, Maxwell J Dooley, Ryan Kao, and Wenda
 Yoanda</h4>
 
@@ -408,11 +320,12 @@ Yoanda</h4>
 
 <div id="motivation" class="section level1">
 <h1>Motivation</h1>
-<p>Urban environments play an important role in shaping population
-health. Public parks provide opportunities for physical activity, social
-interaction, relaxation, and exposure to natural environments, all of
-which may contribute to physical and mental well-being. However, access
-to these resources may vary across neighborhoods with different
+<p>Our group was curious how urban environments such as parks impact
+population health and how this effect might vary across different parts
+of the city. Public parks provide opportunities for physical activity,
+social interaction, relaxation, and exposure to natural environments,
+all of which may contribute to physical and mental well-being. However,
+access to these resources may differ across neighborhoods with different
 socioeconomic and demographic characteristics.</p>
 <p>New York City provides an interesting setting for examining these
 relationships because of its diverse population, variation in
@@ -497,7 +410,8 @@ health estimates, differences in neighborhood age composition may
 contribute to variation in health prevalence, particularly for high
 blood pressure. Population density may also be associated with both park
 proximity and other urban environmental characteristics.</p>
-<p>Therefore, we developed two additional research questions:</p>
+<p><strong>Therefore, we developed two additional research
+questions:</strong></p>
 <ol start="4" style="list-style-type: decimal">
 <li><p>How are neighborhood age composition and population density
 associated with park accessibility and the selected health
@@ -703,121 +617,130 @@ kilometers</td>
 <h2>Collect data</h2>
 <p>Raw files live in <code>data/raw/</code> and are <strong>never
 modified</strong> by this document. They were downloaded on November 30,
-2026 from each provider’s public API or GitHub repository. A file is
-downloaded only if it is missing, so knitting with the files already in
-the repo does not touch <code>data/raw/</code>. The Health Data Portal
-files are pinned to a fixed commit of its GitHub repository. We
-automated data collection to improve reproducibility, preserve raw data,
-and ensure consistent data versions. AI assistance is documented at the
-end of this report.</p>
+2026 from each provider’s public API or GitHub repository. The download
+code is set to eval = FALSE, so knitting never re-downloads or changes
+data/raw/.</p>
+<p>The Health Data Portal files are pinned to a fixed commit of its
+GitHub repository. We automated data collection to improve
+reproducibility, preserve raw data, and ensure consistent data versions.
+AI assistance used for code troubleshooting.</p>
+<p><strong>Table 3. Original data files and sources</strong></p>
 <pre class="r"><code>ehdp_url = &quot;https://raw.githubusercontent.com/nychealth/EHDP-data/b14bdcf5f09f8f1d8cdd1b533fa4e18e9ee66534/&quot;
 
 source_df =
-  tribble(
-    ~file,                            ~url,
-    &quot;ehdp_park_access_2388.json&quot;,     str_c(ehdp_url, &quot;indicators/data/2388.json&quot;),
-    &quot;ehdp_poverty_103.json&quot;,          str_c(ehdp_url, &quot;indicators/data/103.json&quot;),
-    &quot;ehdp_metadata.json&quot;,             str_c(ehdp_url, &quot;indicators/metadata/metadata.json&quot;),
-    &quot;ehdp_time_periods.json&quot;,         str_c(ehdp_url, &quot;indicators/metadata/TimePeriods.json&quot;),
-    &quot;ehdp_geo_lookup.csv&quot;,            str_c(ehdp_url, &quot;geography/GeoLookup.csv&quot;),
-    &quot;cdc_places_2025_nyc_tracts.csv&quot;, &quot;https://data.cdc.gov/resource/yjkw-uj5s.csv?$where=countyfips%20in%20%28%2736005%27%2C%2736047%27%2C%2736061%27%2C%2736081%27%2C%2736085%27%29&amp;$order=tractfips&amp;$limit=5000&quot;,
-    &quot;dcp_tract_to_nta_2020.csv&quot;,      &quot;https://data.cityofnewyork.us/resource/hm78-6dwm.csv?$limit=5000&amp;$order=geoid&quot;,
-    &quot;dcp_nta_2020.geojson&quot;,           &quot;https://data.cityofnewyork.us/resource/9nt8-h7nd.geojson?$limit=1000&amp;$order=nta2020&quot;
+  tibble(
+    file = c(
+      &quot;ehdp_park_access_2388.json&quot;,
+      &quot;ehdp_poverty_103.json&quot;,
+      &quot;ehdp_metadata.json&quot;,
+      &quot;ehdp_time_periods.json&quot;,
+      &quot;ehdp_geo_lookup.csv&quot;,
+      &quot;cdc_places_2025_nyc_tracts.csv&quot;,
+      &quot;dcp_tract_to_nta_2020.csv&quot;,
+      &quot;dcp_nta_2020.geojson&quot;
+    ),
+    url = c(
+      str_c(ehdp_url, &quot;indicators/data/2388.json&quot;),
+      str_c(ehdp_url, &quot;indicators/data/103.json&quot;),
+      str_c(ehdp_url, &quot;indicators/metadata/metadata.json&quot;),
+      str_c(ehdp_url, &quot;indicators/metadata/TimePeriods.json&quot;),
+      str_c(ehdp_url, &quot;geography/GeoLookup.csv&quot;),
+      &quot;https://data.cdc.gov/resource/yjkw-uj5s.csv?$where=countyfips%20in%20%28%2736005%27%2C%2736047%27%2C%2736061%27%2C%2736081%27%2C%2736085%27%29&amp;$order=tractfips&amp;$limit=5000&quot;,
+      &quot;https://data.cityofnewyork.us/resource/hm78-6dwm.csv?$limit=5000&amp;$order=geoid&quot;,
+      &quot;https://data.cityofnewyork.us/resource/9nt8-h7nd.geojson?$limit=1000&amp;$order=nta2020&quot;
+    )
   ) |&gt;
-  mutate(path = file.path(&quot;data/raw&quot;, file))
-
-dir.create(&quot;data/raw&quot;, recursive = TRUE, showWarnings = FALSE)
-dir.create(&quot;data/clean&quot;, recursive = TRUE, showWarnings = FALSE)
+  mutate(path = str_c(&quot;../data/raw/&quot;, file))
 
 source_df |&gt;
-  filter(!file.exists(path)) |&gt;
-  with(walk2(url, path, \(url, path) download.file(url, path, mode = &quot;wb&quot;)))</code></pre>
-<p>The CDC request keeps only the five NYC counties: Bronx (36005),
-Kings (36047), New York (36061), Queens (36081) and Richmond (36085). We
-record each raw file’s size and MD5 checksum so that anyone re-running
-this document can confirm they have identical inputs.</p>
-<p><strong>Table 3. Original raw files and checksums.</strong></p>
-<pre class="r"><code>source_manifest_df =
-  source_df |&gt;
-  mutate(
-    bytes = file.size(path),
-    md5 = unname(tools::md5sum(path))
-  ) |&gt;
-  select(file, url, bytes, md5)
-
-source_manifest_df |&gt;
-  select(file, bytes, md5) |&gt;
+  select(file, url) |&gt;
   knitr::kable()</code></pre>
 <table>
 <colgroup>
-<col width="43%" />
-<col width="11%" />
-<col width="45%" />
+<col width="15%" />
+<col width="84%" />
 </colgroup>
 <thead>
 <tr class="header">
 <th align="left">file</th>
-<th align="right">bytes</th>
-<th align="left">md5</th>
+<th align="left">url</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td align="left">ehdp_park_access_2388.json</td>
-<td align="right">23529</td>
-<td align="left">e05cfc51905a95c06d6ecb43db171fe3</td>
+<td align="left"><a
+href="https://raw.githubusercontent.com/nychealth/EHDP-data/b14bdcf5f09f8f1d8cdd1b533fa4e18e9ee66534/indicators/data/2388.json"
+class="uri">https://raw.githubusercontent.com/nychealth/EHDP-data/b14bdcf5f09f8f1d8cdd1b533fa4e18e9ee66534/indicators/data/2388.json</a></td>
 </tr>
 <tr class="even">
 <td align="left">ehdp_poverty_103.json</td>
-<td align="right">411527</td>
-<td align="left">3918547499f31dd5c01b0de98f576549</td>
+<td align="left"><a
+href="https://raw.githubusercontent.com/nychealth/EHDP-data/b14bdcf5f09f8f1d8cdd1b533fa4e18e9ee66534/indicators/data/103.json"
+class="uri">https://raw.githubusercontent.com/nychealth/EHDP-data/b14bdcf5f09f8f1d8cdd1b533fa4e18e9ee66534/indicators/data/103.json</a></td>
 </tr>
 <tr class="odd">
 <td align="left">ehdp_metadata.json</td>
-<td align="right">2026895</td>
-<td align="left">adc2e414b27b90c673583a443ce19dba</td>
+<td align="left"><a
+href="https://raw.githubusercontent.com/nychealth/EHDP-data/b14bdcf5f09f8f1d8cdd1b533fa4e18e9ee66534/indicators/metadata/metadata.json"
+class="uri">https://raw.githubusercontent.com/nychealth/EHDP-data/b14bdcf5f09f8f1d8cdd1b533fa4e18e9ee66534/indicators/metadata/metadata.json</a></td>
 </tr>
 <tr class="even">
 <td align="left">ehdp_time_periods.json</td>
-<td align="right">38489</td>
-<td align="left">d4244c6678301e440a24ce16a913a134</td>
+<td align="left"><a
+href="https://raw.githubusercontent.com/nychealth/EHDP-data/b14bdcf5f09f8f1d8cdd1b533fa4e18e9ee66534/indicators/metadata/TimePeriods.json"
+class="uri">https://raw.githubusercontent.com/nychealth/EHDP-data/b14bdcf5f09f8f1d8cdd1b533fa4e18e9ee66534/indicators/metadata/TimePeriods.json</a></td>
 </tr>
 <tr class="odd">
 <td align="left">ehdp_geo_lookup.csv</td>
-<td align="right">74239</td>
-<td align="left">8487f73af494c64a2e08bbac5d3cb133</td>
+<td align="left"><a
+href="https://raw.githubusercontent.com/nychealth/EHDP-data/b14bdcf5f09f8f1d8cdd1b533fa4e18e9ee66534/geography/GeoLookup.csv"
+class="uri">https://raw.githubusercontent.com/nychealth/EHDP-data/b14bdcf5f09f8f1d8cdd1b533fa4e18e9ee66534/geography/GeoLookup.csv</a></td>
 </tr>
 <tr class="even">
 <td align="left">cdc_places_2025_nyc_tracts.csv</td>
-<td align="right">2150284</td>
-<td align="left">2ac07cb070b756460609eb3cef9403bb</td>
+<td align="left"><a
+href="https://data.cdc.gov/resource/yjkw-uj5s.csv?$where=countyfips%20in%20%28%2736005%27%2C%2736047%27%2C%2736061%27%2C%2736081%27%2C%2736085%27%29&amp;$order=tractfips&amp;$limit=5000"
+class="uri">https://data.cdc.gov/resource/yjkw-uj5s.csv?$where=countyfips%20in%20%28%2736005%27%2C%2736047%27%2C%2736061%27%2C%2736081%27%2C%2736085%27%29&amp;$order=tractfips&amp;$limit=5000</a></td>
 </tr>
 <tr class="odd">
 <td align="left">dcp_tract_to_nta_2020.csv</td>
-<td align="right">399748</td>
-<td align="left">222bf488ff07349746544a09c0b2b26d</td>
+<td align="left"><a
+href="https://data.cityofnewyork.us/resource/hm78-6dwm.csv?$limit=5000&amp;$order=geoid"
+class="uri">https://data.cityofnewyork.us/resource/hm78-6dwm.csv?$limit=5000&amp;$order=geoid</a></td>
 </tr>
 <tr class="even">
 <td align="left">dcp_nta_2020.geojson</td>
-<td align="right">4586084</td>
-<td align="left">2dddbbd9f2f3633d72bad937cbbc626e</td>
+<td align="left"><a
+href="https://data.cityofnewyork.us/resource/9nt8-h7nd.geojson?$limit=1000&amp;$order=nta2020"
+class="uri">https://data.cityofnewyork.us/resource/9nt8-h7nd.geojson?$limit=1000&amp;$order=nta2020</a></td>
 </tr>
 </tbody>
 </table>
+<p>The CDC request keeps only the five NYC counties: Bronx (36005),
+Kings (36047), New York (36061), Queens (36081) and Richmond
+(36085).</p>
+<pre class="r"><code>download_raw = function(url, path) {
+  GET(url) |&gt;
+    content(&quot;text&quot;) |&gt;
+    write_file(path)
+}
+
+map2(source_df$url, source_df$path, download_raw)</code></pre>
 <div id="measure-definitions" class="section level3">
 <h3>Measure definitions</h3>
 <p>These definitions are read directly from the portal’s metadata
 file.</p>
 <p><strong>Table 4. EHDP measure definitions.</strong></p>
-<pre class="r"><code>fromJSON(&quot;data/raw/ehdp_metadata.json&quot;, simplifyVector = FALSE) |&gt;
-  keep(\(ind) ind$IndicatorID %in% c(2388, 103)) |&gt;
-  map(\(ind) tibble(
-    indicator = ind$IndicatorName,
-    measure_id = map_int(ind$Measures, &quot;MeasureID&quot;),
-    how_calculated = map_chr(ind$Measures, &quot;how_calculated&quot;, .default = NA)
-  )) |&gt;
-  list_rbind() |&gt;
+<pre class="r"><code>jsonlite::fromJSON(&quot;../data/raw/ehdp_metadata.json&quot;) |&gt;
+  as_tibble() |&gt;
+  janitor::clean_names() |&gt;
+  filter(indicator_id %in% c(2388, 103)) |&gt;
+  select(indicator_name, measures) |&gt;
+  unnest(measures) |&gt;
+  janitor::clean_names() |&gt;
   filter(measure_id %in% c(1224, 221)) |&gt;
+  select(indicator_name, measure_id, how_calculated) |&gt;
   knitr::kable()</code></pre>
 <table>
 <colgroup>
@@ -827,7 +750,7 @@ file.</p>
 </colgroup>
 <thead>
 <tr class="header">
-<th align="left">indicator</th>
+<th align="left">indicator_name</th>
 <th align="right">measure_id</th>
 <th align="left">how_calculated</th>
 </tr>
@@ -856,23 +779,26 @@ aggregated up to a neighborhood level.</td>
 </div>
 <div id="clean-and-integrate-original-data" class="section level2">
 <h2>Clean and integrate original data</h2>
+<pre class="r"><code>check = function(condition, message) {
+  if (!condition) {
+    stop(message)
+  }
+}</code></pre>
 <div id="residential-ntas" class="section level3">
 <h3>Residential NTAs</h3>
 <p><strong>Table 5. NTAs by geographic type.</strong></p>
-<pre class="r"><code>nta_sf =
-  st_read(&quot;data/raw/dcp_nta_2020.geojson&quot;, quiet = TRUE) |&gt;
-  rename_with(tolower) |&gt;
-  select(nta_id = nta2020, nta_name = ntaname, borough = boroname, nta_type = ntatype)
+<pre class="r"><code>nta_geojson = jsonlite::fromJSON(&quot;../data/raw/dcp_nta_2020.geojson&quot;)
 
 nta_ref_df =
-  nta_sf |&gt;
-  st_drop_geometry() |&gt;
+  nta_geojson[[&quot;features&quot;]][[&quot;properties&quot;]] |&gt;
   as_tibble() |&gt;
+  janitor::clean_names() |&gt;
+  select(nta_id = nta2020, nta_name = ntaname, borough = boroname, nta_type = ntatype) |&gt;
   mutate(nta_type = as.character(nta_type))
 
 residential_df = filter(nta_ref_df, nta_type == &quot;0&quot;)
 
-stopifnot(n_distinct(nta_ref_df$nta_id) == nrow(nta_ref_df))
+check(n_distinct(nta_ref_df$nta_id) == nrow(nta_ref_df), &quot;NTA codes are not unique&quot;)
 
 nta_ref_df |&gt;
   count(nta_type, name = &quot;n_nta&quot;) |&gt;
@@ -922,48 +848,60 @@ Planning NTA code. For example, <code>BX0101</code> (Bronx, county
 <code>005</code>) is <code>50101</code>. We convert NYC Planning codes
 to portal IDs directly, so the two sources are linked by code, not by
 name.</p>
-<pre class="r"><code>county_fips = c(BX = &quot;005&quot;, BK = &quot;047&quot;, MN = &quot;061&quot;, QN = &quot;081&quot;, SI = &quot;085&quot;)
+<pre class="r"><code>nta_to_ehdp_id = function(nta_id) {
+  county = case_when(
+    str_sub(nta_id, 1, 2) == &quot;BX&quot; ~ &quot;5&quot;,
+    str_sub(nta_id, 1, 2) == &quot;BK&quot; ~ &quot;47&quot;,
+    str_sub(nta_id, 1, 2) == &quot;MN&quot; ~ &quot;61&quot;,
+    str_sub(nta_id, 1, 2) == &quot;QN&quot; ~ &quot;81&quot;,
+    str_sub(nta_id, 1, 2) == &quot;SI&quot; ~ &quot;85&quot;
+  )
 
-nta_to_ehdp_id = function(nta_id) {
-  str_c(county_fips[str_sub(nta_id, 1, 2)], str_sub(nta_id, 3, 6)) |&gt;
-    as.integer() |&gt;
-    as.character()
+  str_c(county, str_sub(nta_id, 3, 6))
 }
 
-time_period_df = fromJSON(&quot;data/raw/ehdp_time_periods.json&quot;) |&gt; as_tibble()
+time_period_df =
+  jsonlite::fromJSON(&quot;../data/raw/ehdp_time_periods.json&quot;) |&gt;
+  as_tibble() |&gt;
+  janitor::clean_names() |&gt;
+  select(time_period_id, time_period)
 
-period_id = function(label) {
-  id = time_period_df$TimePeriodID[time_period_df$TimePeriod == label]
-  stopifnot(length(id) == 1)
-  id
-}
+get_ehdp_measure = function(path, measure, period) {
+  if (sum(time_period_df$time_period == period) != 1) {
+    stop(&quot;Time period label should match exactly one portal time period&quot;)
+  }
 
-get_ehdp_measure = function(path, measure_id, period_label, value_name) {
-  fromJSON(path) |&gt;
+  jsonlite::fromJSON(path) |&gt;
     as_tibble() |&gt;
+    janitor::clean_names() |&gt;
+    left_join(time_period_df, by = &quot;time_period_id&quot;) |&gt;
     filter(
-      GeoType == &quot;NTA2020&quot;,
-      MeasureID == measure_id,
-      TimePeriodID == period_id(period_label)
+      geo_type == &quot;NTA2020&quot;,
+      measure_id == measure,
+      time_period == period
     ) |&gt;
-    transmute(
-      ehdp_geo_id = as.character(as.integer(GeoID)),
-      !!value_name := Value
-    )
+    mutate(ehdp_geo_id = as.character(geo_id)) |&gt;
+    select(ehdp_geo_id, value)
 }</code></pre>
-<pre class="r"><code>park_df = get_ehdp_measure(&quot;data/raw/ehdp_park_access_2388.json&quot;, 1224, &quot;2023&quot;, &quot;park_access_pct&quot;)
-poverty_df = get_ehdp_measure(&quot;data/raw/ehdp_poverty_103.json&quot;, 221, &quot;2019-23&quot;, &quot;poverty_pct&quot;)
+<pre class="r"><code>park_df =
+  get_ehdp_measure(&quot;../data/raw/ehdp_park_access_2388.json&quot;, measure = 1224, period = &quot;2023&quot;) |&gt;
+  rename(park_access_pct = value)
+
+poverty_df =
+  get_ehdp_measure(&quot;../data/raw/ehdp_poverty_103.json&quot;, measure = 221, period = &quot;2019-23&quot;) |&gt;
+  rename(poverty_pct = value)
 
 residential_ehdp_id = nta_to_ehdp_id(residential_df$nta_id)
 
-stopifnot(
-  n_distinct(park_df$ehdp_geo_id) == nrow(park_df),
-  n_distinct(poverty_df$ehdp_geo_id) == nrow(poverty_df),
-  setequal(park_df$ehdp_geo_id, residential_ehdp_id),
-  setequal(poverty_df$ehdp_geo_id, residential_ehdp_id),
-  !anyNA(park_df$park_access_pct),
-  !anyNA(poverty_df$poverty_pct)
-)</code></pre>
+check_ehdp = function(df) {
+  check(n_distinct(df$ehdp_geo_id) == nrow(df), &quot;Portal IDs are not unique&quot;)
+  check(all(df$ehdp_geo_id %in% residential_ehdp_id), &quot;Portal has NTAs that are not residential&quot;)
+  check(all(residential_ehdp_id %in% df$ehdp_geo_id), &quot;Residential NTAs are missing from the portal&quot;)
+  check(nrow(drop_na(df)) == nrow(df), &quot;Portal values are missing&quot;)
+}
+
+check_ehdp(park_df)
+check_ehdp(poverty_df)</code></pre>
 <p>The portal reports park access and poverty for exactly the 197 NTAs
 that NYC Planning labels residential, with no missing values.</p>
 <p>As a cross-check on the ID conversion, the portal’s neighborhood
@@ -971,7 +909,7 @@ names should agree with NYC Planning’s:</p>
 <p><strong>Table 6. Neighborhood identifier and name
 validation.</strong></p>
 <pre class="r"><code>ehdp_name_df =
-  read_csv(&quot;data/raw/ehdp_geo_lookup.csv&quot;, col_types = cols(.default = &quot;c&quot;)) |&gt;
+  read_csv(&quot;../data/raw/ehdp_geo_lookup.csv&quot;, col_types = cols(.default = &quot;c&quot;)) |&gt;
   filter(GeoType == &quot;NTA2020&quot;) |&gt;
   select(ehdp_geo_id = GeoID, ehdp_name = Name, ehdp_borough = Borough)
 
@@ -1014,12 +952,12 @@ name_check_df |&gt;
 lost.</p>
 <p><strong>Table 7. PLACES census tract coverage by county.</strong></p>
 <pre class="r"><code>crosswalk_df =
-  read_csv(&quot;data/raw/dcp_tract_to_nta_2020.csv&quot;, col_types = cols(.default = &quot;c&quot;)) |&gt;
+  read_csv(&quot;../data/raw/dcp_tract_to_nta_2020.csv&quot;, col_types = cols(.default = &quot;c&quot;)) |&gt;
   rename_with(tolower) |&gt;
   select(tract_geoid = geoid, nta_id = ntacode)
 
 places_df =
-  read_csv(&quot;data/raw/cdc_places_2025_nyc_tracts.csv&quot;, col_types = cols(.default = &quot;c&quot;)) |&gt;
+  read_csv(&quot;../data/raw/cdc_places_2025_nyc_tracts.csv&quot;, col_types = cols(.default = &quot;c&quot;)) |&gt;
   rename_with(tolower) |&gt;
   transmute(
     tract_geoid = tractfips,
@@ -1211,10 +1149,10 @@ document from knitting if any of these conditions fail.</p>
 </div>
 <div id="export-clean-data" class="section level3">
 <h3>Export clean data</h3>
-<pre class="r"><code>write_csv(nta_df, &quot;data/clean/nta_analysis.csv&quot;)
-write_rds(nta_df, &quot;data/clean/nta_analysis.rds&quot;)
-write_csv(tract_audit_df, &quot;data/clean/tract_coverage_audit.csv&quot;)
-write_csv(source_manifest_df, &quot;data/clean/source_manifest.csv&quot;)</code></pre>
+<pre class="r"><code>write_csv(nta_df, &quot;../data/clean/nta_analysis.csv&quot;)
+write_rds(nta_df, &quot;../data/clean/nta_analysis.rds&quot;)
+write_csv(tract_audit_df, &quot;../data/clean/tract_coverage_audit.csv&quot;)
+write_csv(source_df, &quot;../data/clean/source_manifest.csv&quot;)</code></pre>
 <p><strong>Table 9. Exported original analytical files.</strong></p>
 <table>
 <colgroup>
@@ -1247,7 +1185,8 @@ it appears in PLACES.</td>
 </tr>
 <tr class="even">
 <td align="left"><code>source_manifest.csv</code></td>
-<td align="left">URL, file size and MD5 checksum for each raw file.</td>
+<td align="left">File name, URL and local path for each original raw
+file.</td>
 </tr>
 </tbody>
 </table>
@@ -1397,7 +1336,7 @@ nta_long_df |&gt;
     y = &quot;Number of NTAs&quot;
   ) +
   theme_bw()</code></pre>
-<p><img src="report_files/figure-html/distribution_plot-1.png" alt="" width="100%" /></p>
+<p><img src="report_files/figure-html/distribution_plot-1.png" alt="" width="90%" /></p>
 <p>Park access is left-skewed, with many NTAs near the upper limit of
 100%. In the median NTA, 89.6% of residents live within walking distance
 of a park, and 29 NTAs round to 100%. Some NTAs have substantially lower
@@ -1685,7 +1624,7 @@ park_poverty_cor |&gt;
   viridis::scale_color_viridis(discrete = TRUE) +
   theme_bw() +
   theme(legend.position = &quot;bottom&quot;)</code></pre>
-<p><img src="report_files/figure-html/park_poverty_scatter-1.png" alt="" width="100%" /></p>
+<p><img src="report_files/figure-html/park_poverty_scatter-1.png" alt="" width="90%" /></p>
 <p>The scatterplot and Pearson correlation coefficient (r = 0.39)
 indicate a moderate positive linear association between neighborhood
 poverty and park accessibility. Contrary to our initial hypothesis, NTAs
@@ -2233,12 +2172,13 @@ transformations are performed in R.</p>
 <h2>Document Additional Raw Data</h2>
 <p><strong>Table 20. Additional raw data sources.</strong></p>
 <pre class="r"><code>additional_source_df =
-  tribble(
-    ~file, ~url,
-    &quot;ACSDT5Y2023.B01001-Data.csv&quot;,
-    &quot;https://data.census.gov/table/ACSDT5Y2023.B01001&quot;,
-    &quot;2023_gaz_tracts_36.txt&quot;,
-    &quot;https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2023_Gazetteer/2023_gaz_tracts_36.txt&quot;)
+  tibble(
+    file = c(&quot;ACSDT5Y2023.B01001-Data.csv&quot;, &quot;2023_gaz_tracts_36.txt&quot;),
+    url = c(
+      &quot;https://data.census.gov/table/ACSDT5Y2023.B01001&quot;,
+      &quot;https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2023_Gazetteer/2023_gaz_tracts_36.txt&quot;
+    )
+  )
 
 additional_source_df |&gt;
   rename(`Raw file` = file, Source = url) |&gt;
@@ -2269,15 +2209,13 @@ class="uri">https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2023_Gazet
 </tr>
 </tbody>
 </table>
-<pre class="r"><code>full_source_manifest_df =
-  bind_rows(source_manifest_df, additional_source_df)
+<pre class="r"><code>full_source_df =
+  bind_rows(select(source_df, file, url), additional_source_df)
 
-write_csv(full_source_manifest_df,
-          &quot;data/clean/full_source_manifest.csv&quot;)</code></pre>
+write_csv(full_source_df, &quot;../data/clean/full_source_list.csv&quot;)</code></pre>
 <p>The source table records the filenames and locations of the
-additional inputs. Previously recorded checksums are retained in the
-original manifest; checksums are not calculated for the new inputs in
-this simplified analysis.</p>
+additional inputs. The combined list of all raw files and sources is
+saved as data/clean/full_source_list.csv.</p>
 </div>
 <div id="import-and-clean-acs-population-data" class="section level2">
 <h2>Import and Clean ACS Population Data</h2>
@@ -2288,7 +2226,7 @@ and older for each census tract.</p>
 <p><strong>Table 21. ACS population data completeness.</strong></p>
 <pre class="r"><code>acs_age_df =
   read_csv(
-    &quot;data/raw/ACSDT5Y2023.B01001-Data.csv&quot;,
+    &quot;../data/raw/ACSDT5Y2023.B01001-Data.csv&quot;,
     col_types = cols(GEO_ID = col_character())) |&gt;
   filter(str_detect(GEO_ID, &quot;^1400000US[0-9]{11}$&quot;)) |&gt;
   mutate(tract_geoid = str_sub(GEO_ID, -11)) |&gt;
@@ -2361,7 +2299,7 @@ records.</strong></p>
 <pre class="r"><code># Import the Census Tracts Gazetteer File from the U.S. Census Bureau.
 tract_area_df =
   read_delim(
-    &quot;data/raw/2023_gaz_tracts_36.txt&quot;,
+    &quot;../data/raw/2023_gaz_tracts_36.txt&quot;,
     delim = &quot;\t&quot;,
     col_types = cols(GEOID = col_character())
   ) |&gt;
@@ -2758,7 +2696,7 @@ NTAs.</p>
 <pre class="r"><code># Export the updated analytical dataset for the regression analysis.
 write_csv(
   nta_regression_df,
-  &quot;data/clean/nta_regression.csv&quot;
+  &quot;../data/clean/nta_regression.csv&quot;
 )</code></pre>
 </div>
 <div id="exploratory-analysis-of-additional-covariates"
@@ -2834,7 +2772,7 @@ neighborhood summaries.</p>
   facet_wrap(~ variable, scales = &quot;free_x&quot;) +
   labs(title = &quot;Distribution of additional neighborhood characteristics&quot;,
        x = NULL, y = &quot;Number of NTAs&quot;)</code></pre>
-<p><img src="report_files/figure-html/additional_distribution_plot-1.png" alt="" width="100%" /></p>
+<p><img src="report_files/figure-html/additional_distribution_plot-1.png" alt="" width="90%" /></p>
 <p>Population density has a wide range, and its mean (18,244 people per
 km²) exceeds its median (15,901), suggesting right skew. The mean and
 median for age composition are closer (20.4% and 19.6%,
@@ -2852,7 +2790,7 @@ respectively).</p>
   viridis::scale_color_viridis(discrete = TRUE) +
   labs(title = &quot;Additional covariates and park accessibility&quot;,
        x = NULL, y = &quot;Park access (%)&quot;, color = &quot;Borough&quot;)</code></pre>
-<p><img src="report_files/figure-html/demographic_park_scatter-1.png" alt="" width="100%" /></p>
+<p><img src="report_files/figure-html/demographic_park_scatter-1.png" alt="" width="90%" /></p>
 <p>The scatterplots examine how the additional neighborhood
 characteristics relate to park accessibility. We also calculate Pearson
 correlations with park accessibility and the three health outcomes to
@@ -2990,8 +2928,7 @@ accessibility coefficient without changes in sample composition.</p>
 
 regression_results_df =
   models_df |&gt;
-  mutate(results = map(fit, \(mod)
-  broom::tidy(mod, conf.int = TRUE))) |&gt;
+  mutate(results = map(fit, broom::tidy)) |&gt;
   select(outcome, model, results) |&gt;
   unnest(results)
 
@@ -3243,7 +3180,7 @@ alone.</p>
        x = NULL, y = &quot;Difference in prevalence (percentage points)&quot;,
        caption = &quot;Estimates per 10-percentage-point higher park access.&quot;) +
   theme(axis.text.x = element_text(angle = 45, hjust = 1))</code></pre>
-<p><img src="report_files/figure-html/regression_plot-1.png" alt="" width="100%" /></p>
+<p><img src="report_files/figure-html/regression_plot-1.png" alt="" width="90%" /></p>
 <p>The coefficient plots show three different patterns: the positive
 depression association gradually weakens, the asthma association
 reverses after poverty adjustment, and the high blood pressure
@@ -3551,14 +3488,14 @@ diagnostic_df |&gt;
   facet_grid(model ~ outcome, scales = &quot;free&quot;) +
   labs(title = &quot;Residuals versus fitted values&quot;,
        x = &quot;Fitted prevalence (%)&quot;, y = &quot;Residual (percentage points)&quot;)</code></pre>
-<p><img src="report_files/figure-html/regression_diagnostics-1.png" alt="" width="100%" /></p>
+<p><img src="report_files/figure-html/regression_diagnostics-1.png" alt="" width="90%" /></p>
 <pre class="r"><code>diagnostic_df |&gt;
   ggplot(aes(x = resid)) +
   geom_histogram(bins = 20, fill = &quot;steelblue&quot;, color = &quot;white&quot;) +
   facet_grid(model ~ outcome, scales = &quot;free&quot;) +
   labs(title = &quot;Distribution of regression residuals&quot;,
        x = &quot;Residual (percentage points)&quot;, y = &quot;Number of NTAs&quot;)</code></pre>
-<p><img src="report_files/figure-html/regression_diagnostics-2.png" alt="" width="100%" /></p>
+<p><img src="report_files/figure-html/regression_diagnostics-2.png" alt="" width="90%" /></p>
 <p><strong>Residuals versus fitted values.</strong> These plots are used
 to check for curvature and changes in residual spread across fitted
 prevalence values.</p>
@@ -3573,8 +3510,8 @@ PLACES estimates are not incorporated.</p>
 </div>
 <div id="export-results" class="section level2">
 <h2>Export results</h2>
-<pre class="r"><code>write_csv(regression_results_df, &quot;data/clean/regression_results.csv&quot;)
-write_csv(model_fit_df, &quot;data/clean/model_fit.csv&quot;)</code></pre>
+<pre class="r"><code>write_csv(regression_results_df, &quot;../data/clean/regression_results.csv&quot;)
+write_csv(model_fit_df, &quot;../data/clean/model_fit.csv&quot;)</code></pre>
 </div>
 </div>
 <div id="discussion" class="section level1">
@@ -3628,62 +3565,57 @@ confounding remains possible.</p>
 </div>
 <div id="strengths" class="section level2">
 <h2>Strengths</h2>
-<p>A major strength of this project was the integration of multiple
-publicly available datasets to examine neighborhood-level relationships
-between the built environment, socioeconomic conditions, and population
-health.</p>
-<p>The use of a consistent geographic unit enabled comparisons across
-residential neighborhoods throughout NYC. The sequential modeling
-approach also allowed us to examine how associations changed after
-accounting for additional covariates.</p>
+<p>We were able to integrate multiple publicly available datasets to
+examine neighborhood-level relationships between the built environment,
+socioeconomic conditions, and population health. In addition, the use of
+a consistent geographic unit enabled comparisons across residential
+neighborhoods throughout NYC. The sequential modeling approach also
+allowed us to examine how associations changed after accounting for
+additional covariates.</p>
 <p>Furthermore, our analytical approach evolved in response to
-exploratory findings. Rather than assuming that the initial hypotheses
-were correct, we collected additional data and investigated alternative
-explanations for the observed relationships.</p>
-<p>All data cleaning, integration, and statistical analyses were
-documented using R Markdown and version-controlled through GitHub to
-support transparency and reproducibility.</p>
+exploratory findings. We were able to collect data and investigate
+alternative explanations for the observed relationships.</p>
+<p>Over the course of our project, we able to perform data cleaning,
+integration, and statistical analyses using R Markdown and
+version-controlled through GitHub to support transparency and
+reproducibility.</p>
 </div>
-<div id="limitations" class="section level2">
-<h2>Limitations</h2>
-<p>Several limitations should be considered when interpreting our
-findings.</p>
-<p>First, this study used a cross-sectional ecological design.
-Associations observed at the neighborhood level cannot be directly
-translated into individual-level associations, and the temporal
-relationship between park accessibility and health outcomes cannot be
-established.</p>
-<p>Second, our exposure measure captures proximity to parks rather than
-park quality, size, safety, tree canopy, accessibility for individuals
-with disabilities, or actual park utilization. Consequently, the
-analysis may not capture the dimensions of green space most relevant to
-health.</p>
-<p>Third, the CDC PLACES health outcomes are model-based small-area
-estimates rather than direct observations. Differences across
-neighborhoods may partially reflect the demographic and socioeconomic
-inputs used to construct these estimates. Our regression analysis
-treated the estimated prevalence values as observed outcomes and did not
-propagate uncertainty from the original PLACES estimates.</p>
-<p>Fourth, although our regression models accounted for poverty, age
-composition, population density, and (in sensitivity analysis) borough,
-other potentially important characteristics were unavailable, including
-air pollution, traffic exposure, housing conditions, healthcare access,
-physical activity, and other socioeconomic factors. Residual confounding
-remains possible.</p>
-<p>Fifth, some census tracts were not represented in the CDC PLACES
-dataset. The population coverage of these omissions has not yet been
-verified, and incomplete coverage could introduce differences between
-aggregated estimates and the true NTA-level prevalence.</p>
-<p>The percentage aged 65 or older is a limited summary of age
-structure, not age standardization. Park access also clusters near 100%,
-and its 2023 metadata references 2017 population estimates, creating
-potential temporal mismatch.</p>
-<p>Finally, nearby neighborhoods may share environmental, socioeconomic,
-and demographic characteristics. Our conventional linear regression
-models did not explicitly account for spatial autocorrelation. Multiple
-associations were also examined, and the additional models were
-developed after observing the exploratory results. Therefore,
-statistical significance should be interpreted cautiously.</p>
+<div id="some-limitations" class="section level2">
+<h2>Some Limitations</h2>
+<p><strong>1.</strong> Our study used a cross-sectional ecological
+design, meaning that associations observed at the neighborhood level
+can’t be applied at an individual level. Additionally, there is no
+temporality established between park accessibility and health
+outcomes.</p>
+<p><strong>2.</strong> Another consideration is that there is no
+analysis done on park quality, size, and safety, among other factors
+that could influence park usage.</p>
+<p><strong>3.</strong> We also did not analyze how different regions of
+New York might have more households with access to private green spaces.
+Our group thought that this factor might be a potential confounder in
+our relationship of park access and health outcomes, but the data
+weren’t available.</p>
+<p><strong>4.</strong> An important point to notice is that the CDC
+PLACES health outcomes are estimates from a model and not individual
+count data. Our regression analysis treated the estimated prevalence
+values as observed outcomes and did not propagate uncertainty from the
+original PLACES estimates.</p>
+<p><strong>5.</strong> We adjusted for poverty, age composition,
+population density and (in sensitivity analysis) borough, but not for
+other factors such as air pollution, traffic, housing conditions,
+healthcare access and physical activity, so residual confounding is
+possible.</p>
+<p><strong>6.</strong> Because the CDC health rates are not
+age-adjusted, we included the percentage of adults aged 65 or older in
+our models. This only partly accounts for age differences between
+neighborhoods. In addition, although the park access measure is labeled
+2023, its metadata references 2017 population estimates, creating a
+possible timing mismatch with the 2019–2023 health and poverty data.</p>
+<p><strong>7.</strong> Lastly, our models did not account for spatial
+autocorrelation between nearby neighborhoods. We also examined many
+associations, and the additional models were chosen after seeing the
+exploratory results. For these reasons, p-values should be interpreted
+cautiously.</p>
 </div>
 <div id="implications-and-future-research" class="section level2">
 <h2>Implications and Future Research</h2>
@@ -3706,10 +3638,10 @@ proportion of adults not covered by the health estimates.</p>
 </div>
 <div id="conclusion" class="section level2">
 <h2>Conclusion</h2>
-<p>Park proximity varies across NYC neighborhoods, and its associations
-with health depend on the outcome and adjustment set. High blood
-pressure showed the most consistent inverse association. Poverty, age
-composition, density and borough helped contextualize the other
+<p>Overall, park proximity varies across NYC neighborhoods, and its
+associations with health depend on the outcome and adjustment set. High
+blood pressure showed the most consistent inverse association. Poverty,
+age composition, density and borough helped contextualize the other
 patterns, but our ecological cross-sectional study cannot establish
 whether park access improves individual health.</p>
 </div>
@@ -3717,8 +3649,6 @@ whether park access improves individual health.</p>
 
 
 
-</div>
-</div>
 
 </div>
 
@@ -3750,41 +3680,7 @@ $(document).ready(function () {
 </script>
 
 <!-- code folding -->
-<script>
-$(document).ready(function () {
-  window.initializeCodeFolding("hide" === "show");
-});
-</script>
 
-<script>
-$(document).ready(function ()  {
-
-    // temporarily add toc-ignore selector to headers for the consistency with Pandoc
-    $('.unlisted.unnumbered').addClass('toc-ignore')
-
-    // move toc-ignore selectors from section div to header
-    $('div.section.toc-ignore')
-        .removeClass('toc-ignore')
-        .children('h1,h2,h3,h4,h5').addClass('toc-ignore');
-
-    // establish options
-    var options = {
-      selectors: "h1,h2,h3",
-      theme: "bootstrap3",
-      context: '.toc-content',
-      hashGenerator: function (text) {
-        return text.replace(/[.\\/?&!#<>]/g, '').replace(/\s/g, '_');
-      },
-      ignoreSelector: ".toc-ignore",
-      scrollTo: 0
-    };
-    options.showAndHide = true;
-    options.smoothScroll = true;
-
-    // tocify
-    var toc = $("#TOC").tocify(options).data("toc-tocify");
-});
-</script>
 
 
 </body>
