@@ -1,4 +1,3 @@
-
 ---
 title: "Data & Methods"
 lang: en
