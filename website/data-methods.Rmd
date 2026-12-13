@@ -98,7 +98,7 @@ We also examine model fit using R-squared and adjusted R-squared and assess resi
 
 These analyses are exploratory and do not establish causal relationships.
 
-[View the additional analysis](analysis.html#additional-analysis) · [Read the full report](report.html)
+[View the additional analysis](additional-analysis.html) · [Read the full report](report.html)
 
 ## How to interpret the measures
 
