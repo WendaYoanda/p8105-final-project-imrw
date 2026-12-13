@@ -1655,13 +1655,13 @@ Over the course of our project, we able to perform data cleaning, integration, a
 
 ## Some Limitations
 
-**1.** Our study used a cross-sectional ecological design, meaning that associated obsereved at the neighborhood level can be implied at an indiviual level. Additionally, there is no temporality established between park accessibility and health outcomes.  
+**1.** Our study used a cross-sectional ecological design, meaning that associations observed at the neighborhood level can't be applied at an individual level. Additionally, there is no temporality established between park accessibility and health outcomes.  
 
 **2.** Another consideration is that there is no analysis done on park quality, size, and safety, among other factors that could influence park usage. 
 
-**3.** We also don't analyze how different regions of New York might have more households with access to private green spaces. Our group thought that this factor might be a potential confounder in our relationship of park access and health outcomes, but the data isn't necessarily available.
+**3.** We also did not analyze how different regions of New York might have more households with access to private green spaces. Our group thought that this factor might be a potential confounder in our relationship of park access and health outcomes, but the data weren't available.
 
-**4.** An important point to notice is that the CDC places health outcomes are estimates from a model and not individual count data. Our regression analysis treated the estimated prevalence values as observed outcomes and did not propagate uncertainty from the original places estimates.
+**4.** An important point to notice is that the CDC PLACES health outcomes are estimates from a model and not individual count data. Our regression analysis treated the estimated prevalence values as observed outcomes and did not propagate uncertainty from the original PLACES estimates.
 
 **5.** We adjusted for poverty, age composition, population density and (in sensitivity analysis) borough, but not for other factors such as air pollution, traffic, housing conditions, healthcare access and physical activity, so residual confounding is possible.
 
