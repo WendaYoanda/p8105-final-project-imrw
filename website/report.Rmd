@@ -125,7 +125,7 @@ We restricted our analysis to 197 residential NTAs, excluding special-purpose NT
 
 Raw files live in `data/raw/` and are **never modified** by this document. They were downloaded on November 30, 2026 from each provider's public API or GitHub repository. The download code is set to eval = FALSE, so knitting never re-downloads or changes data/raw/.
 
-The Health Data Portal files are pinned to a fixed commit of its GitHub repository. We automated data collection to improve reproducibility, preserve raw data, and ensure consistent data versions. AI assistance used for code troubleshooting.
+The Health Data Portal files are pinned to a fixed commit of its GitHub repository. We automated data collection to improve reproducibility, preserve raw data, and ensure consistent data versions. AI assistance was used for code troubleshooting.
 
 **Table 3. Original data files and sources**
 
